@@ -1,15 +1,13 @@
 const { RepositoryStore, UnsupportedRepositoryVersionError } = require("./store")
 
 class RepositoryPlugin extends BasePlugin {
-  prepare = async () => {
-    this.store = new RepositoryStore({
-      storage: this.utils.getStorage(`${this.fixedName}.data`),
-    })
-    this.data = this._emptyData()
-    this.pendingWarnings = []
-    this.loadError = null
-    this.renderToken = 0
+  pendingWarnings = []
+  loadError = null
+  renderToken = 0
+  data = { version: 1, preferences: { sortBy: "recent" }, repositories: [] }
+  store = new RepositoryStore({ storage: this.utils.getStorage(`${this.fixedName}.data`) })
 
+  prepare = async () => {
     try {
       this._acceptResult(await this.store.load())
     } catch (error) {
@@ -22,8 +20,8 @@ class RepositoryPlugin extends BasePlugin {
 
   style = () => true
 
-  html = () => `
-    <fast-window id="plugin-repository" hidden window-title="${this.pluginName}" window-resize="both" window-buttons="close|fa-times">
+  html = () =>
+    `<fast-window id="plugin-repository" hidden window-title="${this.pluginName}" window-resize="both" window-buttons="close|fa-times">
       <div class="repository-toolbar">
         <input class="repository-search" type="search" placeholder="${this.i18n.t("search.placeholder")}">
         <fast-dropdown class="repository-sort" tabindex="0" icon="fa fa-sort-amount-desc"></fast-dropdown>
@@ -57,17 +55,78 @@ class RepositoryPlugin extends BasePlugin {
       if (ev.detail.action === "close") this.entities.panel.hide()
     })
     this.utils.createSmartInputHandler(this.entities.search, this.render, { debounceDelay: 100 })
-    this.entities.sort.addEventListener("change", () => this._changeSort())
-    this.entities.add.addEventListener("click", () => this._addFolder())
-    this.entities.list.addEventListener("click", ev => this._handleListClick(ev))
-    this.entities.panel.addEventListener("keydown", this._handleControlKeydown)
-    document.addEventListener("keydown", ev => {
-      if (ev.key === "Escape" && !this.entities.panel.hidden) {
-        this.entities.panel.hide()
+    this.entities.sort.addEventListener("change", async () => {
+      if (this.loadError) return this._showLoadError()
+      await this._runMutation(() => this.store.setSortBy(this.entities.sort.getValue()))
+    })
+    this.entities.add.addEventListener("click", async () => {
+      if (this.loadError) return this._showLoadError()
+      try {
+        const { canceled, filePaths } = await JSBridge.invoke("dialog.showOpenDialog", {
+          title: this.i18n.t("dialog.addTitle"),
+          properties: ["openDirectory"],
+        })
+        if (!canceled && filePaths?.[0]) {
+          await this._runMutation(() => this.store.upsert(filePaths[0]))
+        }
+      } catch (error) {
+        this._showOperationError(this.i18n.t("error.add"), error)
       }
     })
+    this.entities.list.addEventListener("click", async ev => {
+      const row = ev.target.closest(".repository-item")
+      if (!row) return
+      const item = this._findItem(row.dataset.path)
+      if (!item) return
+      if (ev.target.closest(".repository-rename-input")) return
+      const actionEl = ev.target.closest("[data-action]")
+      if (actionEl?.getAttribute("aria-disabled") === "true") return
+      const action = actionEl?.dataset.action
+      if (action === "rename") {
+        this._beginRename(row, item)
+      } else if (action === "delete") {
+        await this._deleteItem(item)
+      } else if (action === "open" || !action) {
+        await this._openItem(item, row.dataset.available === "true")
+      }
+    })
+    this.entities.panel.addEventListener("keydown", ev => {
+      if (ev.target === this.entities.sort) {
+        if (ev.target.getAttribute("aria-disabled") === "true") return
+        if (ev.key === "Escape") {
+          ev.stopPropagation()
+          ev.target.close()
+        } else if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault()
+          ev.stopPropagation()
+          ev.target.state.isOpen ? ev.target.close() : ev.target.open()
+        }
+        return
+      }
+      const control = ev.target.closest?.(".repository-add, .repository-action")
+      if (!control || control.getAttribute("aria-disabled") === "true") return
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault()
+        ev.stopPropagation()
+        control.click()
+      }
+    })
+    document.addEventListener("keydown", ev => {
+      if (ev.key === "Escape" && !this.entities.panel.hidden) this.entities.panel.hide()
+    })
 
-    const capture = () => this._captureCurrentMount()
+    const capture = async () => {
+      if (this.loadError) return
+      const folder = this.utils.getMountFolder()
+      if (!folder) return
+      try {
+        const result = await this.store.upsert(folder)
+        this._acceptResult(result)
+        if (!this.entities.panel.hidden) await this.render()
+      } catch (error) {
+        this._showOperationError(this.i18n.t("error.autoSave"), error)
+      }
+    }
     this.utils.eventHub.on(this.utils.eventHub.eventType.fileOpened, capture)
     capture()
 
@@ -176,25 +235,6 @@ class RepositoryPlugin extends BasePlugin {
     return button
   }
 
-  _handleListClick = async ev => {
-    const row = ev.target.closest(".repository-item")
-    if (!row) return
-    const item = this._findItem(row.dataset.path)
-    if (!item) return
-    if (ev.target.closest(".repository-rename-input")) return
-
-    const actionElement = ev.target.closest("[data-action]")
-    if (actionElement?.getAttribute("aria-disabled") === "true") return
-    const action = actionElement?.dataset.action
-    if (action === "rename") {
-      this._beginRename(row, item)
-    } else if (action === "delete") {
-      await this._deleteItem(item)
-    } else if (action === "open" || !action) {
-      await this._openItem(item, row.dataset.available === "true")
-    }
-  }
-
   _beginRename = (row, item) => {
     const name = row.querySelector(".repository-name")
     if (!name || name.querySelector("input")) return
@@ -219,18 +259,14 @@ class RepositoryPlugin extends BasePlugin {
         await this.render()
       }
     }
+    input.addEventListener("blur", () => finish(true))
     input.addEventListener("keydown", ev => {
-      if (ev.key === "Enter") {
+      if (ev.key === "Enter" || ev.key === "Escape") {
         ev.preventDefault()
         ev.stopPropagation()
-        finish(true)
-      } else if (ev.key === "Escape") {
-        ev.preventDefault()
-        ev.stopPropagation()
-        finish(false)
+        finish(ev.key === "Enter")
       }
     })
-    input.addEventListener("blur", () => finish(true))
   }
 
   _deleteItem = async item => {
@@ -256,42 +292,6 @@ class RepositoryPlugin extends BasePlugin {
     await this._runMutation(() => this.store.upsert(item.path), false)
     this.utils.openFolder(item.path)
     this.entities.panel.hide()
-  }
-
-  _addFolder = async () => {
-    if (this.loadError) return this._showLoadError()
-    try {
-      const { canceled, filePaths } = await JSBridge.invoke("dialog.showOpenDialog", {
-        title: this.i18n.t("dialog.addTitle"),
-        properties: ["openDirectory"],
-      })
-      if (!canceled && filePaths?.[0]) {
-        await this._runMutation(() => this.store.upsert(filePaths[0]))
-      }
-    } catch (error) {
-      this._showOperationError(this.i18n.t("error.add"), error)
-    }
-  }
-
-  _changeSort = async () => {
-    if (this.loadError) {
-      return this._showLoadError()
-    }
-    await this._runMutation(() => this.store.setSortBy(this.entities.sort.getValue()))
-  }
-
-  _captureCurrentMount = async () => {
-    if (this.loadError) return
-    const folder = this.utils.getMountFolder()
-    if (!folder) return
-
-    try {
-      const result = await this.store.upsert(folder)
-      this._acceptResult(result)
-      if (!this.entities.panel.hidden) await this.render()
-    } catch (error) {
-      this._showOperationError(this.i18n.t("error.autoSave"), error)
-    }
   }
 
   _runMutation = async (mutation, shouldRender = true) => {
@@ -354,28 +354,6 @@ class RepositoryPlugin extends BasePlugin {
     return this.data.repositories.find(item => this.store.canonicalKey(item.path) === key)
   }
 
-  _handleControlKeydown = ev => {
-    if (ev.target === this.entities.sort) {
-      if (ev.target.getAttribute("aria-disabled") === "true") return
-      if (ev.key === "Escape") {
-        ev.stopPropagation()
-        ev.target.close()
-      } else if (ev.key === "Enter" || ev.key === " ") {
-        ev.preventDefault()
-        ev.stopPropagation()
-        ev.target.state.isOpen ? ev.target.close() : ev.target.open()
-      }
-      return
-    }
-    const control = ev.target.closest?.(".repository-add, .repository-action")
-    if (!control || control.getAttribute("aria-disabled") === "true") return
-    if (ev.key === "Enter" || ev.key === " ") {
-      ev.preventDefault()
-      ev.stopPropagation()
-      control.click()
-    }
-  }
-
   _setControlDisabled = (control, disabled) => {
     const isDisabled = Boolean(disabled)
     control.classList.toggle("is-disabled", isDisabled)
@@ -389,12 +367,6 @@ class RepositoryPlugin extends BasePlugin {
     this._setControlDisabled(this.entities.add, disabled)
     if (disabled) this.entities.sort.close()
   }
-
-  _emptyData = () => ({
-    version: 1,
-    preferences: { sortBy: "recent" },
-    repositories: [],
-  })
 }
 
 module.exports = { plugin: RepositoryPlugin }
