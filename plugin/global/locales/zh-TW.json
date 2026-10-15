@@ -1754,6 +1754,7 @@
     "option.MD055.style.leading_only": "僅前有管道符",
     "option.MD055.style.trailing_only": "僅後有管道符",
     "option.MD055.style.no_leading_or_trailing": "無前後管道符",
+    "option.MD055.style.per_table": "每張表單獨判斷",
     "option.MD060.style.any": "任意",
     "option.MD060.style.aligned": "對齊",
     "option.MD060.style.compact": "緊湊",

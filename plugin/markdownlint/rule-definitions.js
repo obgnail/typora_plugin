@@ -399,7 +399,7 @@ const RULES = {
     aliases: ["table-pipe-style"],
     groups: ["table"],
     default: { style: "consistent" },
-    fields: [Select_("style", { options: ["consistent", "leading_only", "trailing_only", "leading_and_trailing", "no_leading_or_trailing"] })],
+    fields: [Select_("style", { options: ["consistent", "leading_only", "trailing_only", "leading_and_trailing", "no_leading_or_trailing", "per_table"] })],
   },
   MD056: {
     aliases: ["table-column-count"],

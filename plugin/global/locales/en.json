@@ -1754,6 +1754,7 @@
     "option.MD055.style.leading_only": "Start pipe only",
     "option.MD055.style.trailing_only": "End pipe only",
     "option.MD055.style.no_leading_or_trailing": "No start/end pipes",
+    "option.MD055.style.per_table": "Per-table",
     "option.MD060.style.any": "Any format",
     "option.MD060.style.aligned": "Aligned neatly",
     "option.MD060.style.compact": "Compact",
