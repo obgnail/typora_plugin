@@ -1,12 +1,12 @@
 const buildProviders = require("./providers.js")
+const { MATCHERS, MATCH_FIELDS } = require("./matchers.js")
 
-const sameItem = (a, b) => a != null && b != null && a.group === b.group && a.title === b.title
+const sameItem = (a, b) => a != null && b != null && a.group === b.group && a.title === b.title && a.subtitle === b.subtitle
 
 class State {
   listeners = new Set()
 
-  query = ""
-  keywords = []
+  input = ""
   items = []
   active = null
   loading = false
@@ -27,8 +27,10 @@ class State {
     return this.items.indexOf(this.active)
   }
 
-  next(rawInput, keywords) {
-    this._emit({ query: rawInput, keywords, loading: true, sessionId: this.sessionId + 1 })
+  next(input) {
+    this._emit({ input, loading: true, sessionId: this.sessionId + 1 })
+    const id = this.sessionId
+    return { stale: () => this.sessionId !== id }
   }
 
   commit(items) {
@@ -40,59 +42,35 @@ class State {
     this._emit({ items: [], active: null, loading: false })
   }
 
-  moveActive(step) {
+  move(step) {
     if (this.items.length === 0) return
-    const idx = this.activeIndex
-    const active = idx === -1 ? this.items.at(step > 0 ? 0 : -1) : this.items.at((idx + step) % this.items.length)
-    this._emit({ active })
+    const idx = this.activeIndex === -1 ? (step > 0 ? 0 : -1) : (this.activeIndex + step) % this.items.length
+    this._emit({ active: this.items.at(idx) })
   }
 
-  select(item) {
-    this._emit({ active: item })
+  selectAt(idx) {
+    const active = this.items.at(idx)
+    if (active) this._emit({ active })
   }
 
   reset() {
-    this._emit({ query: "", keywords: [], items: [], active: null, loading: false, sessionId: this.sessionId + 1 })
+    this._emit({ input: "", items: [], active: null, loading: false, sessionId: this.sessionId + 1 })
   }
 }
 
-const MATCH_FIELDS = [["title", 3], ["subtitle", 2], ["hint", 1]]
-
-const SCORERS = {
-  ranked: (item, keywords) => {
-    let total = 0
-    for (const kw of keywords) {
-      const scores = MATCH_FIELDS.map(([field, weight]) => {
-        const text = item[field]?.toLowerCase()
-        const pos = text?.indexOf(kw) ?? -1
-        if (pos === -1) return 0
-        const base = pos === 0 ? 100 : text[pos - 1] === " " ? 60 : Math.max(10, 40 - pos)
-        return base * weight
-      })
-      const best = Math.max(...scores)
-      if (best === 0) return -1
-      total += best
-    }
-    return total
-  },
-  plain: (item, keywords) => {
-    const text = MATCH_FIELDS.map(([field]) => item[field] || "").join(" ").toLowerCase()
-    return keywords.every(kw => text.includes(kw)) ? 0 : -1
-  },
-}
-
 const PREVIEW_MODE = { ALWAYS: "always", NAVIGATE: "navigate", NEVER: "never" }
+const ESCAPE_MODE = { CLOSE: "close", CLEAR_FIRST: "clear_first" }
 
 class Service {
   providers = []
 
   constructor(providers, options = {}) {
-    this.setScorer(options.scorer || SCORERS.plain)
+    this.setMatcher(options.matcher || MATCHERS.plain)
     this.registerProviders(...providers)
   }
 
-  setScorer(scorer) {
-    this.scorer = scorer
+  setMatcher(matcher) {
+    this.matcher = matcher
   }
 
   registerProviders(...providers) {
@@ -104,45 +82,61 @@ class Service {
       .map(p => ({ prefix: p, pattern: new RegExp(`^${p.replace(/\W/g, "\\$&")}${/\w$/.test(p) ? "\\b" : ""}`) }))
   }
 
-  resolveInput(rawInput) {
-    const raw = rawInput.trim()
+  async fetchItems(input) {
+    const { prefix, query, keywords } = this._resolveInput(input)
+    const activeProviders = this.providers.filter(p => p.prefix === prefix)
+    const results = await Promise.allSettled(activeProviders.map(p => p.fetch(query, keywords)))
+    return activeProviders.flatMap((provider, idx) => {
+      const result = results[idx]
+      if (result.status === "rejected") {
+        console.error(`[Command Palette] Provider "${provider.name}" failed:`, result.reason)
+        return []
+      }
+      const items = provider.dynamic || keywords.length === 0 ? result.value : this._match(result.value, keywords)
+      return items.map(item => ({ ...item, group: provider.name }))
+    })
+  }
+
+  _resolveInput(input) {
+    const raw = input.trim()
     for (const { prefix, pattern } of this.patterns) {
       const matched = pattern.exec(raw)
       if (matched) {
         const query = raw.slice(matched[0].length).trim()
-        return { prefix, query, keywords: this.parseKeywords(query) }
+        return { prefix, query, keywords: this._parseKeywords(query) }
       }
     }
-    return { prefix: "", query: raw, keywords: this.parseKeywords(raw) }
+    return { prefix: "", query: raw, keywords: this._parseKeywords(raw) }
   }
 
-  parseKeywords(query) {
-    return query.toLowerCase().split(/\s+/).filter(Boolean)
+  _parseKeywords(query) {
+    return [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))]
   }
 
-  async fetchItems(prefix, query, keywords) {
-    const activeProviders = this.providers.filter(p => p.prefix === prefix)
-    const results = await Promise.all(activeProviders.map(p => p.fetch(query, keywords)))
-    return activeProviders.flatMap((provider, idx) => {
-      const result = results[idx]
-      const items = provider.dynamic || keywords.length === 0 ? result : this._ranked(result, keywords)
-      return items.map(item => ({ group: provider.name, ...item }))
-    })
-  }
-
-  _ranked(items, keywords) {
+  _match(items, keywords) {
     return items
-      .map(item => ({ item, score: this.scorer(item, keywords) }))
-      .filter(entry => entry.score >= 0)
-      .sort((entry1, entry2) => entry2.score - entry1.score)
-      .map(entry => entry.item)
+      .map(item => ({ item, result: this.matcher(item, keywords) }))
+      .filter(entry => entry.result !== null)
+      .sort((entry1, entry2) => entry2.result.score - entry1.result.score)
+      .map(entry => ({ ...entry.item, matches: entry.result.matches }))
   }
 }
 
+const mergeRanges = (ranges) => {
+  const merged = []
+  for (const [start, end] of ranges.toSorted((a, b) => a[0] - b[0])) {
+    const last = merged.at(-1)
+    if (last && start <= last[1]) last[1] = Math.max(last[1], end)
+    else merged.push([start, end])
+  }
+  return merged
+}
+
 class View {
-  constructor(entities, utils) {
-    this.entities = entities
+  constructor(utils, viewEl, fields) {
     this.utils = utils
+    this.viewEl = viewEl
+    this.fields = fields
   }
 
   render(state, prevState) {
@@ -156,58 +150,46 @@ class View {
     }
     if (state.items.length === 0) {
       const text = state.loading ? "Searching..." : "No matching results"
-      this.entities.results.innerHTML = `<div class="plugin-command-palette-empty">${text}</div>`
+      this.viewEl.innerHTML = `<div class="plugin-command-palette-empty">${text}</div>`
       return
     }
 
-    const highlightRegex = this._buildHighlightRegex(state.keywords)
     const showGroups = new Set(state.items.map(item => item.group)).size > 1
     let lastGroup = null
-    this.entities.results.innerHTML = state.items.map((item, idx) => {
+    this.viewEl.innerHTML = state.items.map((item, idx) => {
       const header = (showGroups && item.group && item.group !== lastGroup)
         ? `<div class="plugin-command-palette-group">${this.utils.escape(item.group)}</div>`
         : ""
       lastGroup = item.group
-      return header + this._renderItem(item, idx, idx === activeIndex, highlightRegex)
+      return header + this._renderItem(item, idx, idx === activeIndex)
     }).join("")
 
-    this.entities.results.querySelector(".active")?.scrollIntoView({ block: "nearest" })
+    this.viewEl.querySelector(".active")?.scrollIntoView({ block: "nearest" })
   }
 
-  _buildHighlightRegex(keywords) {
-    if (keywords.length === 0) return null
-    const pattern = keywords.toSorted((a, b) => b.length - a.length).map(kw => kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")
-    return new RegExp(`(${pattern})`, "gi")
+  _highlight(text, ranges) {
+    text = String(text ?? "")
+    if (!ranges?.length) return this.utils.escape(text)
+    let html = "", last = 0
+    for (const [start, end] of mergeRanges(ranges)) {
+      html += this.utils.escape(text.slice(last, start))
+      html += `<b>${this.utils.escape(text.slice(start, end))}</b>`
+      last = end
+    }
+    return html + this.utils.escape(text.slice(last))
   }
 
-  _highlight(text, regex) {
-    return regex
-      ? text.split(regex).map((part, i) => i % 2 === 1 ? `<b>${this.utils.escape(part)}</b>` : this.utils.escape(part)).join("")
-      : this.utils.escape(text)
-  }
-
-  _renderItem(item, idx, isActive, regex) {
-    const title = `<div class="plugin-command-palette-item-title">${this._highlight(item.title, regex)}</div>`
-    const subtitle = item.subtitle ? `<div class="plugin-command-palette-item-subtitle">${this._highlight(item.subtitle, regex)}</div>` : ""
-    const hint = item.hint ? `<div class="plugin-command-palette-item-hint">${this._highlight(item.hint, regex)}</div>` : ""
-    const activeClass = isActive ? " active" : ""
-    return `<div class="plugin-command-palette-item${activeClass}" data-index="${idx}">${title}${subtitle}${hint}</div>`
+  _renderItem(item, idx, isActive) {
+    const fields = this.fields.map(f => item[f] ? `<div class="plugin-command-palette-item-${f}">${this._highlight(item[f], item.matches?.[f])}</div>` : "")
+    return `<div class="plugin-command-palette-item${isActive ? " active" : ""}" data-index="${idx}">${fields.join("")}</div>`
   }
 
   _updateActive(prevIndex, nextIndex) {
-    const items = this.entities.results.querySelectorAll(".plugin-command-palette-item")
+    const items = this.viewEl.querySelectorAll(".plugin-command-palette-item")
     items[prevIndex]?.classList.remove("active")
     const nextEl = items[nextIndex]
     nextEl?.classList.add("active")
     nextEl?.scrollIntoView({ block: "nearest" })
-  }
-
-  getInputValue() {
-    return this.entities.input.value
-  }
-
-  setInputValue(val) {
-    this.entities.input.value = val
   }
 }
 
@@ -253,41 +235,33 @@ class CommandPalettePlugin extends BasePlugin {
       getAnchor: () => this.sessionContext.getAnchor(),
       setQuery: input => this.setQuery(input),
     })
+    this.service = new Service(providers, { matcher: MATCHERS[this.config.MATCH_STRATEGY] ?? MATCHERS.plain })
     this.state = new State()
-    this.service = new Service(providers, { scorer: SCORERS[this.config.MATCH_STRATEGY] ?? SCORERS.plain })
-    this.view = new View(this.entities, this.utils)
+    this.view = new View(this.utils, this.entities.results, Object.keys(MATCH_FIELDS))
     this.state.subscribe((state, prevState) => this.view.render(state, prevState))
   }
 
   process = () => {
     this.inputHandler = this.utils.createSmartInputHandler(
       this.entities.input,
-      val => this.search(val),
+      val => this._search(val),
       { debounceDelay: this.config.DEBOUNCE_INTERVAL },
     )
 
-    this.entities.input.addEventListener("keydown", async ev => {
+    this.entities.input.addEventListener("keydown", ev => {
       if (this.inputHandler.isComposing()) return
-      if (ev.key === "Escape" || (ev.key === "Backspace" && this.config.BACKSPACE_TO_HIDE && !this.view.getInputValue())) {
-        this.cancel()
-        return
+      if (ev.key === "Escape" || (ev.key === "Backspace" && this.config.BACKSPACE_TO_HIDE && !this.entities.input.value)) {
+        ev.preventDefault()
+        return this._escape()
       }
       if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
         ev.preventDefault()
-        this.state.moveActive(ev.key === "ArrowDown" ? 1 : -1)
-        if (this.config.PREVIEW_MODE !== PREVIEW_MODE.NEVER) this._preview()
-        return
+        return this._navigate(ev.key === "ArrowDown" ? 1 : -1)
       }
       if (ev.key === "Enter") {
         ev.stopPropagation()
         ev.preventDefault()
-        const state = this.state
-        if (state.items.length === 0 && !state.loading) return
-        const currentValue = this.view.getInputValue()
-        if (state.query !== currentValue || state.loading) {
-          await this.search(currentValue)
-        }
-        this.confirm()
+        return this.submit()
       }
     })
 
@@ -296,8 +270,8 @@ class CommandPalettePlugin extends BasePlugin {
       if (!itemEl) return
       ev.stopPropagation()
       ev.preventDefault()
-      this.state.select(this.state.items[parseInt(itemEl.dataset.index, 10)])
-      this.confirm()
+      this.state.selectAt(parseInt(itemEl.dataset.index, 10))
+      this._execute()
     })
 
     this.entities.overlay.addEventListener("click", ev => {
@@ -305,33 +279,12 @@ class CommandPalettePlugin extends BasePlugin {
     })
   }
 
-  search = async (rawInput) => {
-    const { prefix, query, keywords } = this.service.resolveInput(rawInput)
-    this.state.next(rawInput, keywords)
-    const sessionId = this.state.sessionId
-    try {
-      const items = await this.service.fetchItems(prefix, query, keywords)
-      if (this.state.sessionId !== sessionId) return
-      this.state.commit(items)
-      if (this.config.PREVIEW_MODE === PREVIEW_MODE.ALWAYS) this._preview()
-    } catch (err) {
-      console.error("[Command Palette] Fetch Error:", err)
-      if (this.state.sessionId === sessionId) {
-        this.state.discard()
-      }
-    }
-  }
-
-  setQuery = async (query) => {
-    this.view.setInputValue(query)
-    this.entities.input.focus()
-    await this.search(query)
-  }
+  call = async () => this.utils.isShown(this.entities.overlay) ? this.cancel() : await this.show()
 
   show = async (input) => {
     this.sessionContext.capture()
     this.utils.show(this.entities.overlay)
-    await this.setQuery(input ?? ((this.config.RESTORE_LAST_QUERY && this.view.getInputValue()) || this.config.DEFAULT_INPUT))
+    return this.setQuery(input ?? ((this.config.RESTORE_LAST_QUERY && this.entities.input.value) || this.config.DEFAULT_INPUT))
   }
 
   cancel = () => {
@@ -339,26 +292,67 @@ class CommandPalettePlugin extends BasePlugin {
     this._close()
   }
 
-  confirm = () => {
-    const state = this.state
-    if (state.active?.action({ ...state }) !== false) {
-      this._close()
-    }
+  submit = async () => {
+    if (await this._trySync()) await this._execute()
   }
 
-  call = async () => this.utils.isShown(this.entities.overlay) ? this.cancel() : await this.show()
+  setQuery = async (query) => {
+    this.entities.input.value = query
+    this.entities.input.focus()
+    return this._search(query)
+  }
 
   registerProviders = (...providers) => this.service.registerProviders(...providers)
 
-  _preview = () => {
+  _search = async (input) => {
+    const session = this.state.next(input)
+    try {
+      const items = await this.service.fetchItems(input)
+      if (session.stale()) return false
+      this.state.commit(items)
+      if (this.config.PREVIEW_MODE === PREVIEW_MODE.ALWAYS) this._preview()
+      return true
+    } catch (err) {
+      console.error("[Command Palette] Fetch Error:", err)
+      if (!session.stale()) this.state.discard()
+      return false
+    }
+  }
+
+  _isStale = () => this.state.input !== this.entities.input.value || this.state.loading
+
+  _trySync = async () => {
+    while (this._isStale()) {
+      if (await this._search(this.entities.input.value) === false) return false
+    }
+    return true
+  }
+
+  _execute = async () => {
     const state = this.state
-    state.active?.preview?.({ ...state })
+    if (!state.active?.action) return
+    if (await state.active.action(state) !== false) this._close()
+  }
+
+  _preview = () => {
+    this.state.active?.preview?.(this.state)
     this.entities.input.focus()
+  }
+
+  _escape = () => {
+    const canClear = this.config.ESCAPE_MODE === ESCAPE_MODE.CLEAR_FIRST && this.entities.input.value
+    if (canClear) this.setQuery("")
+    else this.cancel()
+  }
+
+  _navigate = (step) => {
+    this.state.move(step)
+    if (this.config.PREVIEW_MODE !== PREVIEW_MODE.NEVER) this._preview()
   }
 
   _close = () => {
     this.utils.hide(this.entities.overlay)
-    this.view.setInputValue(this.config.RESTORE_LAST_QUERY ? this.state.query : "")
+    this.entities.input.value = this.config.RESTORE_LAST_QUERY ? this.state.input : ""
     this.state.reset()
   }
 }

@@ -321,6 +321,11 @@ HOTKEY = "ctrl+shift+p"
 # Hide window when pressing Backspace on an empty input
 BACKSPACE_TO_HIDE = true
 
+# Behavior when pressing Escape
+#   close      : close the palette immediately
+#   clear_first: clear the query first; press Escape again to close
+ESCAPE_MODE = "close"
+
 # =========== [ Search Strategy ] ===========
 # Initial input when opening the palette
 DEFAULT_INPUT = ">"
@@ -335,7 +340,8 @@ DEBOUNCE_INTERVAL = 70
 # Scoring strategy for matching and ordering results
 #   plain : filter only, keep provider order
 #   ranked: sort by match quality
-MATCH_STRATEGY = "ranked"
+#   fuzzy : subsequence match like fzf ("ec" hits "export commands")
+MATCH_STRATEGY = "fuzzy"
 
 # When to run item previews (e.g., jumping to a heading while browsing @ results)
 #   always  : preview on typing and arrow-key navigation

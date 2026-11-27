@@ -44,6 +44,7 @@ resetGlobals()
 
 const { plugin: CommandPalettePlugin } = require("../../plugin/command_palette/index.js")
 const buildProviders = require("../../plugin/command_palette/providers.js")
+const { MATCHERS } = require("../../plugin/command_palette/matchers.js")
 
 function makeUtilsMock(overrides = {}) {
   return {
@@ -117,26 +118,24 @@ describe("State (via CommandPalettePlugin.init)", () => {
 
   it("exposes the initial default fields", () => {
     const state = instance.state
-    assert.strictEqual(state.query, "")
-    assert.deepStrictEqual(state.keywords, [])
+    assert.strictEqual(state.input, "")
     assert.deepStrictEqual(state.items, [])
     assert.strictEqual(state.active, null)
     assert.strictEqual(state.loading, false)
     assert.strictEqual(state.sessionId, 0)
   })
 
-  it("next() sets query/keywords, marks loading, and bumps sessionId", () => {
+  it("next() sets input, marks loading, and bumps sessionId", () => {
     const before = instance.state.sessionId
-    instance.state.next("abc", ["abc"])
-    assert.strictEqual(instance.state.query, "abc")
-    assert.deepStrictEqual(instance.state.keywords, ["abc"])
+    instance.state.next("abc")
+    assert.strictEqual(instance.state.input, "abc")
     assert.strictEqual(instance.state.loading, true)
     assert.strictEqual(instance.state.sessionId, before + 1)
   })
 
   it("commit() sets items, defaults active to the first item, and clears loading", () => {
     const items = [{ title: "A" }, { title: "B" }]
-    instance.state.next("x", ["x"])
+    instance.state.next("x")
     instance.state.commit(items)
     assert.strictEqual(instance.state.items, items)
     assert.strictEqual(instance.state.active, items[0])
@@ -145,7 +144,7 @@ describe("State (via CommandPalettePlugin.init)", () => {
 
   it("commit() preserves the previous active item when it still exists in the new items", () => {
     instance.state.commit([{ group: "g", title: "A" }, { group: "g", title: "B" }])
-    instance.state.select(instance.state.items[1])
+    instance.state.selectAt(1)
     instance.state.commit([{ group: "g", title: "B" }, { group: "g", title: "C" }])
     assert.strictEqual(instance.state.active.title, "B")
   })
@@ -164,38 +163,38 @@ describe("State (via CommandPalettePlugin.init)", () => {
     assert.strictEqual(instance.state.loading, false)
   })
 
-  it("moveActive() wraps forward and backward", () => {
+  it("move() wraps forward and backward", () => {
     const items = [{ title: "A" }, { title: "B" }]
     instance.state.commit(items)
-    instance.state.moveActive(1)
+    instance.state.move(1)
     assert.strictEqual(instance.state.active, items[1])
-    instance.state.moveActive(1)
+    instance.state.move(1)
     assert.strictEqual(instance.state.active, items[0]) // wraps
-    instance.state.moveActive(-1)
+    instance.state.move(-1)
     assert.strictEqual(instance.state.active, items[1]) // wraps backward
   })
 
-  it("moveActive() with no active selects first/last depending on direction", () => {
+  it("move() with no active selects first/last depending on direction", () => {
     const items = [{ title: "A" }, { title: "B" }]
     instance.state._emit({ items, active: null })
-    instance.state.moveActive(1)
+    instance.state.move(1)
     assert.strictEqual(instance.state.active, items[0])
     instance.state._emit({ active: null })
-    instance.state.moveActive(-1)
+    instance.state.move(-1)
     assert.strictEqual(instance.state.active, items[1])
   })
 
-  it("moveActive() is a no-op when items is empty", () => {
-    instance.state.moveActive(1)
+  it("move() is a no-op when items is empty", () => {
+    instance.state.move(1)
     assert.strictEqual(instance.state.active, null)
   })
 
   it("reset() clears everything and bumps sessionId", () => {
-    instance.state.next("q", ["q"])
+    instance.state.next("q")
     instance.state.commit([{ title: "A" }])
     const before = instance.state.sessionId
     instance.state.reset()
-    assert.strictEqual(instance.state.query, "")
+    assert.strictEqual(instance.state.input, "")
     assert.deepStrictEqual(instance.state.items, [])
     assert.strictEqual(instance.state.active, null)
     assert.strictEqual(instance.state.loading, false)
@@ -205,25 +204,26 @@ describe("State (via CommandPalettePlugin.init)", () => {
   it("transitions notify subscribers with (state, prevState)", () => {
     let received = null
     instance.state.subscribe((state, prevState) => received = { state, prevState })
-    instance.state.next("x", ["x"])
-    assert.strictEqual(received.state.query, "x")
-    assert.strictEqual(received.prevState.query, "")
+    instance.state.next("x")
+    assert.strictEqual(received.state.input, "x")
+    assert.strictEqual(received.prevState.input, "")
   })
 
   it("subscribe() returns an unsubscribe function that stops future notifications", () => {
     let count = 0
     const unsubscribe = instance.state.subscribe(() => count++)
-    instance.state.next("a", ["a"])
+    instance.state.next("a")
     unsubscribe()
-    instance.state.next("b", ["b"])
+    instance.state.next("b")
     assert.strictEqual(count, 1)
   })
 
   it("notifies multiple subscribers on a transition", () => {
+    instance.state.commit([{ title: "X" }])
     let a = 0, b = 0
     instance.state.subscribe(() => a++)
     instance.state.subscribe(() => b++)
-    instance.state.select({ title: "X" })
+    instance.state.selectAt(0)
     assert.strictEqual(a, 1)
     assert.strictEqual(b, 1)
   })
@@ -256,31 +256,31 @@ describe("Service", () => {
       { prefix: ">", fetch: async () => [] },
       { prefix: ">>", fetch: async () => [] },
     )
-    const resolved = instance.service.resolveInput(">>hello")
+    const resolved = instance.service._resolveInput(">>hello")
     assert.strictEqual(resolved.prefix, ">>")
     assert.strictEqual(resolved.query, "hello")
   })
 
   it("resolveInput falls back to prefix '' when nothing matches", () => {
     instance.registerProviders({ prefix: "#", fetch: async () => [] })
-    const resolved = instance.service.resolveInput("plain text")
+    const resolved = instance.service._resolveInput("plain text")
     assert.strictEqual(resolved.prefix, "")
     assert.strictEqual(resolved.query, "plain text")
   })
 
   it("resolveInput trims whitespace around the raw input and the remaining query", () => {
     instance.registerProviders({ prefix: ">", fetch: async () => [] })
-    const resolved = instance.service.resolveInput("  >  hello  ")
+    const resolved = instance.service._resolveInput("  >  hello  ")
     assert.strictEqual(resolved.query, "hello")
   })
 
   it("parseKeywords lowercases, splits on whitespace, and filters empties", () => {
-    const resolved = instance.service.resolveInput("  Foo   BAR\tbaz  ")
+    const resolved = instance.service._resolveInput("  Foo   BAR\tbaz  ")
     assert.deepStrictEqual(resolved.keywords, ["foo", "bar", "baz"])
   })
 
   it("parseKeywords returns [] for an empty/whitespace-only query", () => {
-    const resolved = instance.service.resolveInput("   ")
+    const resolved = instance.service._resolveInput("   ")
     assert.deepStrictEqual(resolved.keywords, [])
   })
 
@@ -301,20 +301,20 @@ describe("Service", () => {
         },
       },
     )
-    await instance.service.fetchItems(">", "", [])
+    await instance.service.fetchItems(">")
     assert.strictEqual(calledA.length, 1)
     assert.strictEqual(calledB.length, 0)
   })
 
   it("fetchItems skips keyword filtering for dynamic providers", async () => {
     instance.registerProviders({ prefix: ":", dynamic: true, fetch: async () => [{ title: "Go to line 5" }] })
-    const items = await instance.service.fetchItems(":", "5", ["zzz-not-matching"])
+    const items = await instance.service.fetchItems(":5")
     assert.strictEqual(items.length, 1)
   })
 
   it("fetchItems skips keyword filtering when keywords is empty", async () => {
     instance.registerProviders({ prefix: "", fetch: async () => [{ title: "Tab A" }, { title: "Tab B" }] })
-    const items = await instance.service.fetchItems("", "", [])
+    const items = await instance.service.fetchItems("")
     assert.strictEqual(items.length, 2)
   })
 
@@ -323,7 +323,7 @@ describe("Service", () => {
       prefix: "",
       fetch: async () => [{ title: "Alpha Beta" }, { title: "Alpha Only" }, { title: "Nothing" }],
     })
-    const items = await instance.service.fetchItems("", "", ["alpha", "beta"])
+    const items = await instance.service.fetchItems("alpha beta")
     assert.deepStrictEqual(items.map(i => i.title), ["Alpha Beta"])
   })
 
@@ -332,17 +332,57 @@ describe("Service", () => {
       { prefix: ">", fetch: async () => [{ title: "P1" }] },
       { prefix: ">", fetch: async () => [{ title: "P2" }] },
     )
-    const items = await instance.service.fetchItems(">", "", [])
+    const items = await instance.service.fetchItems(">")
     assert.deepStrictEqual(items.map(i => i.title), ["P1", "P2"])
   })
 
-  it("fetchItems propagates a rejection when a provider's fetch throws", async () => {
+  it("fetchItems does not propagate a rejection when a provider's fetch throws", async () => {
     instance.registerProviders({
       prefix: ">", fetch: async () => {
         throw new Error("boom")
       },
     })
-    await assert.rejects(() => instance.service.fetchItems(">", "", []), /boom/)
+    const items = await instance.service.fetchItems(">")
+    assert.strictEqual(items.length, 0)
+  })
+
+  it("parseKeywords deduplicates keywords", () => {
+    const resolved = instance.service._resolveInput("foo foo FOO")
+    assert.deepStrictEqual(resolved.keywords, ["foo"])
+  })
+
+  it("fetchItems attaches match ranges for the ranked strategy", async () => {
+    instance.registerProviders({ prefix: "", fetch: async () => [{ title: "Alpha Beta" }] })
+    const items = await instance.service.fetchItems("beta")
+    assert.deepStrictEqual(items[0].matches.title, [[6, 10]])
+  })
+
+  it("fetchItems attaches empty matches for dynamic providers and empty keywords", async () => {
+    instance.registerProviders({ prefix: "", dynamic: true, fetch: async () => [{ title: "A" }] })
+    const items = await instance.service.fetchItems("x zzz")
+    assert.deepStrictEqual(items[0].matches, undefined)
+  })
+
+  it("fuzzy strategy matches non-contiguous subsequences and records merged ranges", async () => {
+    instance.service.setMatcher(MATCHERS.fuzzy)
+    instance.registerProviders({ prefix: "", fetch: async () => [{ title: "export commands" }] })
+    const items = await instance.service.fetchItems("ec")
+    assert.strictEqual(items.length, 1)
+    assert.deepStrictEqual(items[0].matches.title, [[0, 1], [7, 8]])
+  })
+
+  it("fuzzy strategy merges consecutive hits into a single range", async () => {
+    instance.service.setMatcher(MATCHERS.fuzzy)
+    instance.registerProviders({ prefix: "", fetch: async () => [{ title: "export commands" }] })
+    const items = await instance.service.fetchItems("exp")
+    assert.deepStrictEqual(items[0].matches.title, [[0, 3]])
+  })
+
+  it("fuzzy strategy rejects items where the keyword is not a subsequence", async () => {
+    instance.service.setMatcher(MATCHERS.fuzzy)
+    instance.registerProviders({ prefix: "", fetch: async () => [{ title: "export" }] })
+    const items = await instance.service.fetchItems("ce")
+    assert.strictEqual(items.length, 0)
   })
 })
 
@@ -357,18 +397,18 @@ describe("View", () => {
   })
 
   it("shows 'Searching...' when items is empty and loading is true", () => {
-    instance.view.render({ items: [], loading: true, active: null, keywords: [] }, null)
+    instance.view.render({ items: [], loading: true, active: null }, null)
     assert.match(entities.results.innerHTML, /Searching\.\.\./)
   })
 
   it("shows 'No matching results' when items is empty and loading is false", () => {
-    instance.view.render({ items: [], loading: false, active: null, keywords: [] }, null)
+    instance.view.render({ items: [], loading: false, active: null }, null)
     assert.match(entities.results.innerHTML, /No matching results/)
   })
 
   it("renders one .plugin-command-palette-item per item and marks the active one", () => {
     const items = [{ title: "Foo" }, { title: "Bar" }]
-    instance.view.render({ items, loading: false, active: items[1], activeIndex: 1, keywords: [] }, null)
+    instance.view.render({ items, loading: false, active: items[1], activeIndex: 1 }, null)
     const nodes = entities.results.querySelectorAll(".plugin-command-palette-item")
     assert.strictEqual(nodes.length, 2)
     assert.strictEqual(nodes[1].classList.contains("active"), true)
@@ -377,42 +417,48 @@ describe("View", () => {
 
   it("HTML-escapes item titles", () => {
     const items = [{ title: "<img src=x>" }]
-    instance.view.render({ items, loading: false, active: items[0], activeIndex: 0, keywords: [] }, null)
+    instance.view.render({ items, loading: false, active: items[0], activeIndex: 0 }, null)
     assert.ok(!entities.results.innerHTML.includes("<img"))
     assert.ok(entities.results.innerHTML.includes("&lt;img"))
   })
 
-  it("highlights keyword matches with <b>, case-insensitively, and escapes regex special chars in keywords", () => {
-    const items = [{ title: "Alpha (Beta)" }]
-    instance.view.render({ items, loading: false, active: items[0], activeIndex: 0, keywords: ["(beta)"] }, null)
-    assert.match(entities.results.innerHTML, /<b>\(Beta\)<\/b>/)
+  it("highlights match ranges with <b> and escapes non-matched segments", () => {
+    const items = [{ title: "Alpha (Beta)", matches: { title: [[6, 11]] } }]
+    instance.view.render({ items, loading: false, active: items[0], activeIndex: 0 }, null)
+    assert.match(entities.results.innerHTML, /Alpha <b>\(Beta<\/b>\)/)
   })
 
-  it("sorts keywords by descending length before building the highlight regex", () => {
-    const items = [{ title: "abstract" }]
-    instance.view.render({ items, loading: false, active: items[0], activeIndex: 0, keywords: ["ab", "abs"] }, null)
-    // "abs" (longer) should be preferred/highlighted as a whole before "ab" would split it
+  it("merges overlapping ranges into a single <b> segment", () => {
+    const items = [{ title: "abstract", matches: { title: [[0, 2], [1, 3]] } }]
+    instance.view.render({ items, loading: false, active: items[0], activeIndex: 0 }, null)
     assert.match(entities.results.innerHTML, /<b>abs<\/b>tract/)
+  })
+
+  it("escapes HTML inside highlighted segments", () => {
+    const items = [{ title: "<img>", matches: { title: [[0, 5]] } }]
+    instance.view.render({ items, loading: false, active: items[0], activeIndex: 0 }, null)
+    assert.ok(!entities.results.innerHTML.includes("<img"))
+    assert.match(entities.results.innerHTML, /<b>&lt;img&gt;<\/b>/)
+  })
+
+  it("renders items without matches without highlighting", () => {
+    const items = [{ title: "Plain" }]
+    instance.view.render({ items, loading: false, active: items[0], activeIndex: 0 }, null)
+    assert.ok(!entities.results.innerHTML.includes("<b>"))
   })
 
   it("render() only updates active class (not full HTML) when items/loading are unchanged but active differs", () => {
     const items = [{ title: "Foo" }, { title: "Bar" }]
-    const prevState = { items, loading: false, active: items[0], activeIndex: 0, keywords: [] }
+    const prevState = { items, loading: false, active: items[0], activeIndex: 0 }
     instance.view.render(prevState, null)
     const htmlBefore = entities.results.innerHTML
-    const nextState = { items, loading: false, active: items[1], activeIndex: 1, keywords: [] }
+    const nextState = { items, loading: false, active: items[1], activeIndex: 1 }
     instance.view.render(nextState, prevState)
     const nodes = entities.results.querySelectorAll(".plugin-command-palette-item")
     assert.strictEqual(nodes[0].classList.contains("active"), false)
     assert.strictEqual(nodes[1].classList.contains("active"), true)
     // structure/text should be identical, only classes toggled
     assert.strictEqual(htmlBefore.replace(/active/g, "").replace(/\s/g, "").length, entities.results.innerHTML.replace(/active/g, "").replace(/\s/g, "").length)
-  })
-
-  it("getInputValue/setInputValue proxy to entities.input.value", () => {
-    instance.view.setInputValue("hello")
-    assert.strictEqual(entities.input.value, "hello")
-    assert.strictEqual(instance.view.getInputValue(), "hello")
   })
 })
 
@@ -464,7 +510,7 @@ describe("CommandPalettePlugin - lifecycle", () => {
   })
 })
 
-describe("CommandPalettePlugin - show/hide/call/search", () => {
+describe("CommandPalettePlugin - show/hide/call/_search", () => {
   let instance, entities
 
   beforeEach(() => {
@@ -505,7 +551,7 @@ describe("CommandPalettePlugin - show/hide/call/search", () => {
     instance.process()
     await instance.show()
     assert.deepStrictEqual(calls, ["save", "anchor", "show"])
-    assert.strictEqual(instance.view.getInputValue(), ">")
+    assert.strictEqual(instance.entities.input.value, ">")
   })
 
   it("show() accepts a custom initial input", async () => {
@@ -513,19 +559,19 @@ describe("CommandPalettePlugin - show/hide/call/search", () => {
     instance.init()
     instance.process()
     await instance.show("#")
-    assert.strictEqual(instance.view.getInputValue(), "#")
+    assert.strictEqual(instance.entities.input.value, "#")
   })
 
-  it("setQuery() updates the view value, focuses input, and calls search()", async () => {
+  it("setQuery() updates the view value, focuses input, and calls _search()", async () => {
     instance = makeInstance()
     instance.init()
     instance.process()
     let focused = false
     instance.entities.input.focus = () => focused = true
     await instance.setQuery("abc")
-    assert.strictEqual(instance.view.getInputValue(), "abc")
+    assert.strictEqual(instance.entities.input.value, "abc")
     assert.strictEqual(focused, true)
-    assert.strictEqual(instance.state.query, "abc")
+    assert.strictEqual(instance.state.input, "abc")
   })
 
   it("_close() hides overlay, clears input, resets state, and bumps sessionId", async () => {
@@ -535,15 +581,15 @@ describe("CommandPalettePlugin - show/hide/call/search", () => {
     await instance.setQuery("hello")
     const sessionBefore = instance.state.sessionId
     instance._close()
-    assert.strictEqual(instance.state.query, "")
+    assert.strictEqual(instance.state.input, "")
     assert.deepStrictEqual(instance.state.items, [])
     assert.strictEqual(instance.state.active, null)
     assert.strictEqual(instance.state.loading, false)
     assert.ok(instance.state.sessionId > sessionBefore)
-    assert.strictEqual(instance.view.getInputValue(), "")
+    assert.strictEqual(instance.entities.input.value, "")
   })
 
-  it("search sets loading true immediately, then resolves items/active/loading", async () => {
+  it("_search sets loading true immediately, then resolves items/active/loading", async () => {
     instance = makeInstance()
     instance.init()
     instance.process()
@@ -555,7 +601,7 @@ describe("CommandPalettePlugin - show/hide/call/search", () => {
       dynamic: true,
       fetch: () => new Promise(res => resolveFetch = res),
     })
-    const promise = instance.search("hello")
+    const promise = instance._search("hello")
     assert.strictEqual(instance.state.loading, true)
     resolveFetch([{ title: "Result" }])
     await promise
@@ -564,7 +610,7 @@ describe("CommandPalettePlugin - show/hide/call/search", () => {
     assert.strictEqual(instance.state.active, instance.state.items[0])
   })
 
-  it("search discards a stale (out-of-order) resolution when a newer search has already started", async () => {
+  it("_search discards a stale (out-of-order) resolution when a newer _search has already started", async () => {
     instance = makeInstance()
     instance.init()
     instance.process()
@@ -581,8 +627,8 @@ describe("CommandPalettePlugin - show/hide/call/search", () => {
           : new Promise(res => resolveSecond = res)
       },
     })
-    const firstSearch = instance.search("first")
-    const secondSearch = instance.search("second") // bumps sessionId before first resolves
+    const firstSearch = instance._search("first")
+    const secondSearch = instance._search("second") // bumps sessionId before first resolves
     resolveSecond([{ title: "Second Result" }])
     await secondSearch
     resolveFirst([{ title: "First Result (stale)" }])
@@ -591,7 +637,7 @@ describe("CommandPalettePlugin - show/hide/call/search", () => {
     assert.strictEqual(instance.state.items[0].title, "Second Result")
   })
 
-  it("search catches a rejected fetchItems and resets items to [] when still the current session", async () => {
+  it("_search catches a rejected fetchItems and resets items to [] when still the current session", async () => {
     instance = makeInstance()
     instance.init()
     instance.process()
@@ -606,7 +652,7 @@ describe("CommandPalettePlugin - show/hide/call/search", () => {
     let loggedArgs = null
     console.error = (...args) => loggedArgs = args
     try {
-      await instance.search("x")
+      await instance._search("x")
     } finally {
       console.error = originalError
     }
@@ -615,7 +661,7 @@ describe("CommandPalettePlugin - show/hide/call/search", () => {
     assert.strictEqual(instance.state.loading, false)
   })
 
-  it("search does not clobber newer state when a stale error resolves after a newer search started", async () => {
+  it("_search does not clobber newer state when a stale error resolves after a newer search started", async () => {
     instance = makeInstance()
     instance.init()
     instance.process()
@@ -635,8 +681,8 @@ describe("CommandPalettePlugin - show/hide/call/search", () => {
     const originalError = console.error
     console.error = () => undefined
     try {
-      const firstSearch = instance.search("first")
-      const secondSearch = instance.search("second")
+      const firstSearch = instance._search("first")
+      const secondSearch = instance._search("second")
       await secondSearch
       rejectFirst(new Error("stale failure"))
       await firstSearch.catch(() => undefined)
@@ -648,7 +694,7 @@ describe("CommandPalettePlugin - show/hide/call/search", () => {
   })
 })
 
-describe("CommandPalettePlugin - _preview/confirm", () => {
+describe("CommandPalettePlugin - _preview/_execute", () => {
   let instance
 
   beforeEach(() => {
@@ -674,21 +720,21 @@ describe("CommandPalettePlugin - _preview/confirm", () => {
     assert.doesNotThrow(() => instance._preview())
   })
 
-  it("confirm calls action() and closes when action() does not return false", () => {
+  it("_execute calls action() and closes when action() does not return false", async () => {
     let actionCalled = false
     instance.state.commit([{ title: "X", action: () => actionCalled = true }])
     let hidden = false
     instance.utils.hide = () => hidden = true
-    instance.confirm()
+    await instance._execute()
     assert.strictEqual(actionCalled, true)
     assert.strictEqual(hidden, true)
   })
 
-  it("confirm does NOT close when action() explicitly returns false", () => {
+  it("_execute does NOT close when action() explicitly returns false", async () => {
     instance.state.commit([{ title: "X", action: () => false }])
     let hidden = false
     instance.utils.hide = () => hidden = true
-    instance.confirm()
+    await instance._execute()
     assert.strictEqual(hidden, false)
   })
 })
@@ -708,7 +754,7 @@ describe("CommandPalettePlugin - keyboard/click handling", () => {
       prefix: "",
       fetch: async () => [{ title: "Item A", action: () => undefined }, { title: "Item B", action: () => undefined }],
     })
-    await instance.search("")
+    await instance._search("")
   })
 
   it("ArrowDown moves active forward (wrapping) and triggers preview", () => {
@@ -740,7 +786,7 @@ describe("CommandPalettePlugin - keyboard/click handling", () => {
   })
 
   it("Backspace on empty input hides only when BACKSPACE_TO_HIDE is true", () => {
-    instance.view.setInputValue("")
+    instance.entities.input.value = ""
     let hidden = false
     instance.utils.hide = () => hidden = true
     dispatchKeydown(instance.entities.input, "Backspace")
@@ -749,7 +795,7 @@ describe("CommandPalettePlugin - keyboard/click handling", () => {
 
   it("Backspace on empty input does nothing when BACKSPACE_TO_HIDE is false", () => {
     instance.config.BACKSPACE_TO_HIDE = false
-    instance.view.setInputValue("")
+    instance.entities.input.value = ""
     let hidden = false
     instance.utils.hide = () => hidden = true
     dispatchKeydown(instance.entities.input, "Backspace")
@@ -761,10 +807,10 @@ describe("CommandPalettePlugin - keyboard/click handling", () => {
     instance.state._emit({
       items: [{ title: "Item A", action: () => actionCalled = true }],
       active: null,
-      query: instance.view.getInputValue(),
+      query: instance.entities.input.value,
       loading: false,
     })
-    instance.state.select(instance.state.items[0])
+    instance.state.selectAt(0)
     dispatchKeydown(instance.entities.input, "Enter")
     await Promise.resolve()
     assert.strictEqual(actionCalled, true)
@@ -1058,16 +1104,16 @@ describe("CommandPalettePlugin - PREVIEW_MODE gating", () => {
     })
   }
 
-  it("search previews the first item when PREVIEW_MODE is 'always'", async () => {
+  it("_search previews the first item when PREVIEW_MODE is 'always'", async () => {
     await setup("always")
-    await instance.search("")
+    await instance._search("")
     assert.strictEqual(previewCalls, 1)
   })
 
-  it("search does not preview when PREVIEW_MODE is 'navigate' or 'never'", async () => {
+  it("_search does not preview when PREVIEW_MODE is 'navigate' or 'never'", async () => {
     for (const mode of ["navigate", "never"]) {
       await setup(mode)
-      await instance.search("")
+      await instance._search("")
       assert.strictEqual(previewCalls, 0)
     }
   })
@@ -1075,7 +1121,7 @@ describe("CommandPalettePlugin - PREVIEW_MODE gating", () => {
   it("ArrowDown previews when PREVIEW_MODE is 'always' or 'navigate'", async () => {
     for (const mode of ["always", "navigate"]) {
       await setup(mode)
-      await instance.search("")
+      await instance._search("")
       previewCalls = 0
       dispatchKeydown(instance.entities.input, "ArrowDown")
       assert.strictEqual(previewCalls, 1)
@@ -1084,7 +1130,7 @@ describe("CommandPalettePlugin - PREVIEW_MODE gating", () => {
 
   it("ArrowDown does not preview when PREVIEW_MODE is 'never'", async () => {
     await setup("never")
-    await instance.search("")
+    await instance._search("")
     dispatchKeydown(instance.entities.input, "ArrowDown")
     assert.strictEqual(previewCalls, 0)
   })
@@ -1119,11 +1165,11 @@ describe("CommandPalettePlugin - cancel() restore semantics", () => {
     assert.deepStrictEqual(calls[1], ["scrollTo", anchorEl])
   })
 
-  it("confirm() closes without restoring (the action's jump is kept)", async () => {
+  it("_execute() closes without restoring (the action's jump is kept)", async () => {
     const { calls } = await setup()
     calls.length = 0
     instance.state.commit([{ title: "X", action: () => undefined }])
-    instance.confirm()
+    await instance._execute()
     assert.deepStrictEqual(calls, [])
   })
 
@@ -1163,41 +1209,41 @@ describe("CommandPalettePlugin - RESTORE_LAST_QUERY", () => {
 
   it("restores the last query on reopen when enabled", async () => {
     await setup(true)
-    await instance.search("@hook")
+    await instance._search("@hook")
     instance.cancel()
     await instance.show()
-    assert.strictEqual(instance.view.getInputValue(), "@hook")
+    assert.strictEqual(instance.entities.input.value, "@hook")
     assert.strictEqual(instance.state.items[0].title, "symbol:hook")
   })
 
   it("falls back to DEFAULT_INPUT when enabled but nothing was typed (first open)", async () => {
     await setup(true)
-    assert.strictEqual(instance.view.getInputValue(), ">")
+    assert.strictEqual(instance.entities.input.value, ">")
   })
 
   it("clears the input on close when disabled", async () => {
     await setup(false)
-    await instance.search("@hook")
+    await instance._search("@hook")
     instance.cancel()
-    assert.strictEqual(instance.view.getInputValue(), "")
+    assert.strictEqual(instance.entities.input.value, "")
     await instance.show()
-    assert.strictEqual(instance.view.getInputValue(), ">")
+    assert.strictEqual(instance.entities.input.value, ">")
   })
 
   it("explicit show(input) overrides the remembered query", async () => {
     await setup(true)
-    await instance.search("@hook")
+    await instance._search("@hook")
     instance.cancel()
     await instance.show("?")
-    assert.strictEqual(instance.view.getInputValue(), "?")
+    assert.strictEqual(instance.entities.input.value, "?")
   })
 
-  it("remembers the query after confirm() too", async () => {
+  it("remembers the query after _execute() too", async () => {
     await setup(true)
-    await instance.search("@hook")
+    await instance._search("@hook")
     instance.state.commit([{ title: "X", action: () => undefined }])
-    instance.confirm()
+    await instance._execute()
     await instance.show()
-    assert.strictEqual(instance.view.getInputValue(), "@hook")
+    assert.strictEqual(instance.entities.input.value, "@hook")
   })
 })

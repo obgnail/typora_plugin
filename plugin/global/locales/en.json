@@ -466,11 +466,15 @@
     "$label.DEFAULT_INPUT": "Default Input",
     "$label.MATCH_STRATEGY": "Match Strategy",
     "$label.PREVIEW_MODE": "Preview Behavior",
+    "$label.ESCAPE_MODE": "Escape Key Behavior",
     "$option.MATCH_STRATEGY.plain": "Filter Only",
     "$option.MATCH_STRATEGY.ranked": "Rank by Match Quality",
+    "$option.MATCH_STRATEGY.fuzzy": "Fuzzy Subsequence Match",
     "$option.PREVIEW_MODE.always": "Always",
     "$option.PREVIEW_MODE.navigate": "Only on Arrow-Key Navigation",
-    "$option.PREVIEW_MODE.never": "Never"
+    "$option.PREVIEW_MODE.never": "Never",
+    "$option.ESCAPE_MODE.close": "Close Immediately",
+    "$option.ESCAPE_MODE.clear_first": "Clear Query First"
   },
   "resize_image": {
     "pluginName": "Image Resizer",

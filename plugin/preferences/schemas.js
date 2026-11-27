@@ -343,8 +343,9 @@ const schema_command_palette = () => [
     Integer("DEBOUNCE_INTERVAL").Unit(UNITS.millisecond).Min(10),
   ),
   Group(
-    Select("MATCH_STRATEGY").Options(["plain", "ranked"]),
+    Select("MATCH_STRATEGY").Options(["plain", "ranked", "fuzzy"]),
     Select("PREVIEW_MODE").Options(["always", "navigate", "never"]),
+    Select("ESCAPE_MODE").Options(["close", "clear_first"]),
   ),
   FRAG.SettingHandler(),
 ]
