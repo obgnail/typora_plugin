@@ -8,118 +8,119 @@
 # ---------------------------------------------------------------------
 
 [global]
-# =========== [ Basic ] ===========
-# Master Switch. Enables or disables the plugin system
+# ----------- [ Basic ] -----------
+# Master switch for the entire plugin system. If false, no plugins are loaded
 ENABLE = true
 
-# Locale
-#   auto : System default
+# UI language
+#   auto : Follow system
 #   en   : English
 #   zh-CN: 简体中文
 #   zh-TW: 繁體中文
 LOCALE = "auto"
 
-# Dark Mode
+# Dark mode for plugin UI (independent of the Typora theme)
 DARK_MODE = false
 
-# Debug Logging
+# Write debug logs
 LOGGING = false
 
-# =========== [ Chart Interaction ] ===========
-# Exit methods for chart interaction mode (e.g., kanban, markmap)
-# Note: At least one exit method must be specified to prevent lock-in
-#   click_exit_button: Click the [Edit] button in the top right corner of the chart area
+# ----------- [ Chart Interaction ] -----------
+# How to exit a chart's interactive mode (kanban, markmap, etc.)
+# At least one method is required, otherwise you cannot leave interactive mode
+#   click_exit_button: Click the [Edit] button in the chart's top-right corner
 #   ctrl_click_fence : Ctrl+Click the chart area
+# Note: If only "click_exit_button" is set and the fence_enhance plugin is disabled, interactive mode is force-disabled for all charts
 EXIT_CHART_INTERACTION = ["click_exit_button"]
 
-# Batch render charts strategy
+# Chart rendering strategy while typing
 #   true : Batch render to improve performance
 #   false: Render immediately without delay
 BATCH_RENDER_CHARTS = false
 
 
 [window_tab]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 
-# =========== [ Appearance & Interaction ] ===========
-# Trim file extension: Display only the filename on the tab (e.g., 'filename' instead of 'filename.md')
+# ----------- [ Appearance & Interaction ] -----------
+# Show only the base name on tabs
 TRIM_FILE_EXT = true
 
-# Show directory on duplicate: Display the parent directory on the tab when multiple open files share the same name (e.g., 'dir/filename.md')
+# Prefix the parent directory on the tab when open files share the same name
 SHOW_DIR_ON_DUPLICATE = true
 
-# Show full path on hover: Display the complete file path in a tooltip when hovering over the tab
+# Show the full file path in the tab's hover tooltip
 SHOW_FULL_PATH_ON_HOVER = true
 
-# Show tab close button: Display the close button on the right side of the tab
+# Show the close button on each tab
 SHOW_TAB_CLOSE_BUTTON = true
 
-# Hide window title bar: Applies only when Typora uses the unibody window style
+# Hide the window title bar. Only works with Typora's unibody window style
 HIDE_WINDOW_TITLE_BAR = false
 
-# Min tab width. Supports CSS units (e.g., "100px", "12em")
+# Minimum tab width. Any CSS length
 TAB_MIN_WIDTH = "100px"
 
-# Max tab width. Supports CSS units. Set to "none" for unlimited width
+# Maximum tab width. Any CSS length; "none" = no limit
 TAB_MAX_WIDTH = "200px"
 
-# =========== [ Drag & Detachment ] ===========
-# Drag style
-#   JetBrains: Flexible reordering with detachment support
+# ----------- [ Drag & Detachment ] -----------
+# Drag-and-drop style for reordering tabs
+#   JetBrains: Free reordering with detachment support
 #   VSCode   : Simple and direct drag-and-drop
 DRAG_STYLE = "JetBrains"
 
-# Tab detachment mode (Requires DRAG_STYLE = "JetBrains")
-#  free        : Unrestricted dragging
-#  resistant   : Dragging with visual resistance
-#  lockVertical: Prohibit vertical dragging
+# How a tab detaches when dragged vertically (requires DRAG_STYLE = "JetBrains")
+#   free        : Detach freely
+#   resistant   : Detach with visual resistance
+#   lockVertical: Vertical dragging is disabled (also disables DRAG_NEW_WINDOW_THRESHOLD)
 TAB_DETACHMENT = "resistant"
 
-# Detachment threshold: Vertical drag distance less than X times the tab height is considered no vertical movement (Recommended: 0.5 ~ 1.5)
+# Vertical drag distance below (threshold × tab height) is treated as no vertical movement; recommended 0.5 ~ 1.5
 DETACHMENT_THRESHOLD = 1
 
-# Drag threshold for new window: Vertical drag distance beyond X times the tab height opens it in a new window. Set to -1 to disable
+# Drag a tab vertically beyond (threshold × tab height) to open it in a new window. Set to -1 to disable
 DRAG_NEW_WINDOW_THRESHOLD = -1
 
-# =========== [ Behavior & Mouse Interaction ] ===========
-# Ctrl+Click: Open the file in a new window via Ctrl+Click on its tab
+# ----------- [ Behavior & Mouse Interaction ] -----------
+# Ctrl+Click a tab to open that file in a new window
 CTRL_CLICK_TO_NEW_WINDOW = true
 
-# Wheel to scroll tab bar: Enable horizontal scrolling on the tab bar using the mouse wheel
+# Scroll the tab bar horizontally with the mouse wheel
 WHEEL_TO_SCROLL_TAB_BAR = true
 
-# Middle click to close tab: Close tabs using the middle mouse button
+# Middle-click a tab to close it
 MIDDLE_CLICK_TO_CLOSE = true
 
-# Max tab number: Auto-close the leftmost tab when exceeding this limit. Set to -1 for unlimited
+# Maximum number of tabs; the leftmost tab is auto-closed when exceeded. -1 = no limit
 MAX_TAB_NUM = -1
 
-# New tab insertion position
+# Where new tabs are inserted
 #   start: Leftmost of the tab bar
 #   end  : Rightmost of the tab bar
-#   left : To the left of the current tab
-#   right: To the right of the current tab
+#   left : Left of the current tab
+#   right: Right of the current tab
 NEW_TAB_POSITION = "right"
 
-# Tab to activate after closing the current one
-#   left  : Activate the left tab
-#   right : Activate the right tab
-#   latest: Activate the most recently viewed tab
+# Which tab to activate after closing the current one
+#   left  : The tab on the left
+#   right : The tab on the right
+#   latest: The most recently active tab
 TAB_SWITCH_ON_CLOSE = "right"
 
-# Behavior when closing the last tab
-#   blankPage: Display a blank page (Falls back to 'reconfirm' on older Typora versions)
-#   reconfirm: Prompt exit confirmation dialog
+# What happens when the last tab is closed
+#   blankPage: Show a blank page (falls back to "reconfirm" on beta Typora versions)
+#   reconfirm: Show an exit confirmation dialog
 #   exit     : Exit Typora immediately
 LAST_TAB_CLOSE_ACTION = "blankPage"
 
-# Restore the tabs left open when Typora last exited
-# Disabled when opening specific files at startup
+# Reopen the tabs that were open when Typora last exited
+# Has no effect when specific files are opened at startup
 REOPEN_TABS_ON_STARTUP = false
 
-# =========== [ Hotkeys ] ===========
+# ----------- [ Hotkeys ] -----------
 # Close current tab
 CLOSE_HOTKEY = ["Ctrl+W"]
 # Switch to next tab
@@ -130,166 +131,166 @@ SWITCH_PREVIOUS_TAB_HOTKEY = ["Ctrl+PageUp", "Ctrl+Shift+Tab"]
 SWITCH_LAST_ACTIVE_TAB_HOTKEY = ["Ctrl+`"]
 # Sort tabs
 SORT_TABS_HOTKEY = []
-# Save tabs
+# Save current tab set
 SAVE_TABS_HOTKEY = []
-# Open saved tabs
+# Open previously saved tab set
 OPEN_SAVED_TABS_HOTKEY = []
-# Temporarily show/hide tab bar
+# Temporarily show/hide the tab bar
 TOGGLE_TAB_BAR_HOTKEY = []
 # Copy current file path
 COPY_PATH_HOTKEY = []
 
-# =========== [ Context Menu ] ===========
-# Context menu options for tabs. Set to [] to disable
+# ----------- [ Context Menu ] -----------
+# Items in the tab right-click menu. Set to [] to disable
 #   closeTab       : Close tab
 #   closeOtherTabs : Close other tabs
 #   closeLeftTabs  : Close all tabs to the left
 #   closeRightTabs : Close all tabs to the right
-#   copyPath       : Copy current file path
-#   showInFinder   : Show in file explorer
+#   copyPath       : Copy file path
+#   showInFinder   : Reveal in file explorer
 #   openInNewWindow: Open in a new window
 #   sortTabs       : Sort tabs
 CONTEXT_MENU = ["closeTab", "closeOtherTabs", "closeLeftTabs", "closeRightTabs", "sortTabs", "copyPath", "showInFinder", "openInNewWindow"]
 
-# =========== [ experimental ] ===========
-# Enforce singleton: Only one Typora instance is allowed to run.
-# Files opened in a new instance are automatically merged into the existing instance, and the new instance closes itself
+# ----------- [ experimental ] -----------
+# Allow only one Typora instance. Files opened in a second instance are merged into the running instance and the new instance exits
 ENFORCE_SINGLETON = false
 
 
 [search_multi]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = "ctrl+alt+f"
 
-# =========== [ Window Interaction ] ===========
+# ----------- [ Window Interaction ] -----------
 # Hide window when pressing Backspace on an empty input
 BACKSPACE_TO_HIDE = false
 
-# =========== [ Search ] ===========
-# Case sensitive search
+# ----------- [ Search ] -----------
+# Initial state of case-sensitive matching
+# This is only the default; the case toggle button in the window changes it at runtime
 CASE_SENSITIVE = false
 
-# Default scope for bare keywords (queries without an explicit "scope:" prefix)
+# Scope applied to bare keywords (queries without an explicit "scope:" prefix)
 #   default: path + content
-#   content: content
-#   path   : path
-#   file   : name
+#   content: content only
+#   path   : path only
+#   file   : file name only
 DEFAULT_SCOPE = "default"
 
-# Max directory traversal depth. Set to -1 for unlimited
+# Maximum directory traversal depth. -1 = no limit
 MAX_DEPTH = -1
 
-# Max concurrent search tasks: Prevents file handle exhaustion (EMFILE errors)
+# Maximum number of concurrent file reads; prevents file-handle exhaustion (EMFILE)
 CONCURRENCY_LIMIT = 20
 
-# Follow symbolic links during traversal. Note: High risk of infinite loops with circular symlinks
+# Follow symbolic links while counting. Warning: circular links can cause infinite loops
 FOLLOW_SYMBOLIC_LINKS = false
 
-# When to display the search explanation bubble
-#   focus: On input focus
-#   hover: On mouse hover
+# When to show the query-explanation bubble
+#   focus: When the input gains focus
+#   hover: When the mouse hovers over the input
 EXPLAIN_TRIGGER = ["focus"]
 
-# Max execution time (ms): Prevents search deadlocks. Set to -1 for unlimited
+# Maximum search duration (ms); the search aborts when exceeded. -1 = no limit
 TIMEOUT = 60000
 
-# Precise highlight
-#   true : highlights are confined to the exact element matched by the condition
-#   false: matches are highlighted anywhere in the document
+# Initial state of precise highlighting
+#   true : Highlights are confined to the exact element matched by the condition
+#   false: Matches are highlighted anywhere in the document
+# This is only the default; the anchor toggle button in the window changes it at runtime
 HIGHLIGHTS_MATCH_ANCHOR = true
 
-# Traverse strategy
-#   bfs: Breadth-First Search
-#   dfs: Depth-First Search
+# Directory traversal order
+#   bfs: Breadth-first
+#   dfs: Depth-first
 TRAVERSE_STRATEGY = "bfs"
 
-# Max entities: Automatically stop searching once this many results are found. Set to -1 for unlimited
+# Stop searching after this many matched files. -1 = no limit
 MAX_ENTITIES = -1
 
-# Max file size (bytes): Ignore files larger than this threshold. Typora's own limit is 2,000,000. Set to -1 for unlimited
+# Skip files larger than this (bytes). Typora's own limit is 2,000,000. -1 = no limit
 MAX_SIZE = 2000000
 
-# Allowed file extensions: Defaults to the formats Typora supports. Changing this is not recommended
+# File extensions eligible for searching. Defaults to all formats Typora can open; changing this is not recommended
 ALLOW_EXT = ["", "md", "markdown", "mdown", "mmd", "text", "txt", "rmarkdown", "mkd", "mdwn", "mdtxt", "rmd", "mdtext", "apib"]
 
-# Ignored folders
+# Directory names skipped during traversal
 IGNORE_FOLDERS = [".git", ".idea", "node_modules"]
 
-# =========== [ Result Display ] ===========
-# Compact mode: Render result items as single-line rows
+# ----------- [ Result Display ] -----------
+# Render each result as a compact single-line row
 COMPACT_MODE = false
 
-# Use relative path: Show relative paths instead of absolute paths in the search list
+# Show paths relative to the mount directory instead of absolute paths
 RELATIVE_PATH = true
 
-# Show file extension: Display extensions (e.g., .md) after file titles
+# Show the file extension after each file title
 SHOW_EXT = true
 
-# The metadata shown next to the file name
+# Metadata shown next to each file name
 #   size
 #   mtime
 #   atime
 #   birthtime
 META_FIELD = "size"
 
-# Max rendered result items: Caps the number of file entries rendered in the result list
-# Matched files beyond this limit are still counted but not rendered. Set to -1 for unlimited
+# Maximum number of result entries rendered in the list. Files beyond the limit are still counted but not rendered. -1 = no limit
 MAX_RESULT_ITEMS = -1
 
-# Highlight colors: Background colors for highlights
+# Background colors cycled through for in-editor highlights
 HIGHLIGHT_COLORS = [
   "#BBEEFF", "#FFBBCC", "#88EE88", "#CCBBFF", "#FFEE88", "#FFFFA0", "#88CCCC", "#FFBB88", "#CCCCCC", "#FFAABB",
   "#99CCFF", "#FF99CC", "#66CC66", "#CC99FF", "#FFCC66", "#FFFF80", "#DD9966", "#AAAAAA", "#66AAAA", "#DD6699",
 ]
 
-# Caps the number of rendered highlights to preserve performance
+# Cap on rendered highlights, to protect performance
 MAX_HIGHLIGHTS = 5000
 
 
 [commander]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Window Interaction ] ===========
+# ----------- [ Window Interaction ] -----------
 # Hide window when pressing Backspace on an empty input
 BACKSPACE_TO_HIDE = false
 
-# =========== [ Command Display ] ===========
-# Output display mode for shortcut-triggered commands
-#   always: Always show output panel after execution
-#   error : Show output panel only on error
-#   silent: Run without showing the output panel
-#   echo  : Stream output immediately (Ideal for long-running/streaming tasks)
+# ----------- [ Command Display ] -----------
+# Output behavior for shortcut-triggered commands
+#   always: Always show the output panel after execution
+#   error : Show the output panel only when the command fails
+#   silent: Never show the output panel
+#   echo  : Stream output live (best for long-running commands)
 QUICK_RUN_DISPLAY = "error"
 
-# Output display mode for panel-triggered commands
-#   always: Show output panel after completion
-#   echo  : Stream output immediately
+# Output behavior for panel-triggered commands
+#   always: Show the output panel after completion
+#   echo  : Stream output live
 COMMIT_RUN_DISPLAY = "echo"
 
-# =========== [ Environment Variables ] ===========
+# ----------- [ Environment Variables ] -----------
 # Extra environment variables injected into every spawned process
-#   enable: Switch for this variable
+#   enable: Enable this variable
 #   key   : Must match ^[a-zA-Z_][a-zA-Z0-9_]*$
 #   value : Coerced to string
-#   desc  : Description, falls back to key if empty
-# Custom vars shadow built-ins (f/d/m) on key conflicts
+#   desc  : Display description; falls back to key if empty
+# On key conflicts, custom variables override the built-ins (f/d/m)
 # Warning: overriding PATH/HOME etc. may break command resolution
 EXTRA_ENV_VARS = [
-   { enable = false, key = "PROXY", value = "127.0.0.1:7897", desc = "Proxy" },
+  { enable = false, key = "PROXY", value = "127.0.0.1:7897", desc = "Proxy" },
 ]
 
-# =========== [ Built-in Commands ] ===========
-# Predefined command list
-#   name   : Unique identifier for the plugin menu
-#   disable: Switch for this specific command
+# ----------- [ Built-in Commands ] -----------
+# Predefined commands shown in the plugin menu
+#   name   : Unique display name
+#   disable: Disable this command
 #   shell  : Target shell (cmd/bash, powershell, gitbash, wsl, sh, zsh, nushell, python, nodejs, r, julia)
-#   hotkey : (Optional) Execution shortcut
-#   cmd    : Execution string
+#   hotkey : (Optional) Hotkey that runs this command directly
+#   cmd    : Command string
 # Built-in environment variables:
 #   f: Absolute path of the current file
 #   d: Directory of the current file
@@ -300,78 +301,78 @@ BUILTIN = [
   { name = "Terminal", disable = false, shell = "cmd/bash", cmd = "wt" },
 ]
 
-# Post-Execution Script. JavaScript code to execute after the command finishes
+# JavaScript hook invoked after each command exits
 POST_SCRIPT = "({ command, code, error }) => void 0"
 
-# Max number of entries retained in command history
+# Maximum number of entries kept in command history
 MAX_HISTORY_ENTRIES = 20
 
-# =========== [ Advanced ] ===========
-# Maximum allowed execution time in milliseconds. Set to 0 for no limit
+# ----------- [ Advanced ] -----------
+# Maximum command execution time (ms). 0 = no limit
 TIMEOUT = 0
 
 
 [command_palette]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = "ctrl+shift+p"
 
-# =========== [ Window Interaction ] ===========
+# ----------- [ Window Interaction ] -----------
 # Hide window when pressing Backspace on an empty input
 BACKSPACE_TO_HIDE = true
 
-# Behavior when pressing Escape
-#   close      : close the palette immediately
-#   clear_first: clear the query first; press Escape again to close
+# Behavior when pressing Esc
+#   close      : Close the palette immediately
+#   clear_first: Clear the query first; press Esc again to close
 ESCAPE_MODE = "close"
 
-# =========== [ Search Strategy ] ===========
-# Initial input when opening the palette
+# ----------- [ Search Strategy ] -----------
+# Text pre-filled in the input when the palette opens
 DEFAULT_INPUT = ">"
 
-# Restore the last query when reopening the palette (session-scoped, not persisted)
+# Reopen with the previous query instead of DEFAULT_INPUT. Session only, not persisted
 RESTORE_LAST_QUERY = false
 
-# Wait time (ms) after typing stops before triggering a search
-# Short intervals are recommended, since the search runs entirely in memory
+# Delay (ms) after typing stops before a search runs
+# Short delays are fine — matching runs entirely in memory
 DEBOUNCE_INTERVAL = 70
 
-# Scoring strategy for matching and ordering results
-#   plain : filter only, keep provider order
-#   ranked: sort by match quality
-#   fuzzy : subsequence match like fzf ("ec" hits "export commands")
+# How results are matched and ordered
+#   plain : Filter only; keep each provider's original order
+#   ranked: Sort by match quality
+#   fuzzy : Subsequence match like fzf ("ec" hits "export commands")
 MATCH_STRATEGY = "fuzzy"
 
-# When to run item previews (e.g., jumping to a heading while browsing @ results)
-#   always  : preview on typing and arrow-key navigation
-#   navigate: preview only when moving with arrow keys
-#   never   : disable preview entirely
+# When item previews run (e.g., jumping to a heading while browsing @ results)
+#   always  : Preview on typing and on arrow-key navigation
+#   navigate: Preview only on arrow-key navigation
+#   never   : No preview
 PREVIEW_MODE = "always"
 
 
 [right_outline]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Outline Content ] ===========
-# Strip styling markers (e.g., **bold** or `code`) from outline headers
+# ----------- [ Outline Content ] -----------
+# Strip inline styling markers (**, `, etc.) from header text in the outline
 REMOVE_HEADER_STYLES = true
 
-# Elements to display on the title bar
-#   header: Header
-#   image : Image
-#   table : Table
-#   fence : Code Block
-#   link  : Link
-#   math  : Math
+# Element types shown as buttons on the outline title bar
+#   header: Headers
+#   image : Images
+#   table : Tables
+#   fence : Code blocks
+#   link  : Links
+#   math  : Math blocks
 TITLE_BAR_BUTTONS = ["header", "image", "table", "fence", "link", "math"]
 
-# Include headers as grouping nodes in specific elements of the outline
-#   0  : no headers (flat list)
-#   1-6: include H1 up to H<N> as grouping nodes
+# For non-header views, group items under the document's headers
+#   0  : Flat list, no grouping
+#   1-6: Group under H1...H<N> headers
 HEADER_GROUP_DEPTH = {
   fence = 2,
   image = 2,
@@ -383,36 +384,37 @@ HEADER_GROUP_DEPTH = {
 # Auto-collapse outline nodes at or deeper than this header level on render
 AUTO_COLLAPSE_DEPTH = 6
 
-# =========== [ Interaction ] ===========
-# Allow drag-and-drop operations on outline titles to rearrange document structure
+# ----------- [ Interaction ] -----------
+# Allow drag-and-drop on outline entries to rearrange the document structure
 SORTABLE = true
 
-# Toggle the right-outline visibility by right-clicking the 'Outline' button in the main sidebar
+# Right-click the 'Outline' button in Typora's sidebar to toggle this outline
 RIGHT_CLICK_OUTLINE_BUTTON_TO_TOGGLE = true
 
-# Display the right-outline by default on startup
+# Show the right outline on startup
 DEFAULT_SHOW_OUTLINE = false
 
-# =========== [ Window Display ] ===========
-# Default width of the outline panel (as a percentage of the window)
+# ----------- [ Window Display ] -----------
+# Default panel width (% of the window width)
 DEFAULT_WIDTH_PERCENT = 20
 
 
 [markdownlint]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
-HOTKEY = ""           # Hotkey: Popup
-HOTKEY_FIX_LINT = ""  # Hotkey: Fix
+HOTKEY = ""           # Hotkey: toggle the lint panel
+HOTKEY_FIX_LINT = ""  # Hotkey: fix all fixable errors
 
-# =========== [ Custom Rules ] ===========
-# Array of paths linking to custom lint rule JS modules (Relative to plugin directory)
+# ----------- [ Rules ] -----------
+# Paths to custom lint rule JS modules, relative to the plugin directory
 # See: https://github.com/DavidAnson/markdownlint/blob/main/doc/CustomRules.md
 CUSTOM_RULE_FILES = [
   "plugin/markdownlint/custom-rules.js",
 ]
 
-# Lint rules
+# Lint rule configuration
+# Note: "default" is always forced to true; disable individual rules instead
 # See: https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md
 RULE_CONFIG = {
   default = true,
@@ -425,43 +427,43 @@ RULE_CONFIG = {
   MD044 = { code_blocks = false, names = ["CSS", "C++", "HTML", "Java", "JavaScript", "TypeScript", "Python", "Rust", "SQL"] },
 }
 
-# =========== [ UI Elements & Styling ] ===========
-# Translate English rule text to target locale
+# ----------- [ UI Elements & Styling ] -----------
+# Show rule descriptions in the configured LOCALE when a translation exists; untranslated rules keep their English text
 TRANSLATE = true
 
-# Toolbar quick-action buttons
-#   settings        : Open rule settings
+# Buttons on the panel title bar
+#   settings        : Open rule settings dialog
 #   detailAll       : Show details for all errors
-#   fixAll          : Fix all errors at once
-#   toggleSourceMode: Toggle source mode
-#   refresh         : Force refresh
+#   fixAll          : Fix all fixable errors
+#   toggleSourceMode: Toggle source code mode
+#   refresh         : Re-run the lint check
 #   close           : Close the panel
 TITLE_BAR_BUTTONS = ["settings", "fixAll", "toggleSourceMode", "refresh", "close"]
 
-# Master list table columns to display
+# Columns shown in the result table
 #   idx : Index
-#   line: Line Number
-#   rule: Rule Name
+#   line: Line number
+#   rule: Rule name
 #   desc: Description
-#   ops : Operations
+#   ops : Per-row action icons (see ROW_OPERATIONS)
 COLUMNS = ["line", "rule", "desc", "ops"]
 
-# Executable actions for individual error row items
-#   detailSingle: Show details for this error
-#   jumpToLine  : Scroll to the corresponding line
-#   fixSingle   : Fix this error
+# Action icons available on each error row
+#   detailSingle: Show error details
+#   jumpToLine  : Scroll to the error line
+#   fixSingle   : Fix this error (only shown when the error is auto-fixable)
 ROW_OPERATIONS = ["jumpToLine", "fixSingle"]
 
-# Default result sorting rule
-#   idx       : Sort by index
-#   lineNumber: Sort by line number
-#   ruleName  : Sort by rule name
-#   ruleDesc  : Sort by rule description
+# Default sort column of the result table
+#   idx       : Index
+#   lineNumber: Line number
+#   ruleName  : Rule name
+#   ruleDesc  : Rule description
 RESULT_ORDER_BY = "lineNumber"
 
-# =========== [ Status Indicator ] ===========
-# Enable the floating indicator button in the top-right corner
-# Setting this to false also disables all the settings below
+# ----------- [ Status Indicator ] -----------
+# Floating status dot in the top-right corner
+# Setting this to false disables the indicator and all BUTTON_* / *_INDICATOR_ACTION options below
 USE_INDICATOR_BUTTON = true
 
 # Button width
@@ -479,140 +481,138 @@ BUTTON_OPACITY = 1
 # Button distance from the right window edge
 BUTTON_RIGHT = "5px"
 
-# Button background color when all checks pass
+# Button color when all checks pass
 BUTTON_PASS_COLOR = "#92C498"
 
-# Button background color when errors are detected
+# Button color when errors are detected
 BUTTON_ERROR_COLOR = "#d8bd74"
 
-# =========== [ Shortcuts ] ===========
-# Action triggered by left-clicking a row (value must match one of the keys in ROW_OPERATIONS)
+# ----------- [ Shortcuts ] -----------
+# Action on left-clicking a result row (must be one of ROW_OPERATIONS)
 LEFT_CLICK_ROW_ACTION = "jumpToLine"
 
-# Action triggered by right-clicking the table (value must match one of the keys in TITLE_BAR_BUTTONS)
+# Action on right-clicking the result table (must be one of TITLE_BAR_BUTTONS)
 RIGHT_CLICK_TABLE_ACTION = "toggleSourceMode"
 
-# Action triggered by right-clicking the indicator (value must match one of the keys in TITLE_BAR_BUTTONS)
+# Action on right-clicking the indicator (must be one of TITLE_BAR_BUTTONS)
 RIGHT_CLICK_INDICATOR_ACTION = "fixAll"
 
-# Action triggered by middle-clicking the indicator (value must match one of the keys in TITLE_BAR_BUTTONS)
+# Action on middle-clicking the indicator (must be one of TITLE_BAR_BUTTONS)
 MIDDLE_CLICK_INDICATOR_ACTION = "refresh"
 
 
 [md_padding]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = "ctrl+shift+b"
 
-# =========== [ Ignore ] ===========
-# Exact-match words that are skipped when inserting padding spaces (e.g., ["word1", "word2"])
+# ----------- [ Ignore ] -----------
+# Exact-match words skipped when inserting padding spaces (e.g., ["word1", "word2"])
 IGNORE_WORDS = []
 
-# Regex patterns whose matched content is skipped when inserting padding spaces
+# Regex patterns; matched text is skipped when inserting padding spaces
 IGNORE_PATTERNS = [':[0-9a-z_\-]+?:', '<br\s*?/?>', '<u>.+?</u>', '<span style=".+?">.+?</span>']
 
 
 [read_only]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = "ctrl+shift+r"
 
-# =========== [ Mode Toggle ] ===========
+# ----------- [ Mode Toggle ] -----------
 # Enter read-only mode automatically on Typora startup
 READ_ONLY_DEFAULT = false
 
-# =========== [ Interaction & Appearance ] ===========
-# Disable expand on click: Prevent images and inline formulas from expanding on click
+# ----------- [ Interaction & Appearance ] -----------
+# Prevent images and inline formulas from expanding on click
 DISABLE_EXPAND_WHEN_READ_ONLY = true
 
-# Auto collapse: Collapse expanded images/formulas when clicking elsewhere
-# Disabled if DISABLE_EXPAND_WHEN_READ_ONLY is true
+# Collapse already-expanded images/formulas when clicking elsewhere in the document
 AUTO_COLLAPSE_WHEN_READ_ONLY = true
 
-# Directly open URLs via click (Standard mode requires Ctrl+Click)
+# Open links with a plain click (normally requires Ctrl+Click)
 CLICK_HYPERLINK_TO_OPEN_WHEN_READ_ONLY = false
 
-# Disable context menu: Simplify the context menu to prevent accidental actions
+# Gray out and disable right-click menu items to prevent accidental edits
 DISABLE_CONTEXT_MENU_WHEN_READ_ONLY = true
 
-# Menu keys to keep: Core menu items to retain when the context menu is simplified (use DevTools to find the data-key attribute)
-# Has no effect if DISABLE_CONTEXT_MENU_WHEN_READ_ONLY is false
+# Menu items to keep enabled when the context menu is simplified, matched by their data-key attribute (use DevTools to inspect)
+# No effect when DISABLE_CONTEXT_MENU_WHEN_READ_ONLY is false
 REMAIN_AVAILABLE_MENU_KEY = ["typora-plugin", "dev-tool", "copy-img"]
 
-# Hint text: Status indicator displayed in the bottom right word count area
+# Status text shown in the bottom-right word count area while locked. "" = no indicator
 SHOW_TEXT = "ReadOnly"
 
 
 [blur]
-# =========== [ Basic ] ===========
-# Note: This feature is unavailable on older versions of Typora
+# ----------- [ Basic ] -----------
+# Requires CSS :has() support; unavailable on older versions of Typora
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Mode Toggle ] ===========
+# ----------- [ Mode Toggle ] -----------
 # Enter blur mode automatically on Typora startup
 BLUR_DEFAULT = false
 
-# =========== [ Blur Effects ] ===========
-# Blur type
-#   blur: Apply Gaussian blur to unfocused components
-#   hide: Hide unfocused components
+# ----------- [ Blur Effects ] -----------
+# Effect applied to unfocused blocks
+#   blur: Gaussian blur
+#   hide: Hide completely (visibility: hidden)
 BLUR_TYPE = "blur"
 
-# Restore visibility on hover: Temporarily restore a blurred component's visibility when the mouse hovers over it
-# Disabled if BLUR_TYPE is "hide"
+# Temporarily restore a blurred/hidden block while the mouse hovers over it
 RESTORE_ON_HOVER = true
 
-# Blur level (px, Disabled if BLUR_TYPE is "hide")
+# Blur radius (px, only used when BLUR_TYPE = "blur")
 BLUR_LEVEL = 10
 
 
 [dark]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Mode Toggle ] ===========
+# ----------- [ Mode Toggle ] -----------
 # Enter dark mode automatically on Typora startup
 DARK_DEFAULT = false
 
 
 [no_image]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Mode Toggle ] ===========
+# ----------- [ Mode Toggle ] -----------
 # Enter no-image mode automatically on Typora startup
 NO_IMAGE_DEFAULT = false
 
-# =========== [ Animation & Display ] ===========
-# Restore visibility on hover: Temporarily reveal hidden images on mouse hover
+# ----------- [ Animation & Display ] -----------
+# Temporarily reveal an image while the mouse hovers over it
 SHOW_ON_HOVER = true
 
-# Duration of image fade-in/out animations (ms)
+# Duration of the image fade in/out transition (ms)
 TRANSITION_DURATION = 300
 
-# Wait time before triggering image visibility animations (ms)
+# Delay before the fade transition starts (ms)
 TRANSITION_DELAY = 0
 
 
 [static_markers]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Mode Toggle ] ===========
-# Enter Static Markers mode automatically on Typora startup
+# ----------- [ Mode Toggle ] -----------
+# Enter static-markers mode automatically on Typora startup
 STATIC_DEFAULT = false
 
-# =========== [ Static Markers ] ===========
+# ----------- [ Static Markers ] -----------
 # Static markers
 #   strong     : Bold
 #   em         : Italic
@@ -621,8 +621,8 @@ STATIC_DEFAULT = false
 #   highlight  : Highlight
 #   superscript: Superscript
 #   subscript  : Subscript
-#   code       : Code
-#   inlineMath : Inline Math
+#   code       : Inline code
+#   inlineMath : Inline math
 #   image      : Image
 #   link       : Link
 #   emoji      : Emoji
@@ -632,38 +632,38 @@ STATIC_MARKERS = ["strong", "em", "del", "underline", "highlight", "superscript"
 
 
 [myopic_defocus]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Mode Toggle ] ===========
+# ----------- [ Mode Toggle ] -----------
 # Enter myopic defocus mode automatically on Typora startup
 DEFOCUS_DEFAULT = false
 
-# =========== [ Defocus Parameters ] ===========
-# Screen size: Physical diagonal size in inches
+# ----------- [ Defocus Parameters ] -----------
+# Physical diagonal screen size (inches)
 SCREEN_SIZE = 14
 
-# Screen horizontal resolution (px)
+# Horizontal screen resolution (px)
 SCREEN_RESOLUTION_X = 1920
 
-# Screen vertical resolution (px)
+# Vertical screen resolution (px)
 SCREEN_RESOLUTION_Y = 1080
 
-# Screen distance: Physical distance from the eye to the screen (cm)
+# Physical distance from eyes to screen (cm)
 SCREEN_DISTANCE = 40
 
-# Effect strength: Percentage ratio. Recommended: 10% ~ 35%
+# Effect strength (%). Recommended: 10 ~ 35
 EFFECT_STRENGTH = 10
 
 
 [resize_image]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 
-# =========== [ Modifier Keys ] ===========
+# ----------- [ Modifier Keys ] -----------
 # Mouse wheel modifier keys
 #   TEMPORARY : Temporarily scale image size in the current view (e.g., "alt" = Alt+Wheel)
 #   PERSISTENT: Persistently scale image size by converting Markdown images to HTML with explicit dimensions (e.g., "ctrl" = Ctrl+Wheel)
@@ -672,8 +672,8 @@ MODIFIER_KEY = {
   PERSISTENT = "",
 }
 
-# =========== [ Boundaries & Alignment ] ===========
-# Allow exceeding size limit: Permit images to scale beyond the width of the parent container or screen viewport
+# ----------- [ Boundaries & Alignment ] -----------
+# Permit images to scale beyond the width of the parent container or screen viewport
 ALLOW_EXCEED_LIMIT = true
 
 # Image alignment
@@ -682,135 +682,135 @@ ALLOW_EXCEED_LIMIT = true
 #   center
 IMAGE_ALIGN = "center"
 
-# Remember resize state: Retain proportional image sizing across document switches within the same Typora session
+# Retain proportional image sizing across document switches (session only)
 RECORD_RESIZE = true
 
 
 [resize_table]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 
-# =========== [ Table Resizing ] ===========
-# Remove minimum cell width limit: Allow extreme compression of table column widths
+# ----------- [ Table Resizing ] -----------
+# Remove the minimum cell width so columns can be compressed to near zero
 REMOVE_MIN_CELL_WIDTH = true
 
-# Drag threshold (px): Minimum mouse drag distance required to trigger table boundary adjustments
+# Minimum mouse drag distance (px) required to trigger table boundary adjustments
 DRAG_THRESHOLD = 20
 
-# Remember resize state: Retain the table's resized column widths within the same Typora session
+# Remember resized column widths when switching documents (session only)
 RECORD_RESIZE = true
 
 
 [datatables]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = false
 NAME = ""
 
-# =========== [ Paging & Sorting ] ===========
-# Enable paging: Paginate oversized table data
+# ----------- [ Paging & Sorting ] -----------
+# Paginate large tables
 PAGING = true
 
-# Page length: Default number of rows per page in paging mode
+# Rows per page when paging is enabled
 PAGE_LENGTH = 25
 
-# Allow table height to collapse: Shrink the table container height automatically when there are few rows
+# Shrink the table container height when the current page has few rows
 SCROLL_COLLAPSE = true
 
-# Enable ordering: Support ascending/descending data sorting via clicking table headers
+# Allow sorting by clicking column headers
 ORDERING = true
 
-# Default order: Sort by the first column by default when the table loads
+# Sort by the first column on load. false = keep the document's original row order
 DEFAULT_ORDER = false
 
-# =========== [ Searching & Filtering ] ===========
-# Enable searching: Display an instant content filter search box above the table
+# ----------- [ Searching & Filtering ] -----------
+# Show a live filter search box above the table
 SEARCHING = true
 
 # Case-insensitive search
 CASE_INSENSITIVE = true
 
-# Enable regex search: Support advanced regex rules within the search box
+# Treat search input as a regular expression
 REGEX = false
 
 
 [markmap]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 
-# =========== [ TOC MindMap (Popup) ] ===========
-# Enable TOC Markmap (If false, all TOC-related configurations below are disabled)
+# ----------- [ TOC MindMap Popup ] -----------
+# Enable the TOC mind map panel. If false, all TOC-related options below are disabled
 ENABLE_TOC_MARKMAP = true
 
-# Hotkey to trigger the TOC MindMap popup window
+# Hotkey to toggle the TOC mind map panel
 TOC_HOTKEY = ""
 
-# Enable context menu within the MindMap popup window
+# Enable the right-click context menu inside the mind map panel
 USE_CONTEXT_MENU = true
 
-# Title bar buttons
-#   download: Download
-#   settings: Open settings
-#   pinRight: Pin to right screen edge
-#   pinTop  : Pin to top screen edge
-#   fit     : Fit graphic to window
-#   unfold  : Unfold graphic
-#   expand  : Expand window
-#   close   : Close window
+# Title bar buttons, in display order
+#   download: Export the diagram to a file
+#   settings: Open the mind map settings dialog
+#   pinRight: Pin the panel to the right screen edge
+#   pinTop  : Pin the panel to the top screen edge
+#   fit     : Fit the diagram to the window
+#   unfold  : Expand all folded nodes
+#   expand  : Expand the panel to full size
+#   close   : Close the panel
 TITLE_BAR_BUTTONS = ["close", "expand", "pinTop", "pinRight", "fit", "unfold", "settings", "download"]
 
-# Click node to position: Smoothly scroll the Markdown document to the clicked header node
+# Click a node to scroll the document to that heading
 CLICK_TO_POSITION = true
 
-# Ctrl+Click node to focus: Render only the clicked subtree; Ctrl+Click the focused root to exit
+# Ctrl+Click a node to render only its subtree; Ctrl+Click the focused root to exit. Focus auto-exits when the file changes
 CTRL_CLICK_TO_FOCUS = true
 
-# Highlight path on hover: Dim all nodes/links except the path from the root to the hovered node
+# On hover, highlight the path from the root to the node and dim everything else
 HIGHLIGHT_PATH_ON_HOVER = false
 
-# Viewport position ratio where the scrolled header stops (e.g., 0.2 means top 20% of the screen)
+# Where the scrolled heading lands, as a fraction of the viewport height (0.2 = 20% from the top)
 # Requires CLICK_TO_POSITION = true
 POSITIONING_VIEWPORT_HEIGHT = 0.2
 
 # Fix skipped heading levels that violate Markdown conventions (e.g., an H1 followed directly by an H3)
 FIX_SKIPPED_LEVEL_HEADERS = true
 
-# Strip visual styling markers (e.g., **bold**, `code`) from MindMap nodes
+# Strip inline styling markers (e.g., **bold**, `code`) from node text
 REMOVE_HEADER_STYLES = true
 
 # Node text template. Supported placeholders:
-#   {{text}}     : header text (after REMOVE_HEADER_STYLES processing)
-#   {{level}}    : actual heading level (1-6)
-#   {{number}}   : hierarchical index, e.g. "1.2.3"
-#   {{index}}    : sibling index within the same level
-#   {{cid}}      : header's cid in document
-#   {{children}} : direct child count
-# Unknown placeholders are kept as-is; Markdown syntax is allowed.
+#   {{text}}     : Heading text (after REMOVE_HEADER_STYLES processing)
+#   {{level}}    : Heading level (1-6)
+#   {{number}}   : Hierarchical index, e.g. "1.2.3"
+#   {{index}}    : Sibling index within the same level
+#   {{cid}}      : Heading's cid in the document
+#   {{children}} : Direct child count
+# Unknown placeholders are kept as-is; Markdown syntax is allowed
 NODE_TEXT_TEMPLATE = "{{text}}"
 
-# Auto-fit window size when the diagram data updates
+# Auto-fit the diagram to the window after the document outline updates
 AUTO_FIT_ON_UPDATE = true
 
-# Auto-fit window size when a node is folded or expanded
+# Auto-fit the diagram after a node is folded or expanded
 AUTO_FIT_WHEN_FOLD = true
 
-# Preserve user fold states during diagram update/redraws
+# Preserve each node's fold state across diagram redraws
 RETAIN_FOLD_STATE_ON_UPDATE = true
 
-# Initial window width (%)
+# Initial panel width (% of window)
 WIDTH_PERCENT_WHEN_INIT = 90
 
-# Initial window height (%)
+# Initial panel height (% of window)
 HEIGHT_PERCENT_WHEN_INIT = 35
 
-# Pinned top window height (%)
+# Panel height when pinned to the top edge (% of window)
 HEIGHT_PERCENT_WHEN_PIN_TOP = 30
 
-# Pinned right window width (%)
+# Panel width when pinned to the right edge (% of window)
 WIDTH_PERCENT_WHEN_PIN_RIGHT = 50
 
-# Preset color scheme arrays for rendering branches
+# Candidate color schemes offered in the settings dialog's color picker
 CANDIDATE_COLOR_SCHEMES = [
   ["#B3E2CD", "#FDCDAC", "#CBD5E8", "#F4CAE4", "#E6F5C9", "#FFF2AE", "#F1E2CC", "#CCCCCC"],
   ["#66C2A5", "#FC8D62", "#8DA0CB", "#E78AC3", "#A6D854", "#FFD92F", "#E5C494", "#B3B3B3"],
@@ -824,23 +824,23 @@ CANDIDATE_COLOR_SCHEMES = [
   ["#8DD3C7", "#FFFFB3", "#BEBADA", "#FB8072", "#80B1D3", "#FDB462", "#B3DE69", "#FCCDE5", "#D9D9D9", "#BC80BD", "#CCEBC5", "#FFED6F"],
 ]
 
-# Default TOC Options: Customize TOC diagram appearance and behavior
-#   duration          : Node folding/expanding animation duration (ms)
-#   initialExpandLevel: Render depth on initialization (-1 to expand all)
-#   colorByParent     : If true, colors are assigned by parent node, and `colorByLevel`, `colorFreezeLevel` will be ignored
-#   colorByLevel      : If true, colors are assigned per depth level instead of per branch
-#   colorFreezeLevel  : Node depth where branch colors stop generating new variations
-#   maxInitialScale   : Max scaling ratio on first render
+# Default options for the TOC diagram (markmap-view options)
+#   duration          : Fold/expand animation duration (ms)
+#   initialExpandLevel: Render depth on init; values <= 0 mean expand all
+#   colorByParent     : Assign colors by parent node; overrides colorByLevel/colorFreezeLevel
+#   colorByLevel      : Assign colors per depth level instead of per branch
+#   colorFreezeLevel  : Depth where branch colors stop generating new variations; values < 0 treated as 7
+#   maxInitialScale   : Max zoom ratio on first render
 #   zoom              : Allow manual zooming
 #   pan               : Allow manual panning
-#   toggleRecursively : Toggle nodes recursively
-#   color             : Active color scheme array (e.g., ["#1F77B4", "#17BECF"])
-#   maxWidth          : Max node width (0 means unlimited)
-#   nodeMinHeight     : Min node height
-#   spacingHorizontal : Horizontal node spacing
-#   spacingVertical   : Vertical node spacing
-#   paddingX          : Node internal padding
-#   fitRatio          : Window fill ratio margin
+#   toggleRecursively : Fold/expand a node's whole subtree at once
+#   color             : Active color scheme array
+#   maxWidth          : Max node width in px; 0 = no limit
+#   nodeMinHeight     : Min node height in px
+#   spacingHorizontal : Horizontal spacing between nodes
+#   spacingVertical   : Vertical spacing between nodes
+#   paddingX          : Node internal horizontal padding
+#   fitRatio          : Portion of the window the fitted diagram fills
 DEFAULT_TOC_OPTIONS = {
   duration = 500,
   initialExpandLevel = -1,
@@ -860,28 +860,28 @@ DEFAULT_TOC_OPTIONS = {
   color = ["#1F77B4", "#FF7F0E", "#2CA02C", "#D62728", "#9467BD", "#8C564B", "#E377C2", "#7F7F7F", "#BCBD22", "#17BECF"],
 }
 
-# Customize exported SVG/Image settings
-#   FILENAME: Output filename format. Supported placeholders
-#     {{filename}}  : Current Markdown filename
-#     {{timestamp}} : Current timestamp
-#     {{random}}    : Random alphanumeric string
-#   FOLDER: Output directory path. Leave blank to use system TEMP directory. Supports absolute paths (e.g., "D:\\tmp\\img")
-#   REMOVE_USELESS_CLASSES: Strip useless CSS classes to reduce SVG file size
+# Export settings for the download button
+#   FILENAME: Output filename template. Placeholders:
+#     {{filename}} : Current Markdown filename
+#     {{timestamp}}: Current timestamp
+#     {{random}}   : Random alphanumeric string
+#   FOLDER: Output directory. Empty or nonexistent = system TEMP directory. Absolute paths and plugin-relative paths are supported
+#   REMOVE_USELESS_CLASSES: Strip unused CSS classes to shrink SVG size
 #   REMOVE_FOREIGN_OBJECT: Replace <foreignObject> tags with <text>
-#     true : Improves SVG compatibility across renderers, but may lose advanced styling
-#     false: Preserves <foreignObject> for perfect styling, but may cause rendering issues in third-party viewers (Default recommended)
-#   PADDING_HORIZONTAL: Graphic horizontal padding
-#   PADDING_VERTICAL: Graphic vertical padding
-#   IMAGE_SCALE: Export resolution scale multiplier
-#   IMAGE_QUALITY: JPG/WebP export quality (0.0 ~ 1.0)
-#   KEEP_ALPHA_CHANNEL: Whether to preserve the transparent background channel for PNG/WebP exports
-#     true : Export with a transparent background (default)
-#     false: Fill the background using BACKGROUND_COLOR
-#   BACKGROUND_COLOR: Fallback background color for pixel exports
-#   TEXT_COLOR: Node font color
-#   OPEN_CIRCLE_COLOR: Color of expanded node indicators
-#   SHOW_PATH_INQUIRY_DIALOG: Show a directory picker dialog before saving
-#   SHOW_IN_FINDER: Automatically open the output folder in the system file manager after saving
+#     true : Better SVG compatibility across renderers, may lose advanced styling
+#     false: Keeps perfect styling; may render poorly in third-party viewers (recommended)
+#   PADDING_HORIZONTAL: Horizontal padding around the graphic (px)
+#   PADDING_VERTICAL: Vertical padding around the graphic (px)
+#   IMAGE_SCALE: Resolution multiplier for raster exports
+#   IMAGE_QUALITY: JPG/WebP quality (0.0 ~ 1.0)
+#   KEEP_ALPHA_CHANNEL: Keep transparency in PNG/WebP exports
+#     true : Transparent background
+#     false: Fill with BACKGROUND_COLOR
+#   BACKGROUND_COLOR: Fill color used when KEEP_ALPHA_CHANNEL = false
+#   TEXT_COLOR: Node font color in the export
+#   OPEN_CIRCLE_COLOR: Color of expanded-node indicators in the export
+#   SHOW_PATH_INQUIRY_DIALOG: Show a save-as dialog before writing the file
+#   SHOW_IN_FINDER: Reveal the saved file in the system file manager
 DOWNLOAD_OPTIONS = {
   FILENAME = "{{filename}}_{{timestamp}}.svg",
   FOLDER = "",
@@ -899,29 +899,30 @@ DOWNLOAD_OPTIONS = {
   SHOW_IN_FINDER = true,
 }
 
-# =========== [ Fence MindMap (Code Block) ] ===========
-# Enable Fence Markmap (If false, all Fence-related configurations below are disabled)
+# ----------- [ Fence MindMap (Code Block) ] -----------
+# Enable markmap rendering inside fenced code blocks
+# If false, all Fence-related options below are disabled
 ENABLE_FENCE_MARKMAP = true
 
-# Hotkey to quickly insert a Markmap code block
+# Hotkey to insert a markmap code block generated from the current document outline
 FENCE_HOTKEY = ""
 
-# Language alias used to identify Markmap code blocks
+# Language alias used to identify markmap code blocks
 FENCE_LANGUAGE = "markmap"
 
-# Interactive Mode: Prevents accidental mouse touches
+# Prevents accidental mouse touches on the rendered panel
 INTERACTIVE_MODE = true
 
-# Default height for the Fence diagram
+# Default diagram container height; overridable per block via front matter "height"
 DEFAULT_FENCE_HEIGHT = "300px"
 
-# Default background color for the Fence Diagram
+# Default diagram container background; overridable via front matter "backgroundColor"
 DEFAULT_FENCE_BACKGROUND_COLOR = "transparent"
 
-# Default Fence Options: Customize appearance and behavior
-#   height         : Default height for the Fence diagram
-#   backgroundColor: Default background color for the Fence diagram
-#   Other Keys mirror DEFAULT_TOC_OPTIONS
+# Default options for fence diagrams. Same keys as DEFAULT_TOC_OPTIONS, plus:
+#   height         : Container height
+#   backgroundColor: Container background
+# Every key can be overridden per block via the "markmap:" section of the block's YAML front matter
 DEFAULT_FENCE_OPTIONS = {
   duration = 500,
   initialExpandLevel = -1,
@@ -995,44 +996,44 @@ Note that if blocks and lists appear at the same level, the lists will be ignore
 
 
 [auto_number]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 
-# =========== [ Scope ] ===========
-# Master switches for injecting incremental numbers into specific UI/Document levels
+# ----------- [ Scope ] -----------
+# Where to inject auto-incrementing numbers
 ENABLE_OUTLINE = true  # Sidebar outline tree
-ENABLE_CONTENT = true  # Document content headings
-ENABLE_TOC = false     # Document TOC component
+ENABLE_CONTENT = true  # Document body headings
+ENABLE_TOC = false     # [TOC] component in the document
 ENABLE_TABLE = false   # Table captions
 ENABLE_IMAGE = false   # Image captions
 ENABLE_FENCE = false   # Code block captions
 
-# =========== [ Styling & Alignment ] ===========
-# Show the image's file name alongside its number
-# May impact performance on documents with many images; enable with caution
-# Requires ENABLE_IMAGE = true
+# ----------- [ Styling & Alignment ] -----------
+# Append the image's alt text (file name) after its number
+# Requires ENABLE_IMAGE = true; may slow down documents with many images
 SHOW_IMAGE_NAME = false
 
-# Subscript rendering font
+# Caption font for table/image/fence numbering (does not affect heading numbers)
 FONT_FAMILY = "monospace"
 
-# Subscript alignment relative to the element
+# Caption alignment for table/image/fence numbering
 #   left
 #   right
 #   center
 ALIGN = "center"
 
-# Table numbering injection position
+# Where the table caption appears
 #   before: Above the table
 #   after : Below the table
 POSITION_TABLE = "after"
 
-# =========== [ Export ] ===========
-# Retain injected numbering styling when exporting to HTML/PDF
+# ----------- [ Export ] -----------
+# Keep numbering when exporting to HTML/PDF; also fixes missing numbers in the PDF outline
 ENABLE_WHEN_EXPORT = true
 
-# Custom hook that applies numbering logic directly to headers during export (advanced JS config)
+# JS function applied to the heading list during export; rewrites each header's text
+# Receives `headers` = [[level, text], ...]; modify header[1] in place
 # Requires ENABLE_WHEN_EXPORT = true
 APPLY_EXPORT_HEADER_NUMBERING = """
 (headers) => {
@@ -1048,18 +1049,16 @@ APPLY_EXPORT_HEADER_NUMBERING = """
 }
 """
 
-# =========== [ Layouts ] ===========
-# Customize explicit format rules for different numbering scopes
-# Scopes: content-h1 ~ content-h6, outline-h1 ~ outline-h6, toc-h1 ~ toc-h6, table, image, fence
+# ----------- [ Layouts ] -----------
+# Numbering format per scope. The layout with selected = true is applied
+# Scope keys: content-h1 ~ content-h6, outline-h1 ~ outline-h6, toc-h1 ~ toc-h6, table, image, fence
 #
-# Syntax Schema (Inspired by Python f-strings):
-#   Format: "Prefix{CounterName:CounterStyle}Suffix"
-#   Example: image = "Figure {i:cjk}" -> Figure 一, Figure 二
+# Format syntax (f-string style): "Prefix{Counter:Style}Suffix"
+#   image = "Figure {i:cjk}"                -> Figure 一, Figure 二
+#   content-h4 = "{c2:ua}-{c3:cjk}.{c4:ur}" -> B-五.III
+# An empty string disables numbering for that scope
 #
-# Multi-Counter Combination:
-#   Example: content-h4 = "{c2:ua}-{c3:cjk}.{c4:ur}" -> B-五.III
-#
-# Counter Names:
+# Counter names:
 #   c1~c6: Content H1~H6
 #   o1~o6: Outline H1~H6
 #   t1~t6: TOC H1~H6
@@ -1067,268 +1066,191 @@ APPLY_EXPORT_HEADER_NUMBERING = """
 #   i    : Image
 #   f    : Code block
 #
-# Counter Styles:
-#   d  : Decimal numbers (1, 2, 3...)  *Default. '{c2:d}' equals '{c2}'*
-#   dlz: Decimal leading zero (01, 02, 03...)
-#   lr : Lower Roman (i, ii, iii...)
-#   ur : Upper Roman (I, II, III...)
-#   la : Lower Alpha (a, b, c...)
-#   ua : Upper Alpha (A, B, C...)
-#   lg : Lower Greek (α, β, γ...)
-#   hs : Heavenly Stem (甲, 乙, 丙...)
-#   eb : Earthly Branch (子, 丑, 寅...)
-#   cjk: CJK Ideographs (一, 二, 三...)
-#   scf: Simplified Chinese Formal (壹, 贰, 叁...)  *Newer Typora only*
-#   tcf: Traditional Chinese Formal (壹, 贰, 參...)  *Newer Typora only*
-#   jf : Japanese Formal (壱, 弐, 参...)  *Newer Typora only*
-#   hi : Hiragana (あ, い, う...)  *Newer Typora only*
-#   ka : Katakana (ア, イ, ウ...)  *Newer Typora only*
+# Counter styles:
+#   d  : Decimal (1, 2, 3...) — default; "{c2:d}" equals "{c2}"
+#   dlz: Decimal with leading zero (01, 02...)
+#   lr : Lower Roman (i, ii...)
+#   ur : Upper Roman (I, II...)
+#   la : Lower Alpha (a, b...)
+#   ua : Upper Alpha (A, B...)
+#   lg : Lower Greek (α, β...)
+#   hs : Heavenly Stems (甲, 乙...)
+#   eb : Earthly Branches (子, 丑...)
+#   cjk: CJK Ideographs (一, 二...)
+#   scf: Simplified Chinese Formal (壹, 贰...)  *newer Typora only*
+#   tcf: Traditional Chinese Formal (壹, 貳...) *newer Typora only*
+#   jf : Japanese Formal (壱, 弐...)            *newer Typora only*
+#   hi : Hiragana (あ, い...)                   *newer Typora only*
+#   ka : Katakana (ア, イ...)                   *newer Typora only*
 #   di : Disc (●)
 #   ci : Circle (○)
 #   sq : Square (■)
-#   no : No numbering (hides the counter entirely)
-
-# Layout Config Definitions
-#   name    : Unique layout identifier
-#   selected: Set to `true` to apply this specific layout
-#   layout  : Explicit rule mapping. Empty strings ("") bypass numbering for that scope
-[[auto_number.LAYOUTS]]
-name = "Layout::Decimal-H1"
-selected = false
-[auto_number.LAYOUTS.layout]
-content-h1 = "{c1}. "
-content-h2 = "{c1}.{c2} "
-content-h3 = "{c1}.{c2}.{c3} "
-content-h4 = "{c1}.{c2}.{c3}.{c4} "
-content-h5 = "{c1}.{c2}.{c3}.{c4}.{c5} "
-content-h6 = "{c1}.{c2}.{c3}.{c4}.{c5}.{c6} "
-outline-h1 = "{o1}. "
-outline-h2 = "{o1}.{o2} "
-outline-h3 = "{o1}.{o2}.{o3} "
-outline-h4 = "{o1}.{o2}.{o3}.{o4} "
-outline-h5 = "{o1}.{o2}.{o3}.{o4}.{o5} "
-outline-h6 = "{o1}.{o2}.{o3}.{o4}.{o5}.{o6} "
-toc-h1 = "{t1}. "
-toc-h2 = "{t1}.{t2} "
-toc-h3 = "{t1}.{t2}.{t3} "
-toc-h4 = "{t1}.{t2}.{t3}.{t4} "
-toc-h5 = "{t1}.{t2}.{t3}.{t4}.{t5} "
-toc-h6 = "{t1}.{t2}.{t3}.{t4}.{t5}.{t6} "
-table = "Table {t}"
-image = "Image {i}"
-fence = "Fence {f}"
-
-[[auto_number.LAYOUTS]]
-name = "Layout::Decimal-H2"
-selected = true
-[auto_number.LAYOUTS.layout]
-content-h1 = ""
-content-h2 = "{c2}. "
-content-h3 = "{c2}.{c3} "
-content-h4 = "{c2}.{c3}.{c4} "
-content-h5 = "{c2}.{c3}.{c4}.{c5} "
-content-h6 = "{c2}.{c3}.{c4}.{c5}.{c6} "
-outline-h1 = ""
-outline-h2 = "{o2}. "
-outline-h3 = "{o2}.{o3} "
-outline-h4 = "{o2}.{o3}.{o4} "
-outline-h5 = "{o2}.{o3}.{o4}.{o5} "
-outline-h6 = "{o2}.{o3}.{o4}.{o5}.{o6} "
-toc-h1 = ""
-toc-h2 = "{t2}. "
-toc-h3 = "{t2}.{t3} "
-toc-h4 = "{t2}.{t3}.{t4} "
-toc-h5 = "{t2}.{t3}.{t4}.{t5} "
-toc-h6 = "{t2}.{t3}.{t4}.{t5}.{t6} "
-table = "Table {t}"
-image = "Image {i}"
-fence = "Fence {f}"
-
-[[auto_number.LAYOUTS]]
-name = "Layout::RomanNumeral"
-selected = false
-[auto_number.LAYOUTS.layout]
-content-h1 = "{c1:ur}. "
-content-h2 = "{c2:ua}. "
-content-h3 = "{c3}. "
-content-h4 = "{c4:la}. "
-content-h5 = "({c5}). "
-content-h6 = "({c6:la}). "
-outline-h1 = "{o1:ur}. "
-outline-h2 = "{o2:ua}. "
-outline-h3 = "{o3}. "
-outline-h4 = "{o4:la}. "
-outline-h5 = "({o5}). "
-outline-h6 = "({o6:la}). "
-toc-h1 = "{t1:ur}. "
-toc-h2 = "{t2:ua}. "
-toc-h3 = "{t3}. "
-toc-h4 = "{t4:la}. "
-toc-h5 = "({t5}). "
-toc-h6 = "({t6:la}). "
-table = "Table {t}"
-image = "Image {i}"
-fence = "Fence {f}"
-
-[[auto_number.LAYOUTS]]
-name = "Layout::ChineseThesis"
-selected = false
-[auto_number.LAYOUTS.layout]
-content-h1 = "{c1:cjk}、"
-content-h2 = "（{c2:cjk}）"
-content-h3 = "{c3}. "
-content-h4 = "（{c4}）"
-content-h5 = "{c5}）"
-content-h6 = "{c6:ua}. "
-outline-h1 = "{o1:cjk}、"
-outline-h2 = "（{o2:cjk}）"
-outline-h3 = "{o3}. "
-outline-h4 = "（{o4}）"
-outline-h5 = "{o5}）"
-outline-h6 = "{o6:ua}. "
-toc-h1 = "{t1:cjk}、"
-toc-h2 = "（{t2:cjk}）"
-toc-h3 = "{t3}. "
-toc-h4 = "（{t4}）"
-toc-h5 = "{t5}）"
-toc-h6 = "{t6:ua}. "
-table = "表 {t}"
-image = "图 {i}"
-fence = "代码 {f}"
-
-[[auto_number.LAYOUTS]]
-name = "Layout::None"
-selected = false
-[auto_number.LAYOUTS.layout]
-content-h1 = ""
-content-h2 = ""
-content-h3 = ""
-content-h4 = ""
-content-h5 = ""
-content-h6 = ""
-outline-h1 = ""
-outline-h2 = ""
-outline-h3 = ""
-outline-h4 = ""
-outline-h5 = ""
-outline-h6 = ""
-toc-h1 = ""
-toc-h2 = ""
-toc-h3 = ""
-toc-h4 = ""
-toc-h5 = ""
-toc-h6 = ""
-table = ""
-image = ""
-fence = ""
+#   no : No numbering
+#
+# Layout fields:
+#   name    : Unique layout name
+#   selected: Use this layout by default
+#   layout  : Scope -> format mapping
+LAYOUTS = [
+  {
+    name = "Layout::Decimal-H1",
+    selected = false,
+    layout = {
+      content-h1 = "{c1}. ", content-h2 = "{c1}.{c2} ", content-h3 = "{c1}.{c2}.{c3} ", content-h4 = "{c1}.{c2}.{c3}.{c4} ", content-h5 = "{c1}.{c2}.{c3}.{c4}.{c5} ", content-h6 = "{c1}.{c2}.{c3}.{c4}.{c5}.{c6} ",
+      outline-h1 = "{o1}. ", outline-h2 = "{o1}.{o2} ", outline-h3 = "{o1}.{o2}.{o3} ", outline-h4 = "{o1}.{o2}.{o3}.{o4} ", outline-h5 = "{o1}.{o2}.{o3}.{o4}.{o5} ", outline-h6 = "{o1}.{o2}.{o3}.{o4}.{o5}.{o6} ",
+      toc-h1 = "{t1}. ", toc-h2 = "{t1}.{t2} ", toc-h3 = "{t1}.{t2}.{t3} ", toc-h4 = "{t1}.{t2}.{t3}.{t4} ", toc-h5 = "{t1}.{t2}.{t3}.{t4}.{t5} ", toc-h6 = "{t1}.{t2}.{t3}.{t4}.{t5}.{t6} ",
+      table = "Table {t}", image = "Image {i}", fence = "Fence {f}",
+    }
+  },
+  {
+    name = "Layout::Decimal-H2",
+    selected = true,
+    layout = {
+      content-h1 = "", content-h2 = "{c2}. ", content-h3 = "{c2}.{c3} ", content-h4 = "{c2}.{c3}.{c4} ", content-h5 = "{c2}.{c3}.{c4}.{c5} ", content-h6 = "{c2}.{c3}.{c4}.{c5}.{c6} ",
+      outline-h1 = "", outline-h2 = "{o2}. ", outline-h3 = "{o2}.{o3} ", outline-h4 = "{o2}.{o3}.{o4} ", outline-h5 = "{o2}.{o3}.{o4}.{o5} ", outline-h6 = "{o2}.{o3}.{o4}.{o5}.{o6} ",
+      toc-h1 = "", toc-h2 = "{t2}. ", toc-h3 = "{t2}.{t3} ", toc-h4 = "{t2}.{t3}.{t4} ", toc-h5 = "{t2}.{t3}.{t4}.{t5} ", toc-h6 = "{t2}.{t3}.{t4}.{t5}.{t6} ",
+      table = "Table {t}", image = "Image {i}", fence = "Fence {f}",
+    }
+  },
+  {
+    name = "Layout::RomanNumeral",
+    selected = false,
+    layout = {
+      content-h1 = "{c1:ur}. ", content-h2 = "{c2:ua}. ", content-h3 = "{c3}. ", content-h4 = "{c4:la}. ", content-h5 = "({c5}). ", content-h6 = "({c6:la}). ",
+      outline-h1 = "{o1:ur}. ", outline-h2 = "{o2:ua}. ", outline-h3 = "{o3}. ", outline-h4 = "{o4:la}. ", outline-h5 = "({o5}). ", outline-h6 = "({o6:la}). ",
+      toc-h1 = "{t1:ur}. ", toc-h2 = "{t2:ua}. ", toc-h3 = "{t3}. ", toc-h4 = "{t4:la}. ", toc-h5 = "({t5}). ", toc-h6 = "({t6:la}). ",
+      table = "Table {t}", image = "Image {i}", fence = "Fence {f}",
+    }
+  },
+  {
+    name = "Layout::ChineseThesis",
+    selected = false,
+    layout = {
+      content-h1 = "{c1:cjk}、", content-h2 = "（{c2:cjk}）", content-h3 = "{c3}. ", content-h4 = "（{c4}）", content-h5 = "{c5}）", content-h6 = "{c6:ua}. ",
+      outline-h1 = "{o1:cjk}、", outline-h2 = "（{o2:cjk}）", outline-h3 = "{o3}. ", outline-h4 = "（{o4}）", outline-h5 = "{o5}）", outline-h6 = "{o6:ua}. ",
+      toc-h1 = "{t1:cjk}、", toc-h2 = "（{t2:cjk}）", toc-h3 = "{t3}. ", toc-h4 = "（{t4}）", toc-h5 = "{t5}）", toc-h6 = "{t6:ua}. ",
+      table = "表 {t}", image = "图 {i}", fence = "代码 {f}",
+    }
+  },
+  {
+    name = "Layout::None",
+    selected = false,
+    layout = {
+      content-h1 = "", content-h2 = "", content-h3 = "", content-h4 = "", content-h5 = "", content-h6 = "",
+      outline-h1 = "", outline-h2 = "", outline-h3 = "", outline-h4 = "", outline-h5 = "", outline-h6 = "",
+      toc-h1 = "", toc-h2 = "", toc-h3 = "", toc-h4 = "", toc-h5 = "", toc-h6 = "",
+      table = "", image = "", fence = "",
+    }
+  },
+]
 
 
 [fence_enhance]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 
-# =========== [ Buttons ] ===========
-# Master switch: Inject floating utility buttons into the top-right corner of code blocks
+# ----------- [ Buttons ] -----------
+# Master switch: show floating utility buttons at the top-right of code blocks
 ENABLE_BUTTON = true
 
-# Button size
+# Button size. Any CSS length
 BUTTON_SIZE = "1.2em"
 
-# Button color
+# Button color. Any CSS color; "currentColor" follows the theme text color
 BUTTON_COLOR = "currentColor"
 
-# Button padding
+# Horizontal padding around each button. Any CSS length
 BUTTON_PADDING = "0.2em"
 
-# Button distance from top edge
+# Button bar distance from the code block's top edge
 BUTTON_TOP = "0.3em"
 
-# Button distance from right edge
+# Button bar distance from the code block's right edge
 BUTTON_RIGHT = "0.5em"
 
-# Button initial opacity (0.0 ~ 1.0)
+# Button opacity when idle (0.0 ~ 1.0)
 BUTTON_OPACITY = 0.5
 
-# Button hover opacity (0.0 ~ 1.0)
+# Button opacity on hover (0.0 ~ 1.0)
 BUTTON_OPACITY_HOVER = 0.8
 
-# Show tooltip on hover
+# Show a tooltip when hovering a button
 SHOW_BUTTON_HINT = true
 
-# Show buttons exclusively when the cursor enters the code block bounds
+# Show buttons only while the mouse is over the code block (a folded block keeps its buttons visible)
 AUTO_HIDE = false
 
-# =========== [ Copy / Indent / Fold ] ===========
-# Enable [Copy] button (Requires ENABLE_BUTTON = true)
-# If false, TRIM_WHITESPACE_ON_COPY, LINE_BREAKS_ON_COPY, COPY_AS_MARKDOWN are disabled
+# ----------- [ Copy / Indent / Fold ] -----------
+# Enable the [Copy] button. Requires ENABLE_BUTTON = true
+# If false, TRIM_WHITESPACE_ON_COPY, LINE_BREAKS_ON_COPY, COPY_AS_MARKDOWN have no effect
 ENABLE_COPY = true
 
-# Strip trailing and leading whitespace on copy
+# Strip leading and trailing whitespace when copying
 TRIM_WHITESPACE_ON_COPY = false
 
-# Line break normalization on copy
+# Line ending conversion when copying
 #   lf      : Convert to LF
 #   crlf    : Convert to CRLF
 #   preserve: Keep as is
 LINE_BREAKS_ON_COPY = "preserve"
 
-# Copy format toggle
-#   true : Copy as Markdown
-#   false: Copy as plain text
+# Copy format
+#   true : Wrap in a fenced block with the language tag (```lang ... ```)
+#   false: Copy raw code text
 COPY_AS_MARKDOWN = false
 
-# Enable the [Indent] button: One-click hierarchical auto-formatting
-# Note: May not work reliably on older versions of Typora
+# Enable the [Indent] button: one-click auto-formatting via Typora's built-in formatter
+# The button is hidden automatically on older versions of Typora
 ENABLE_INDENT = true
 
-# Bypass auto-formatting logic for specific code languages to prevent syntax breakage
+# Languages excluded from auto-indent (to avoid breaking indentation-sensitive syntax)
 EXCLUDE_LANGUAGE_ON_INDENT = ["python", "ruby", "yaml", "yml"]
 
-# Enable [Fold] button
+# Enable the [Fold] button
 ENABLE_FOLD = true
 
-# Manual fold retained lines: Visible preview lines when explicitly collapsed
+# Lines kept visible when folding via the [Fold] button
 MANUAL_FOLD_LINES = 5
 
-# Auto fold retained lines: Visible preview lines when automatically collapsed
+# Lines kept visible when folding automatically (DEFAULT_FOLD / FOLD_ON_BLUR)
 AUTO_FOLD_LINES = 5
 
-# Fold overflow behavior
-#   hidden: Truncate hidden content completely
-#   scroll: Append internal scrollbar for remaining content
+# How the hidden part of a folded block is handled
+#   hidden: Cut off completely
+#   scroll: Keep an internal scrollbar
 FOLD_OVERFLOW = "scroll"
 
-# Auto-collapse code blocks immediately on render
-# If false, DEFAULT_FOLD_THRESHOLD, EXPAND_ON_FOCUS, FOLD_ON_BLUR are disabled
+# Auto-fold code blocks right after they render
+# If false, DEFAULT_FOLD_THRESHOLD, EXPAND_ON_FOCUS, FOLD_ON_BLUR have no effect
 DEFAULT_FOLD = false
 
-# Default fold threshold: Code blocks exceeding this line count will trigger auto-collapse (0 means fold all)
+# Auto-fold only blocks with more lines than this threshold. 0 = fold every block
 DEFAULT_FOLD_THRESHOLD = 10
 
-# Expand on focus: Temporarily auto-unfold code block when it receives cursor focus
-# Note: Affected by DEFAULT_FOLD_THRESHOLD; will not fold if the threshold is not reached
+# Temporarily expand a folded block when the cursor enters it
+# Only applies to blocks that meet DEFAULT_FOLD_THRESHOLD
 EXPAND_ON_FOCUS = false
 
-# Fold on blur: Auto-collapse expanded code blocks when losing cursor focus
+# Re-fold the block when the cursor leaves it
 FOLD_ON_BLUR = false
 
-# How long (ms) to show the success feedback icon (e.g., the checkmark shown after copying)
+# Duration (ms) of the success feedback icon after an action (e.g. the checkmark after copying)
 HINT_DURATION = 1000
 
-# =========== [ Custom Buttons ] ===========
-# Register custom buttons on code blocks (Advanced JS Config)
-#   DISABLE  : Switch to disable
+# ----------- [ Custom Buttons ] -----------
+# Extra buttons on code blocks. List of objects:
+#   DISABLE  : Disable this button
 #   ICON     : FontAwesome CSS class
 #   HINT     : Hover tooltip text
-#   ON_INIT  : Init function evaluated once per plugin load. Empty "" if not needed. Example: plu => console.log('initialized')
-#   ON_RENDER: Render function evaluated on every code block render. Empty "" if not needed. Example: ({ btn, fence, cid, enhance }) => console.log('rendered')
-#   ON_CLICK : Callback logic executed on click (Required). Example: ({ ev, btn, cont, fence, cm, cid, plu }) => console.log('clicked')
+#   ON_INIT  : Function run once after all plugins load. "" to skip. Example: plu => console.log('initialized')
+#   ON_RENDER: Function run each time a code block renders. "" to skip. Example: ({ btn, fence, cid, enhance }) => console.log('rendered')
+#   ON_CLICK : Click handler (required). Example: ({ ev, btn, cont, fence, cm, cid, plu }) => console.log('clicked')
 CUSTOM_BUTTONS = []
 
-# =========== [ Hotkeys ] ===========
-# Takeover code block hotkeys via CodeMirror built-in dispatcher
-# Requires careful conflict checks against built-in hotkeys below
+# ----------- [ Hotkeys ] -----------
+# Register extra CodeMirror keymaps inside code blocks. Key format follows CodeMirror (e.g. "Shift-Alt-Up")
+# Check for conflicts with built-in bindings:
 #   Ctrl-A        : selectAll
 #   Ctrl-Up       : goDocStart
 #   Ctrl-Down     : goDocEnd
@@ -1345,125 +1267,126 @@ CUSTOM_BUTTONS = []
 #   Alt-U         : redoSelection
 ENABLE_HOTKEY = true
 
-# Swap line with previous line
+# Swap current line with the line above
 SWAP_PREVIOUS_LINE = "Shift-Alt-Up"
 
-# Swap line with next line
+# Swap current line with the line below
 SWAP_NEXT_LINE = "Shift-Alt-Down"
 
-# Duplicate and copy to previous line
+# Duplicate current line above
 COPY_PREVIOUS_LINE = "Ctrl-Alt-Up"
 
-# Duplicate and copy to next line
+# Duplicate current line below
 COPY_NEXT_LINE = "Ctrl-Alt-Down"
 
-# Insert blank line above current cursor
+# Insert a blank line above the cursor
 INSERT_LINE_PREVIOUS = "Shift-Ctrl-Enter"
 
-# Insert blank line below current cursor
+# Insert a blank line below the cursor
 INSERT_LINE_NEXT = "Ctrl-Enter"
 
-# Jump to previous fence
+# Jump cursor to the previous code block
 JUMP_TO_PREVIOUS_FENCE = "Shift-Ctrl-K"
 
-# Jump to next fence
+# Jump cursor to the next code block
 JUMP_TO_NEXT_FENCE = "Shift-Ctrl-J"
 
-# Custom hotkey payload mappings (Advanced JS Config)
-#   DISABLE : Switch to disable
+# Custom hotkeys. List of objects:
+#   DISABLE : Disable this hotkey
 #   HOTKEY  : CodeMirror shortcut format
-#   CALLBACK: Execution logic function. Example: ({ pre, cid, cm, cursor, lineNum, lastNum, separator }) => console.log('callback')
+#   CALLBACK: Function. Example: ({ pre, cid, cm, cursor, lineNum, lastNum, separator }) => console.log('callback')
 CUSTOM_HOTKEYS = []
 
-# =========== [ Code Folding & Highlighting ] ===========
-# Auto-inject code level fold symbols based on language features
+# ----------- [ Code Folding & Highlighting ] -----------
+# Add a fold gutter to code blocks, with language-aware fold markers
 ENABLE_LANGUAGE_FOLD = true
 
-# Support VitePress-style inline line highlight syntax
-# Example: ```js{2, 5-8}``` will highlight specific lines dynamically
+# Support VitePress-style line highlighting in the fence info string
+# Example: ```js{2, 5-8} highlights lines 2 and 5 through 8
 # See: https://vitepress.dev/guide/markdown#line-highlighting-in-code-blocks
 HIGHLIGHT_BY_LANGUAGE = false
 
-# Line numbering base
+# Whether the line numbers in {…} start
 #   1-based: Starts from 1
 #   0-based: Starts from 0
 NUMBERING_BASE = "1-based"
 
-# Highlight metadata regex capture pattern
+# Regex that extracts the language and line spec from the info string. Must define named groups "lang" and "line"
 HIGHLIGHT_PATTERN = '^(?<lang>[^{}]+){(?<line>[\d\s,-]+)}'
 
-# Render background color for language-based line highlights
+# Background color for lines highlighted via the {…} syntax
 HIGHLIGHT_LINE_COLOR_BY_LANGUAGE = "rgba(142, 150, 170, 0.14)"
 
-# Highlight code line on hover
+# Highlight the code line under the mouse pointer
 HIGHLIGHT_ON_HOVER = false
 
-# Highlight line background color on hover
+# Background color for hover highlighting
 HIGHLIGHT_LINE_COLOR_ON_HOVER = "rgba(142, 150, 170, 0.14)"
 
-# Highlight code line on cursor focus
+# Highlight the code line where the cursor is
 HIGHLIGHT_ON_FOCUS = false
 
-# Highlight line background color on cursor focus
+# Background color for cursor-line highlighting
 HIGHLIGHT_LINE_COLOR_ON_FOCUS = "rgba(142, 150, 170, 0.14)"
 
-# Toggle code line highlight by clicking its line number
+# Toggle a persistent line highlight by clicking its line number in the gutter
 HIGHLIGHT_ON_LINE_NUMBER_CLICK = false
 
-# Highlight line background color when toggled by line number
+# Background color for click-toggled highlights
 HIGHLIGHT_LINE_COLOR_ON_LINE_NUMBER_CLICK = "rgba(142, 150, 170, 0.14)"
 
-# =========== [ Code Title ] ===========
-# Enable code title
+# ----------- [ Code Title ] -----------
+# Show a title bar above the code block, parsed from the info string
+# Example: ```js title="app.js"
 # See: https://vuepress.vuejs.org/guide/markdown.html#code-title
 ENABLE_CODE_TITLE = false
 
-# Code title metadata regex capture pattern
+# Regex that extracts the title from the info string. Must define a named group "title"
 CODE_TITLE_PATTERN = '.+?\s+title="(?<title>[^"]+)"'
 
-# =========== [ Advanced ] ===========
-# Auto-align wrapped lines: Maintain proper indentation for long, wrapped text lines
-# Note: High rendering performance cost
+# ----------- [ Advanced ] -----------
+# Keep wrapped lines aligned with their indentation level
+# High rendering cost; may slow down documents with long code lines
 INDENTED_WRAPPED_LINE = false
 
-# Force all code blocks to render immediately, regardless of viewport
-# Use with extreme caution: this can cause severe lag on documents with many code blocks
+# Instantiate every code block's editor immediately instead of lazily on view
+# Can cause severe lag in documents with many code blocks
 PRELOAD_ALL_FENCES = false
 
-# Show code and its rendered output side by side
-# Note: Relies on CSS injection; may conflict with third-party themes
+# Show code and its rendered result side by side
+# Implemented via CSS injection; may conflict with third-party themes
 SIDE_BY_SIDE_VIEW = false
 
-# Show a visible glyph for each tab character used in indentation
+# Render a visible glyph for each tab character
 VISIBLE_TABS = false
 
 
 [collapse_paragraph]
-# =========== [ Basic ] ===========
-# Warning: This plugin natively conflicts with Typora's "Show Markdown Source for Current Block". Enabling this overrides that native setting
+# ----------- [ Basic ] -----------
+# Warning: This plugin forces Typora's "Show Markdown Source for Current Block" off at startup. Enabling this overrides that native setting
 ENABLE = false
 NAME = ""
 
-# =========== [ Strict Mode ] ===========
-# Strict Mode: Limit folding trigger exclusively to explicit clicks on H1~H6 components
-# If false, clicking anywhere near the heading boundary auto-traces up to the nearest parent heading
+# ----------- [ Strict Mode ] -----------
+# Limit folding triggers to clicks directly on H1~H6 headings
+# If false, clicking any block folds the nearest preceding heading's section
 STRICT_MODE = true
 
-# The "Fold" right-click menu option is permitted only when directly positioned over a heading block
+# Show the "Fold" right-click menu items only when the cursor is on a heading
+# If false, the menu is available anywhere and targets the nearest heading
 STRICT_MODE_IN_CONTEXT_MENU = false
 
-# =========== [ State Record ] ===========
-# Remember collapsed paragraph history in memory across tabs during runtime
+# ----------- [ State Record ] -----------
+# Remember which sections are collapsed when switching files/tabs (session only)
 RECORD_COLLAPSE = true
 
-# =========== [ Modifier Key Combos ] ===========
-# Bind modifier keys (Ctrl/Alt/Shift) + LClick to dedicated folding mechanisms. Leave empty to disable
-# Example: "ctrl+alt". Hold Ctrl+Alt and click a heading to collapse its siblings
-#   COLLAPSE_SINGLE      : Fold/Expand single section
-#   COLLAPSE_SIBLINGS    : Fold/Expand all sibling sections under parent
-#   COLLAPSE_ALL_SIBLINGS: Fold/Expand all sibling sections in current file
-#   COLLAPSE_RECURSIVE   : Recursively fold/expand current section
-# Avoid "alt" (used by `bookmark` plugin) and "shift" (used by OS selection)
+# ----------- [ Modifier Key Combos ] -----------
+# Bind modifier keys (ctrl/alt/shift, joined with "+") + left-click on a heading to a folding action. Leave empty to disable
+#   COLLAPSE_SINGLE      : Fold/expand the clicked section only
+#   COLLAPSE_SIBLINGS    : Fold/expand all same-level sections under the same parent
+#   COLLAPSE_ALL_SIBLINGS: Fold/expand all same-level sections in the whole file
+#   COLLAPSE_RECURSIVE   : Fold/expand the clicked section and all its subsections
+# Avoid "alt" (used by the `bookmark` plugin) and "shift" (used by OS text selection)
 MODIFIER_KEY = {
   COLLAPSE_SINGLE = "ctrl",
   COLLAPSE_SIBLINGS = "ctrl+alt",
@@ -1473,55 +1396,55 @@ MODIFIER_KEY = {
 
 
 [collapse_list]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = false
 NAME = ""
 
-# =========== [ Appearance & Record ] ===========
-# Expansion triangle icon color. Leave empty to fallback to system theme's primary color
+# ----------- [ Appearance & Record ] -----------
+# Fold triangle color. Any CSS color; empty string uses the theme's default text color
 TRIANGLE_COLOR = ""
 
-# Keep record across files during runtime
+# Remember which lists are collapsed when switching files (session only)
 RECORD_COLLAPSE = true
 
 
 [collapse_table]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = false
 NAME = ""
 
-# =========== [ Record ] ===========
+# ----------- [ Record ] -----------
 # Keep record across files during runtime
 RECORD_COLLAPSE = true
 
 
 [collapse_image]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = false
 NAME = ""
 
-# =========== [ Height ] ===========
-# Collapse an image when its displayed height exceeds this many pixels
+# ----------- [ Height ] -----------
+# Collapse an image when its rendered display height exceeds this (px)
 TRIGGER_HEIGHT = 960
 
-# Visible image height after collapsing, in pixels
+# Visible image height after collapsing (px)
 COLLAPSED_HEIGHT = 560
 
 
 [image_viewer]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ UI & Toolbar ] ===========
-# Click mask to exit image viewing mode
+# ----------- [ UI & Toolbar ] -----------
+# Click the dark background mask to exit the viewer
 CLICK_MASK_TO_EXIT = true
 
-# Silently ignore broken images
+# Exclude broken/unloaded images from the gallery
 SKIP_BROKEN_IMAGES = true
 
-# Display the thumbnail navigation strip at the bottom of the viewport
+# Show the thumbnail navigation strip (opposite side of the toolbar)
 SHOW_THUMBNAIL_NAV = true
 
 # Toolbar position
@@ -1529,78 +1452,79 @@ SHOW_THUMBNAIL_NAV = true
 #   top
 TOOL_POSITION = "top"
 
-# Initial image selection strategy when opening the gallery
-#   inViewBoxImage     : First image within the current viewport
-#   closestViewBoxImage: Image closest to the center of the viewport
-#   firstImage         : First image in the entire document
+# Which image to show first when opening the viewer
+# Strategies are tried in order; "closestViewBoxImage" is always appended as the final fallback
+#   inViewBoxImage     : First image inside the current viewport
+#   closestViewBoxImage: Image closest to the vertical center of the viewport
+#   firstImage         : First image in the document
 FIRST_IMAGE_STRATEGIES = ["inViewBoxImage", "closestViewBoxImage"]
 
-# Image information displayed on the left side of the toolbar
-#   index
-#   title
-#   size
+# Info shown on the left side of the toolbar
+#   index: Current position, e.g. [ 3 / 12 ]
+#   title: Image alt text
+#   size : Natural dimensions, e.g. 800 × 600
 SHOW_MESSAGE = ["index", "title", "size"]
 
-# =========== [ Image Operations ] ===========
-# Zoom scale per action (E.g., 0.1 means 10%)
+# ----------- [ Image Operations ] -----------
+# Zoom step per action (0.1 = 10%)
 ZOOM_SCALE = 0.1
 
-# Rotation angle per action (Degrees)
+# Rotation step per action (Degrees)
 ROTATE_SCALE = 10
 
-# Skew angle per action (Degrees)
+# Skew step per action (Degrees)
 SKEW_SCALE = 1
 
-# Translation distance per action (px)
+# Move distance per action (px)
 TRANSLATE_SCALE = 10
 
-# Autoplay carousel interval (Seconds)
+# Slideshow interval (Seconds)
 AUTO_PLAY_INTERVAL = 3
 
-# =========== [ Visual Effects ] ===========
-# Opacity of the background mask layer (0.0 to 1.0)
+# ----------- [ Visual Effects ] -----------
+# Opacity of the background mask (0.0 ~ 1.0)
 MASK_BACKGROUND_OPACITY = 0.6
 
-# Max image width relative to the screen bounding box (%)
+# Max image width (% of the viewport)
 IMAGE_MAX_WIDTH = 80
 
-# Max image height relative to the screen bounding box (%)
+# Max image height (% of the viewport)
 IMAGE_MAX_HEIGHT = 70
 
-# Intensity of the viewer's background blur (px)
+# Background blur intensity behind the image (px)
 BLUR_LEVEL = 6
 
-# =========== [ Thumbnails & Waterfall ] ===========
-# Height of the thumbnail navigation strip
+# ----------- [ Thumbnails & Waterfall ] -----------
+# Thumbnail size in the nav strip. Any CSS length
 THUMBNAIL_HEIGHT = "80px"
 
-# Extra thumbnail preload count
+# Scroll padding of the thumbnail strip, measured in thumbnail widths
 PRELOAD_THUMBNAIL_COUNT = 3
 
-# Thumbnail object-fit strategy: Adjust how images are sized within the thumbnail container
-#   fill      : Stretch to fill the container, may cause distortion
-#   contain   : Scale proportionally to fit entirely inside the container
-#   cover     : Scale proportionally to fill the container, cropping any overflow
-#   scale-down: Same as 'contain', but never upscales an image smaller than the container
+# How thumbnails fit their box (CSS object-fit)
+#   fill      : Stretch to fill, may distort
+#   contain   : Fit entirely inside, keeping aspect ratio
+#   cover     : Fill the box, cropping overflow
+#   scale-down: Like "contain", but never upscales small images
 THUMBNAIL_OBJECT_FIT = "scale-down"
 
-# Waterfall wall matrix column count
+# Number of columns in the waterfall overview
 WATERFALL_COLUMNS = 5
 
-# =========== [ Toolbar & Interaction ] ===========
-# Available functions for the viewer toolbar and interactions
-#  dummy         : No function
-#  close         : Close
-#  download      : Download online image
-#  scroll        : Scroll to document location
-#  play          : Play carousel
-#  location      : Open image path
+# ----------- [ Toolbar & Interaction ] -----------
+# Available actions for the toolbar, mouse, wheel, and hotkey bindings below
+#  dummy         : No action
+#  close         : Close the viewer
+#  download      : Download image (network images only)
+#  scroll        : Exit and scroll the document to this image
+#  play          : Start/stop slideshow
+#  location      : Reveal image in file explorer (or open URL for network images)
 #  nextImage     : Next image
 #  previousImage : Previous image
 #  firstImage    : First image
 #  lastImage     : Last image
-#  thumbnailNav  : Show/Hide thumbnail navigation
-#  waterfall     : Show/Hide waterfall
+#  thumbnailNav  : Show/hide thumbnail strip
+#  waterfall     : Show/hide waterfall overview
 #  zoomIn        : Zoom in
 #  zoomOut       : Zoom out
 #  rotateLeft    : Rotate left
@@ -1615,41 +1539,32 @@ WATERFALL_COLUMNS = 5
 #  decHSkew      : Decrease horizontal skew
 #  incVSkew      : Increase vertical skew
 #  decVSkew      : Decrease vertical skew
-#  originSize    : Restore original size
+#  originSize    : Show at original size
 #  fitScreen     : Fit to screen
-#  autoSize      : Toggle between original and screen size
-#  restore       : Restore initial state
+#  autoSize      : Toggle between original and fit-to-screen
+#  restore       : Reset all transforms
+#  info          : Show a cheat sheet of current bindings (toolbar only)
 
-# Built-in control buttons displayed on the toolbar (Local images automatically hide 'download')
-# Includes an additional 'info' option for displaying function tooltips
+# Buttons on the toolbar, in display order. "info" shows the binding cheat sheet
+# The "download" button is hidden automatically for local images
 TOOL_FUNCTION = ["info", "waterfall", "thumbnailNav", "download", "play", "firstImage", "lastImage", "restore", "vFlip", "hFlip", "autoSize", "rotateRight", "scroll", "location", "close"]
 
-# Mouse click bindings. Array index maps to: [Left Click, Middle Click, Right Click]
+# Click bindings on the image: [left-click, middle-click, right-click]
+# Note: left-drag always pans the image; the left-click action fires only on a clean click
 MOUSEDOWN_FUNCTION = ["nextImage", "close", "previousImage"]
-
-# Ctrl + Mouse click bindings
 CTRL_MOUSEDOWN_FUNCTION = ["hFlip", "dummy", "vFlip"]
-
-# Shift + Mouse click bindings
 SHIFT_MOUSEDOWN_FUNCTION = ["autoSize", "dummy", "dummy"]
-
-# Alt + Mouse click bindings
 ALT_MOUSEDOWN_FUNCTION = ["restore", "location", "dummy"]
 
-# Scroll wheel bindings. Array index maps to: [Wheel Up, Wheel Down]
+# Wheel bindings: [wheel-up, wheel-down]
 WHEEL_FUNCTION = ["zoomIn", "zoomOut"]
-
-# Ctrl + Scroll wheel bindings
 CTRL_WHEEL_FUNCTION = ["rotateRight", "rotateLeft"]
-
-# Shift + Scroll wheel bindings
 SHIFT_WHEEL_FUNCTION = ["incHSkew", "decHSkew"]
-
-# Alt + Scroll wheel bindings
 ALT_WHEEL_FUNCTION = ["incVSkew", "decVSkew"]
 
-# =========== [ Hotkeys ] ===========
-# Hotkey (Only available within the viewer)
+# ----------- [ Hotkeys ] -----------
+# Key bindings, active only while the viewer is open
+# Each entry: { hotkey = "<key>", fn = "<action from the list above>" }
 HOTKEY_FUNCTION = [
   { hotkey = "j", fn = "nextImage" },
   { hotkey = "k", fn = "previousImage" },
@@ -1682,71 +1597,73 @@ HOTKEY_FUNCTION = [
 
 
 [truncate_text]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = false
 NAME = ""
 
-# =========== [ Hotkeys ] ===========
-# Hide all content situated before the current cursor
+# ----------- [ Hotkeys ] -----------
+# Hide everything except the last RETAIN_LENGTH top-level blocks
 HIDE_FRONT_HOTKEY = ""
 
-# Show all content (Revert truncation)
+# Restore all hidden content
 SHOW_ALL_HOTKEY = ""
 
-# Hide all content outside the current viewport
+# Hide everything outside the current viewport
 HIDE_BASE_VIEW_HOTKEY = ""
 
-# =========== [ Truncation ] ===========
-# Number of text paragraphs to retain without truncating
+# ----------- [ Truncation ] -----------
+# Number of top-level blocks to keep visible
 RETAIN_LENGTH = 80
 
 
 [export_enhance]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = false
 NAME = ""
 
-# =========== [ Network Image ] ===========
-# When exporting to PDF/HTML, embed network images via inline Base64 to prevent loss
+# ----------- [ Network Image ] -----------
+# Also download network images and embed them via Base64
+# If false, network image URLs are left as-is, local images are still embedded
 EMBED_NETWORK_IMAGES = false
 
-# Max number of concurrent download threads (applies when EMBED_NETWORK_IMAGES = true)
+# Max concurrent downloads when fetching network images
 DOWNLOAD_THREADS = 10
 
 
 [sidebar_enhance]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 
-# =========== [ Interaction & State ] ===========
-# Hold Ctrl and scroll the mouse wheel to scroll the sidebar horizontally
+# ----------- [ Interaction & State ] -----------
+# Hold Ctrl and scroll the wheel over the sidebar to scroll it horizontally
 CTRL_WHEEL_TO_SCROLL_SIDEBAR = true
 
-# How to persist the fold state of outline nodes
-#   alwaysUnfold: Always unfold all nodes
-#   alwaysFold  : Always fold all nodes
-#   remember    : Remember the fold state from last time
+# Fold state of outline tree nodes
+#   alwaysUnfold: Always expand all nodes
+#   alwaysFold  : Keep Typora's default (all folded)
+#   remember    : Restore the fold state from last time
 OUTLINE_FOLD_STATE = "remember"
 
-# Allow drag-and-drop outline headers to rearrange Markdown document structure
+# Drag outline items to reorder the corresponding sections in the document
 SORTABLE_OUTLINE = true
 
-# =========== [ Sidebar File Filter & Icon Customization ] ===========
-# Hide specific files or directories in the sidebar (Regex)
+# ----------- [ Sidebar File Filter & Icon Customization ] -----------
+# Hide file-tree nodes whose name matches any of these regexes
 HIDDEN_NODE_PATTERNS = []
 
-# Display non-Markdown files in the file tree
-# If set to false, suffix and icon customization features below are disabled
+# Show non-Markdown files in the file tree
+# If false, OPEN_BY_SYSTEM_EXT, OPEN_BY_TYPORA_EXT and SIDEBAR_ICONS have no effect
 DISPLAY_NON_MARKDOWN_FILES = false
 
-# Extensions for files displayed in the sidebar that should open via system default applications
+# Extensions shown in the tree that open with the system default application when clicked
 OPEN_BY_SYSTEM_EXT = ["pdf", "html", "htm", "csv", "docx", "pptx", "xlsx", "doc", "ppt", "xls"]
 
-# Extensions for files displayed in the sidebar that should open internally via Typora
+# Extensions shown in the tree that open inside Typora when clicked
+# An extension listed in both lists opens in Typora
 OPEN_BY_TYPORA_EXT = ["log"]
 
-# Customize sidebar file icons (If set to false, SIDEBAR_ICONS is disabled)
+# Custom file icons in the tree. If false, SIDEBAR_ICONS has no effect
 CUSTOMIZE_SIDEBAR_ICONS = false
 SIDEBAR_ICONS = [
   { enable = true, extensions = ["jpg", "jpeg", "png", "svg", "gif", "webp", "bmp"], icon = "ty-file-icon ty-fi-image" },
@@ -1759,53 +1676,54 @@ SIDEBAR_ICONS = [
   { enable = true, extensions = ["css"], icon = "ty-file-icon ty-fi-css" },
 ]
 
-# =========== [ File Count ] ===========
-# Display file count badges on folder nodes (If set to false, all options below are disabled)
+# ----------- [ File Count ] -----------
+# Show a file-count badge on each folder in the file tree
+# If false, all options below have no effect
 ENABLE_FILE_COUNT = true
 
-# Font weight for the count badge ("initial" means default weight)
+# Badge font weight; "initial" = theme default
 FONT_WEIGHT = "bold"
 
-# Text color for the count badge (Empty string means default color)
+# Badge text color. Any CSS color; empty string = theme default
 TEXT_COLOR = ""
 
-# Background color for the count badge (Empty string means default background)
+# Badge background color. Any CSS color; empty string = theme default
 BACKGROUND_COLOR = ""
 
-# Ignore directories containing fewer than this number of files
+# Don't show a badge on folders containing this many files or fewer
 MIN_FILES_TO_DISPLAY = 0
 
-# Max file size (bytes): Ignore files larger than this threshold. Typora's own limit is 2,000,000. Set to -1 for unlimited
+# Skip files larger than this many bytes when counting. -1 = no limit
 MAX_SIZE = 2000000
 
-# Max results: Automatically stop searching once this many files are counted. Set to -1 for unlimited
+# Stop counting once this many files have been scanned. -1 = no limit
 MAX_ENTITIES = 10000
 
-# Concurrency limit for file counting tasks
+# Concurrency limit for the directory scan
 CONCURRENCY_LIMIT = 20
 
-# Follow symbolic links: If enabled, be aware that circular symlinks can cause infinite loops
+# Follow symbolic links while counting. Warning: circular links can cause infinite loops
 FOLLOW_SYMBOLIC_LINKS = false
 
-# Allowed file extensions to be included in the count statistics
+# Only files with these extensions are counted. "" matches files with no extension
 COUNT_EXT = ["", "md", "markdown", "mdown", "mmd", "text", "txt", "rmarkdown", "mkd", "mdwn", "mdtxt", "rmd", "mdtext", "apib"]
 
-# Ignored directories for count statistics
+# Directory names skipped during counting
 IGNORE_FOLDERS = [".git", ".idea", "node_modules"]
 
 
 [text_stylize]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Window ] ===========
-# Panel width
+# ----------- [ Window ] -----------
+# Panel width. Any CSS length
 PANEL_WIDTH = "500px"
 
-# =========== [ Toolbar ] ===========
-# Buttons available on the stylization toolbar
+# ----------- [ Toolbar ] -----------
+# Buttons on the stylization toolbar, in display order
 #   weight               : Bold
 #   italic               : Italic
 #   underline            : Underline
@@ -1815,32 +1733,32 @@ PANEL_WIDTH = "500px"
 #   subScript            : Subscript
 #   emphasis             : Emphasis mark
 #   blur                 : Blur
-#   title                : Title Size
-#   increaseSize         : Increase Font Size
-#   decreaseSize         : Decrease Font Size
-#   increaseLetterSpacing: Increase Letter Spacing
-#   decreaseLetterSpacing: Decrease Letter Spacing
-#   family               : Font Family
-#   foregroundColor      : Foreground Color
-#   backgroundColor      : Background Color
-#   borderColor          : Border Color
-#   erase                : Remove Formatting
-#   blank                : Placeholder (Divider with no function)
-#   setBrush             : Set Format Brush
-#   useBrush             : Use Format Brush
+#   title                : Toggle title size (font-size 2em)
+#   increaseSize         : Font size +0.1em
+#   decreaseSize         : Font size -0.1em
+#   increaseLetterSpacing: Letter spacing +1pt
+#   decreaseLetterSpacing: Letter spacing -1pt
+#   family               : Toggle serif font
+#   foregroundColor      : Text color
+#   backgroundColor      : Background color
+#   borderColor          : Border color
+#   erase                : Remove formatting
+#   blank                : Invisible placeholder cell (layout spacer)
+#   setBrush             : Copy the selection's current style into the format brush
+#   useBrush             : Apply the format brush to the selection
 TOOLS = [
   "weight", "italic", "underline", "throughline", "overline", "title", "superScript", "subScript",
   "emphasis", "blur", "increaseLetterSpacing", "decreaseLetterSpacing", "increaseSize", "decreaseSize", "family",
   "foregroundColor", "backgroundColor", "borderColor", "blank", "setBrush", "useBrush", "erase",
 ]
 
-# Default Format Brush defined via CSS expressions (e.g., "color:#FF0000; text-decoration:line-through;")
+# Initial style stored in the format brush, as a CSS declaration string (e.g., "color:#FF0000; text-decoration:line-through;")
 DEFAULT_FORMAT_BRUSH = ""
 
-# =========== [ Hotkeys ] ===========
-# Preset Hotkeys for Style Actions
-#   hotkey: Hotkey (Empty to disable)
-#   action: Target action name
+# ----------- [ Hotkeys ] -----------
+# Bind hotkeys directly to toolbar actions
+#   hotkey: Hotkey string (empty to disable)
+#   action: A tool name from the TOOLS list above
 # Example:
 #   ACTION_HOTKEYS = [
 #     { hotkey = "ctrl+shift+d", action = "foregroundColor" },
@@ -1848,8 +1766,8 @@ DEFAULT_FORMAT_BRUSH = ""
 #   ]
 ACTION_HOTKEYS = []
 
-# =========== [ Palette ] ===========
-# Color palette (Hex codes)
+# ----------- [ Palette ] -----------
+# Color palette grid (hex codes), shown when hovering a color tool
 COLOR_TABLE = [
   ["#330000", "#331900", "#333300", "#193300", "#003300", "#003319", "#003333", "#001933", "#000033", "#190033", "#330033", "#330019", "#000000"],
   ["#660000", "#663300", "#666600", "#336600", "#006600", "#006633", "#006666", "#003366", "#000066", "#330066", "#660066", "#660033", "#202020"],
@@ -1862,7 +1780,7 @@ COLOR_TABLE = [
   ["#FFCCCC", "#FFE5CC", "#FFFFCC", "#E5FFCC", "#CCFFCC", "#CCFFE5", "#CCFFFF", "#CCE5FF", "#CCCCFF", "#E5CCFF", "#FFCCFF", "#FFCCE5", "#FFFFFF"],
 ]
 
-# Default colors
+# Initial colors for the color tools
 DEFAULT_COLORS = {
   FOREGROUND = "#330000",
   BACKGROUND = "#CCCC00",
@@ -1871,131 +1789,133 @@ DEFAULT_COLORS = {
 
 
 [cipher]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = false
 NAME = ""
 
-# =========== [ Hotkeys ] ===========
+# ----------- [ Hotkeys ] -----------
 # Encrypt the current file
 ENCRYPT_HOTKEY = ""
 
 # Decrypt the current file
 DECRYPT_HOTKEY = ""
 
-# =========== [ Secret Key ] ===========
-# Secret Key
-# Warning: Modifying this renders files encrypted with previous keys un-decryptable
+# ----------- [ Secret Key ] -----------
+# Secret key used for both encryption and decryption
+# Warning: Changing this makes files encrypted with the old key un-decryptable
 SECRET_KEY = "n0hLis5FjgQxa3f31sSa2wm37J81g3upTlq9it9WlfK"
 
-# =========== [ Interaction ] ===========
-# Display a confirmation dialog after encryption/decryption
+# ----------- [ Interaction ] -----------
+# Show a confirmation dialog before encrypting
 SHOW_HINT_DIALOG = true
 
 
 [easy_modify]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 
-# =========== [ Hotkeys ] ===========
-# Copy the full title path at the current cursor location
+# ----------- [ Hotkeys ] -----------
+# Copy the full path of the cursor location
 HOTKEY_COPY_FULL_PATH = "ctrl+shift+y"
 
-# Increase the heading level of the selected text
+# Raise heading level of selected headings (H2 -> H1; a paragraph becomes H6)
+# With no selection, applies to all headings in the document
 HOTKEY_INCREASE_HEADERS_LEVEL = ""
 
-# Decrease the heading level of the selected text
+# Lower heading level of selected headings (H6 becomes a paragraph)
+# With no selection, applies to all headings in the document
 HOTKEY_DECREASE_HEADERS_LEVEL = ""
 
-# Apply language to unnamed fences
+# Prompt for a language and set it on all fenced code blocks that have none
 HOTKEY_ADD_FENCE_LANG = ""
 
-# Batch replace gence languages
+# Prompt for source/target languages and batch-rename fence languages
 HOTKEY_REPLACE_FENCE_LANG = ""
 
-# Unwrap the outermost block (Reduces nesting level)
+# Unwrap the outermost block at the cursor (blockquote/list/task list/heading), reducing nesting by one level
 HOTKEY_UNWRAP_OUTERMOST_BLOCK = ""
 
-# Extract the selected text range into a new file
+# Extract the selected text into a new .md file
 HOTKEY_EXTRACT_RANGE_TO_NEW_FILE = ""
 
-# Insert a Mermaid mindmap block
+# Insert a Mermaid mindmap generated from the document's heading tree
 HOTKEY_INSERT_MERMAID_MINDMAP = ""
 
-# Insert a Mermaid graph block
+# Insert a Mermaid graph generated from the document's heading tree
 HOTKEY_INSERT_MERMAID_GRAPH = ""
 
-# Reformat all tables
+# Reformat all tables in the document
 HOTKEY_REFORMAT_ALL_TABLES = ""
 
-# Reindex the numerical footnotes
+# Renumber numeric footnote labels sequentially (1, 2, 3...)
 HOTKEY_REINDEX_FOOTNOTES = ""
 
-# Convert CRLF to LF
+# Convert all line endings in the file to LF
 HOTKEY_CONVERT_CRLF_TO_LF = ""
 
-# Convert LF to CRLF
+# Convert all line endings in the file to CRLF
 HOTKEY_CONVERT_LF_TO_CRLF = ""
 
-# Remove invisible characters
+# Remove invisible characters (control chars, zero-width spaces, BOM) from the file
 HOTKEY_FILTER_INVISIBLE_CHARACTERS = ""
 
-# Add trailing whitespace to indicate a hard line break
+# Append two trailing spaces to every paragraph (hard line break)
 HOTKEY_TRAILING_WHITE_SPACE = ""
 
-# Convert selected image to Base64 encoding
+# Convert the image at the cursor to Base64 (network images are downloaded first)
 HOTKEY_CONVERT_IMAGE_TO_BASE64 = ""
 
-# Convert all images in the document to Base64 encoding
+# Convert all images in the document to Base64
 HOTKEY_CONVERT_ALL_IMAGES_TO_BASE64 = ""
 
 
 [action_buttons]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Button Action ] ===========
-# Hide other buttons when a button is right-clicked
+# ----------- [ Button Action ] -----------
+# Right-click a button to hide/show the other buttons
 SUPPORT_RIGHT_CLICK = true
 
-# =========== [ Button Style ] ===========
-# Button size
+# ----------- [ Button Style ] -----------
+# Button size. Any CSS length
 BUTTON_SIZE = "35px"
 
-# Inner icon size
+# Inner icon size. Any CSS length
 BUTTON_ICON_SIZE = "16px"
 
-# Border radius
+# Border radius. Any CSS length
 BUTTON_BORDER_RADIUS = "8px"
 
-# Box shadow
+# Box shadow. Any CSS box-shadow value
 BUTTON_BOX_SHADOW = "0 4px 12px -2px rgba(0, 0, 0, 0.15), inset 0 1px 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.05)"
 
 # Box shadow on hover
 BUTTON_BOX_SHADOW_ON_HOVER = "0 2px 10px 3px rgba(0, 0, 0, .15)"
 
-# Gap between buttons
+# Gap between buttons. Any CSS length
 BUTTON_GAP = "10px"
 
-# Margin distance from the right edge of the viewport
+# Distance from the right edge of the viewport. Any CSS length
 POSITION_RIGHT = "30px"
 
-# Margin distance from the bottom edge of the viewport
+# Distance from the bottom edge of the viewport. Any CSS length
 POSITION_BOTTOM = "50px"
 
-# =========== [ Preset Buttons ] ===========
-# Matrix for preset action buttons
+# ----------- [ Preset Buttons ] -----------
+# Button grid definition. The grid auto-sizes to the largest coordinate used
 #   enable    : Enable this button
-#   coordinate: Grid coordinates [X, Y] (0-indexed. Positive X is upward, positive Y is leftward)
-#   icon      : CSS Icon class (Supports Font Awesome 4.1.0 & ionicons 2.0.1)
-#   size      : (Optional) Icon size (Defaults to `BUTTON_ICON_SIZE`)
-#   color     : (Optional) Icon color (Defaults to current theme)
-#   bgColor   : (Optional) Background color (Defaults to current theme)
+#   coordinate: Grid position [X, Y], 0-indexed. Positive X is upward, positive Y is leftward
+#   icon      : CSS icon class (Font Awesome 4.1.0 & ionicons 2.0.1)
+#   size      : (Optional) Icon size; defaults to BUTTON_ICON_SIZE
+#   color     : (Optional) Icon color; defaults to theme text color
+#   bgColor   : (Optional) Background color; defaults to theme
 #   hint      : (Optional) Tooltip text
-#   callback  : System Callback. Format: "PluginName.MethodName" or "PluginName" (the default `call` method is omitted)
-#   evil      : Custom Callback. Executable eval() statement. Overrides 'callback' if configured
+#   callback  : Plugin call, format "PluginName.MethodName" or "PluginName" (defaults to the `call` method)
+#   evil      : Custom eval() expression; overrides callback when set
 BUTTONS = [
   { enable = true, coordinate = [0, 0], size = "16px", icon = "fa fa-indent", callback = "md_padding" },
   { enable = true, coordinate = [1, 0], size = "16px", icon = "fa fa-search", callback = "search_multi" },
@@ -2007,38 +1927,37 @@ BUTTONS = [
 
 
 [mouse_gestures]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = false
 NAME = ""
 
-# =========== [ Appearance ] ===========
-# Display trajectory: Real time display of trajectory during a gesture movement
+# ----------- [ Appearance ] -----------
+# Draw the gesture trajectory on screen while swiping
 ENABLE_VISUALIZER = true
 
-# Trajectory line width (px)
-# Requires ENABLE_VISUALIZER = true
+# Trajectory line width (px). Requires ENABLE_VISUALIZER = true
 TRAJECTORY_LINE_WIDTH = 4
 
-# Head-Up Display: Real time display of recognized paths and matching commands during a gesture movement
+# Show a HUD with the recognized path and matched gesture name while swiping
 ENABLE_HUD = true
 
-# Enable sensory feedback
+# Play an audio cue when a gesture is recognized
 ENABLE_SENSORY = false
 
-# Allowed Pointer Types (Input Device)
+# Pointer types allowed to trigger gestures
 #   mouse: Mouse
-#   pen  : Stylus Pen
-#   touch: Touch Screen
+#   pen  : Stylus
+#   touch: Touch screen
 POINTER_TYPES = ["mouse"]
 
-# Trigger Mouse Buttons: Mouse buttons that support triggering gestures. Modifying is not recommended
+# Mouse buttons that can start a gesture. Modifying is not recommended
 #   middle
 #   right
 #   x1
 #   x2
 TRIGGER_BUTTONS = ["middle", "right", "x1", "x2"]
 
-# The color of trajectory and hud during a gesture movement
+# Trajectory and HUD color per trigger button. Any CSS color
 DEFAULT_COLOR = {
   middle = "#e0af68",
   right = "#7dcfff",
@@ -2046,14 +1965,14 @@ DEFAULT_COLOR = {
   x2 = "#f7768e",
 }
 
-# =========== [ Presets Gestures ] ===========
-# Registry of preset gestures
+# ----------- [ Presets Gestures ] -----------
+# Gesture registry. Each entry:
 #   enable  : Enable this gesture
-#   button  : Trigger mouse button ("" for unlimited, "middle", "right", "x1", "x2")
-#   path    : Gesture trajectory (↖ ↗ ↘ ↙ ← ↑ → ↓)
-#   name    : Gesture Name
-#   cooldown: Cooldown time to prevent accidental rapid consecutive executions (ms, Defaults to 0)
-#   callback: Executable eval() statement
+#   button  : Trigger button; must be one of TRIGGER_BUTTONS (middle/right/x1/x2)
+#   path    : Trajectory using direction arrows (↖ ↗ ↘ ↙ ← ↑ → ↓)
+#   name    : Gesture name shown in the HUD
+#   cooldown: Per-gesture cooldown in ms to prevent accidental repeats (default 0)
+#   execute : eval() expression returning a function, run when the gesture matches
 GESTURES = [
   { enable = true, button = "x1", path = "→", name = "Latest Tab", cooldown = 0, execute = "() => this.utils.getPlugin('window_tab')?.tab?.switchToLastActive()" },
   { enable = true, button = "right", path = "→", name = "Next Tab", cooldown = 0, execute = "() => this.utils.getPlugin('window_tab')?.tab?.next()" },
@@ -2070,92 +1989,90 @@ GESTURES = [
   { enable = true, button = "right", path = "↓↑", name = "Go to Top", cooldown = 0, execute = "() => this.utils.jumpToEdge(true)" },
 ]
 
-# =========== [ Advanced ] ===========
-# Execution Strategy
-#   fourWay : 4-Way
-#   eightWay: 8-Way
-#   adaptive: Prioritizes 8-way recognition, but automatically falls back to 4-way for complex trajectories to improve accuracy
+# ----------- [ Advanced ] -----------
+# Direction-recognition strategy
+#   fourWay : Recognize only ← ↑ → ↓
+#   eightWay: Recognize all 8 directions including diagonals
+#   adaptive: Try 8-way first, fall back to 4-way for complex trajectories
 STRATEGY = "adaptive"
 
-# Hysteresis Tolerance: Increases turn-detection threshold (degrees) to filter out jitter at boundary angles
+# Turn-detection hysteresis (Degrees): Raises the angle threshold at direction boundaries to filter jitter. 0 = disable hysteresis (linear recognition)
 HYSTERESIS = 8
 
-# Suppression key: While this key is held down, mouse swipes are not recognized as gestures
-#   ""     : Do NOT use the suppression key
+# When held this key, swipes are treated as normal drags, not gestures
+#   ""     : no suppression key
 #   "alt"  : alt
 #   "ctrl" : ctrl
 #   "shift": shift
 #   "meta" : meta
 SUPPRESSION_KEY = "alt"
 
-# Anti-stagnation mechanism. If the pointer does not move within this duration (ms) after pressing the trigger, it's treated as a normal click and the gesture aborts
-# Set to 0 to disable
+# If the pointer doesn't move within this many ms after pressing the trigger, treat it as a normal click and abort. 0 = disable
 START_TIMEOUT = 500
 
-# Idle timeout mechanism. If the pointer pauses for longer than this duration mid-gesture, the current gesture will be forcefully aborted
-# Set to 0 to disable
+# If the pointer pauses longer than this many ms mid-gesture, abort the gesture. 0 = disable
 IDLE_TIMEOUT = 0
 
-# Global Cooldown time to prevent accidental rapid consecutive executions (ms)
+# Global cooldown in ms between gesture executions. 0 = no limit
 COOLDOWN = 0
 
-# Macro Sampling Radius (px)
-# The minimum pixel distance required to register a new gesture direction. Larger values reduce accidental triggers from hand jitters but require wider hand movements
+# Sampling radius (px): minimum distance the pointer must travel to register a new direction
+# Larger values reduce jitter triggers but need wider movements
 MACRO_RADIUS = 35
 
-# Tail Sampling Radius (px)
-# The threshold used to recognize the final, brief trajectory segment upon gesture release. Usually smaller than 'MACRO_RADIUS' to maintain sensitivity at the end of the motion
+# Tail sampling radius (px): threshold for the final short segment on release
+# Usually smaller than MACRO_RADIUS to keep the end of the motion sensitive
 TAIL_RADIUS = 15
 
 
 [slash_commands]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 
-# =========== [ Trigger ] ===========
-# Regex defining the trigger text (Must implement the named capture group 'kw')
-# Default behavior: Matches text initiated by / or \, succeeded by alphanumeric characters, and not preceded by <
+# ----------- [ Trigger ] -----------
+# Regex matched against the text before the cursor. Must define a named capture group "kw" holding the command text
+# Default: / or \ followed by word characters, not preceded by <
 TRIGGER_REGEXP = '(?<!<)[\/\\](?<kw>\w*)$'
 
-# Timing strategy for displaying the suggestion list after typing
-#   on_input: Display list immediately upon input
-#   debounce: Display list after a debounce delay
+# When to show the suggestion list after typing
+#   on_input: Immediately on each input
+#   debounce: After Typora's file-edited debounce
 SUGGESTION_TIMING = "on_input"
 
-# =========== [ Match & Order ] ===========
-# Match Strategy
-#   prefix: Prefix match. Requires complete typing from start (para -> Paragraph)
-#   substr: Substring match. Interrupted matching allowed (graph -> Paragraph)
-#   abbr  : Abbreviation match. Extract discontinuous abbreviation validation (pgh -> Paragraph)
+# ----------- [ Match & Order ] -----------
+# How typed text matches command keywords
+#   prefix: Prefix match (para -> Paragraph)
+#   substr: Substring match (graph -> Paragraph)
+#   abbr  : Abbreviation match, chars in order but not contiguous (pgh -> Paragraph)
 MATCH_STRATEGY = "abbr"
 
-# Command sorting order strategy
-#   predefined   : Defined array sequence
-#   lexicographic: Alphabetical sorting
-#   length_based : String length sorting
-#   earliest_hit : Earliest match sorting
+# How matched commands are sorted in the list
+#   predefined   : Order defined in COMMANDS below
+#   lexicographic: Alphabetical
+#   length_based : Shortest keyword first
+#   earliest_hit : Earliest match position first
 ORDER_STRATEGY = "predefined"
 
-# =========== [ Command Parameters ] ===========
-# Commands differentiate into parameterless and parameterized types
-#   Parameterless: /command
-#   Parameterized: /command_param1_param2 (Delimited by FUNC_PARAM_SEPARATOR)
+# ----------- [ Command Parameters ] -----------
+# Commands can be parameterless or parameterized:
+#   /command                -> callback()
+#   /command_param1_param2  -> callback("param1", "param2")
 
-# Parameter separator. Modifying is not recommended
-# If modified (e.g., to '-'), TRIGGER_REGEXP must also be updated to capture the new symbol
+# Separator between command name and parameters. Modifying is not recommended
+# if changed (e.g. to "-"), TRIGGER_REGEXP must be updated to capture it too
 FUNC_PARAM_SEPARATOR = "_"
 
-# =========== [ Presets Commands ] ===========
-# Registry of preset slash commands
+# ----------- [ Presets Commands ] -----------
+# Slash command registry. Fields:
 #   enable      : Enable this command
-#   type        : Command category ('snippet' for Static Text, 'command' for Executable Logic, 'gen-snp' for Dynamic Text)
-#   scope       : Execution context ('plain' for Plain Text, 'inline_math' for Inline Math)
-#   icon        : Command Icon
-#   hint        : Tooltip hint
-#   keyword     : Trigger keyword (Required; restricted to alphanumeric characters)
-#   cursorOffset: Post-execution cursor position offset mapping [Start Offset, End Offset]
-#   callback    : Execution body (Text for 'snippet', Function for 'command' and 'gen-snp')
+#   type        : snippet (insert literal text) | command (run function) | gen-snp (run function, insert its return value)
+#   scope       : plain (default) | inline_math (only inside inline math)
+#   icon        : List icon (default: 🧰 for command, 🧩 otherwise)
+#   hint        : Text shown after the keyword in the list
+#   keyword     : Trigger word (required; must contain letters/digits)
+#   cursorOffset: [start, end] selection offset applied after execution
+#   callback    : Literal text for "snippet"; eval'd function string for "command"/"gen-snp" (receives the params as arguments)
 COMMANDS = [
   { enable = true, type = "command", icon = "📝", keyword = "H1", callback = "() => File.editor.stylize.changeBlock('header1', undefined, true)" },
   { enable = true, type = "command", icon = "📝", keyword = "H2", callback = "() => File.editor.stylize.changeBlock('header2', undefined, true)" },
@@ -2227,35 +2144,36 @@ COMMANDS = [
   { enable = true, type = "snippet", icon = "🧩", keyword = "epsilon", hint = "ε", scope = "inline_math", callback = "\\epsilon " },
   { enable = true, type = "snippet", icon = "🧩", keyword = "rightarrow", hint = "→", scope = "inline_math", callback = "\\rightarrow " },
   # Advanced: Parameterized Commands
-  #   BlockCode Generator: Input /BlockCodeGenerator_go_java_bash to simultaneously generate three code blocks
+  #   /BlockCodeGenerator_go_java_bash -> Inserts three code blocks at once
   { enable = true, type = "gen-snp", icon = "🌟", keyword = "BlockCodeGenerator", callback = "(...langs) => langs.map(l => '```' + l.toLowerCase() + '\\n```').join('\\n\\n')" },
-  #   Callout Generator: Input /CalloutGenerator_note_info_quote to simultaneously generate NOTE, INFO, QUOTE callout blocks
+  #   /CalloutGenerator_note_info_quote -> Inserts NOTE, INFO, QUOTE callouts at once
   { enable = true, type = "gen-snp", icon = "🌟", keyword = "CalloutGenerator", callback = "(...types) => types.map(t => `> [!${t.toUpperCase()}]\\n>\\n> `).join('\\n\\n')" },
-  #   Table Generator: Input /TableGenerator_3_4 to generate a structured table with 3 columns and 4 rows
+  #   /TableGenerator_3_4 -> Inserts a table with 3 columns and 4 rows
   { enable = true, type = "command", icon = "🌟", keyword = "TableGenerator", callback = "(col, row) => { col = parseInt(col); row = parseInt(row); const c = ['      ', ' ---- ', ...Array(row - 1).fill('      ')].map(e => `|${Array(col).fill(e).join('|')}|`).join('\\n'); this.utils.insertText(null, c, false) }" },
 ]
 
 
 [cjk_symbol_pairing]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 
-# =========== [ Behavior ] ===========
-# Skip paired symbols: Skip typing the symbol rather than inserting a duplicate if the matching end bracket already exists
+# ----------- [ Behavior ] -----------
+# Typing a closing symbol when that symbol is already next to the cursor skips over it instead of inserting a duplicate
 AUTO_SKIP_PAIR = true
 
-# Delete paired symbols: Deleting an opening symbol simultaneously deletes the adjacent closing symbol
+# Pressing Backspace between a symbol pair deletes both symbols
 AUTO_DELETE_PAIR = true
 
-# Wrap selected text: Selecting text and typing a pair symbol wraps the text instead of overwriting it
+# Typing a pair symbol via IME with text selected wraps the selection instead of replacing it (IME input only)
 AUTO_SURROUND_PAIR = true
 
-# Convert to half-width: Typing two consecutive full-width punctuation marks converts them into a single half-width punctuation mark
+# Typing a full-width punctuation mark next to an identical one converts the pair into a single half-width mark (per AUTO_CONVERT_SYMBOLS below)
 AUTO_CONVERT_FULL_TO_HALF = false
 
-# =========== [ Symbol Pairing ] ===========
-# Definitions for symbol auto-pairing
+# ----------- [ Symbol Pairing ] -----------
+# Auto-pair map: typing "input" also inserts "output" after the cursor
+# Also drives AUTO_SKIP_PAIR and AUTO_DELETE_PAIR
 AUTO_PAIR_SYMBOLS = [
   { enable = true, input = "（", output = "）" },
   { enable = true, input = "《", output = "》" },
@@ -2266,7 +2184,7 @@ AUTO_PAIR_SYMBOLS = [
   { enable = true, input = "『", output = "』" },
 ]
 
-# Definitions for symbol auto-conversion
+# Full-width -> half-width conversion map used by AUTO_CONVERT_FULL_TO_HALF
 AUTO_CONVERT_SYMBOLS = [
   { enable = true, input = "【", output = "[" },
   { enable = true, input = "】", output = "]" },
@@ -2286,31 +2204,31 @@ AUTO_CONVERT_SYMBOLS = [
 
 
 [right_click_menu]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 
-# =========== [ Menu Appearance ] ===========
-# Display associated plugin hotkeys within menu options (Requires official Typora versions)
+# ----------- [ Menu Appearance ] -----------
+# Show each plugin's hotkey next to its menu item; Only on official Typora versions
 SHOW_PLUGIN_HOTKEY = true
 
-# Add a ⌘ icon to action options to visually distinguish them
+# Prefix a ⌘ icon on action items that have no on/off state, to distinguish them from toggleable options
 SHOW_ACTION_OPTIONS_ICON = true
 
-# Min width constraint for submenus
-#   ""        : Inherit the default width (same as the first-level menu)
-#   "inherit" : Dynamically adapt to the text content's length
-#   <a number>: Specify an exact width in pixels
+# CSS min-width for the plugin submenus (2nd and 3rd level)
+#   ""        : No constraint (same as the first-level menu)
+#   "inherit" : Inherit width behavior
+#   <length>  : Any CSS length, e.g. "200px"
 MENU_MIN_WIDTH = ""
 
-# =========== [ Menu Option ] ===========
-# Restrict the context menu to exclusively display plugin options
+# ----------- [ Menu Option ] -----------
+# Hide all of Typora's built-in context menu items, showing only plugin entries
 HIDE_OTHER_OPTIONS = false
 
-# =========== [ Custom Menu ] ===========
-# Custom menu
-#   NAME: First-level Menu Name
-#   LIST: Array of plugins. Use `---` as a separator line. Supports syntax: pluginName or pluginName.action
+# ----------- [ Custom Menu ] -----------
+# Menu groups appended to the right-click menu
+#   NAME: First-level menu name (an i18n key; "__XXX__" names are translated)
+#   LIST: Entries as "pluginName" or "pluginName.action"; "---" draws a divider line. A single-entry LIST renders as a direct menu item with no submenu
 [[right_click_menu.MENUS]]
 NAME = "__VISUAL_PLUGINS__"
 LIST = [
@@ -2388,22 +2306,21 @@ LIST = [
 
 
 [pie_menu]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = false
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Modifier Key ] ===========
-# Modifier key mapping required to trigger the Pie Menu via right-click
-# Supports combinations of ctrl / alt / shift (e.g., "shift+alt")
-# Example: Inputting "ctrl" requires Ctrl+RightClick to open the menu
-# Leave empty to directly override the original right-click context menu
+# ----------- [ Modifier Key ] -----------
+# Modifier combo required with right-click to open the pie menu (ctrl/alt/shift, joined with "+", e.g. "shift+alt")
+# Empty string: plain right-click opens the pie menu, fully replacing Typora's native context menu
 MODIFIER_KEY = "ctrl"
 
-# =========== [ Buttons ] ===========
-# Pie Menu layout array. Supports up to 16 buttons (First 8 in the inner circle, last 8 in the outer circle)
-#   ICON    : CSS class (e.g., "fa fa-book")
-#   CALLBACK: Target action identifier (e.g., "easy_modify.copy_full_path" or "read_only")
+# ----------- [ Buttons ] -----------
+# Pie menu layout, up to 16 entries: the first 8 form the inner ring, entries 9-16 the outer ring; extras are ignored
+#   ICON    : CSS icon class (e.g., "fa fa-book")
+#   CALLBACK: "pluginName" or "pluginName.actionName"
+# Tip: left-click the center disc to pin the menu open; right-click it to expand/collapse the outer ring
 BUTTONS = [
   { ICON = "fa fa-book", CALLBACK = "read_only" },
   { ICON = "fa fa-asterisk", CALLBACK = "blur" },
@@ -2425,46 +2342,46 @@ BUTTONS = [
 
 
 [preferences]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ UI ] ===========
-# Collapsible box for the modules of settings page
+# ----------- [ UI ] -----------
+# Allow collapsing the section boxes on the settings page
 COLLAPSIBLE_BOX = true
 
-# Dependency Failure Behavior: Determines how dependent configurations are presented when their prerequisites are not met
-#   readonly: Render as Read-Only
-#   hide    : Hide completely
+# How a setting is shown when its declared dependencies are not met
+#   readonly: Visible but not editable
+#   hide    : Removed from the form entirely
 DEPENDENCIES_FAILURE_BEHAVIOR = "readonly"
 
-# =========== [ Data ] ===========
-# Serialized format for object settings display
+# ----------- [ Data ] -----------
+# Serialization format used to display/edit object-type settings
 #   JSON
 #   TOML
 #   YAML
 OBJECT_SETTINGS_FORMAT = "JSON"
 
-# Hook function for custom form rendering (Developers only)
+# Hook that post-processes the form options before rendering (developers only)
 FORM_RENDERING_HOOK = "(options, fixedName) => options"
 
 
 [hotkeys]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Custom Hotkeys ] ===========
-# Map custom hotkeys to plugin functions or arbitrary executable scripts
-#   enable         : Enable this action
-#   hotkey         : Hotkey
+# ----------- [ Custom Hotkeys ] -----------
+# Bind hotkeys to plugin functions or arbitrary scripts. Fields:
+#   enable         : Enable this binding
+#   hotkey         : Hotkey string. "-" binds nothing but still evaluates `evil` once at startup (useful for registering listeners)
 #   desc           : Description of the action
-#   plugin         : Target Plugin Name
-#   function       : Target Plugin Function
-#   closestSelector: CSS selector for applicable cursor contexts
-#   evil           : Executable eval() statement. Overrides 'plugin' and 'function' if configured
+#   plugin         : Target plugin name
+#   function       : Target plugin function
+#   closestSelector: CSS selector; the hotkey only fires when the cursor is inside a matching element (passed to the callback)
+#   evil           : eval() expression that must return a function. Overrides "plugin" and "function" when set
 CUSTOM_HOTKEYS = [
   { enable = false, hotkey = "ctrl+shift+e", desc = "Insert JavaScript BlockCode", evil = "() => this.utils.insertFence('javascript')" },
   { enable = false, hotkey = "ctrl+shift+e", desc = "Open Windows Calculator", evil = "() => require('child_process').exec('cmd /C calc')" },
@@ -2476,97 +2393,96 @@ CUSTOM_HOTKEYS = [
 
 
 [resource_manager]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Window Position ] ===========
-# Width percentage of the panel
+# ----------- [ Window Position ] -----------
+# Panel width (% of the editor area)
 PANEL_WIDTH_PERCENT = 80
 
-# Height percentage of the panel
+# Panel height (% of the editor area)
 PANEL_HEIGHT_PERCENT = 70
 
-# =========== [ Resource Recognition Match ] ===========
-# Grammar syntax identifiers applied when scanning for mounted resources
+# ----------- [ Resource Recognition Match ] -----------
+# Syntaxes used to extract resource references from documents
 #   markdown: Standard Markdown syntax `![alt](uri)`
-#   html    : Standard `<IMG>` tag syntax
+#   html    : Standard `<img src="...">` tag syntax
 RESOURCE_GRAMMARS = ["markdown", "html"]
 
-# Whitelisted file extensions mapped as resources
+# File extensions treated as resources on disk and in references
 RESOURCE_EXT = [".jpg", ".jpeg", ".png", ".gif", ".svg", ".tiff", ".ico", ".webp", ".webm", ".bmp", ".mp3", ".mp4", ".ogg", ".image", ".jfif", ".gif!large", ".gif!small"]
 
-# Whitelisted file extensions mapped as Markdown documents
+# File extensions scanned as Markdown documents for resource references
 MARKDOWN_EXT = [".md", ".markdown", ".mdown", ".mmd", ".rmarkdown", ".mkd", ".mdwn", ".mdtxt", ".rmd", ".mdtext"]
 
-# =========== [ Traverse ] ===========
-# Directories explicitly ignored during search traversal
+# ----------- [ Traverse ] -----------
+# Directory names skipped during the scan
 IGNORE_FOLDERS = [".git", ".idea", "node_modules"]
 
-# Max directory depth for scanning (-1 means no limit)
+# Max directory depth to scan. -1 = no limit
 MAX_DEPTH = -1
 
-# Concurrency limit for scanning tasks
+# Concurrency limit for the directory scan
 CONCURRENCY_LIMIT = 20
 
-# Follow symbolic links during traversal (Warning: Enabling this incurs the risk of infinite loops)
+# Follow symbolic links while counting. Warning: circular links can cause infinite loops
 FOLLOW_SYMBOLIC_LINKS = false
 
-# Max execution timeout before halting the search (ms)
+# Abort the scan after this (ms). Values <= 0 are reset to 5 minutes
 TIMEOUT = 180000
 
 # Directory traversal strategy
-#   bfs: Breadth-First Search
-#   dfs: Depth-First Search
+#   bfs: Breadth-first
+#   dfs: Depth-first
 TRAVERSE_STRATEGY = "bfs"
 
-# Max number of matched entities to process before halting (-1 means no limit)
+# Stop after processing this many files. -1 = no limit
 MAX_ENTITIES = -1
 
 
 [asset_root_redirect]
-# =========== [ Basic ] ===========
-# Note: The 'typora-root-url' parameter defined in a file's front matter overrides this plugin's settings
+# ----------- [ Basic ] -----------
+# Note: The 'typora-root-url' key in a file's front matter overrides this plugin
 ENABLE = false
 NAME = ""
 
-# =========== [ Redirection ] ===========
-# Redirect path for local resource roots (Supports absolute and relative paths). Disables the plugin if left empty
+# ----------- [ Redirection ] -----------
+# New resource root, resolved relative to each document's directory (absolute paths also work). Empty string disables the plugin entirely
 ROOT_PATH = "./"
 
-# Ignore pattern: Resources matching this Glob Pattern expression bypass redirection logic
+# Documents whose path matches any of these glob patterns keep their original root and are not redirected
 IGNORE_GLOB_FILES = ["**/node_modules", "**/.git", "**/.idea"]
 
 
 [bookmark]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = false
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Interaction ] ===========
-# Modifier key required in combination with Left Click to execute a bookmark action
-# Example: Input "alt" to require Alt+LClick
+# ----------- [ Interaction ] -----------
+# Modifier key required with left-click to add a bookmark (ctrl/alt/shift, joined with "+")
 MODIFIER_KEY = "alt"
 
-# Automatically trigger the management pop-up window upon successful bookmarking
+# Open the bookmark list panel automatically after adding a bookmark
 AUTO_POPUP_WINDOW = true
 
 
 [templater]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Template Application Options ] ===========
-# Automatically open the newly generated file in the editor
+# ----------- [ Template Application Options ] -----------
+# Open the newly generated file right after creation
 AUTO_OPEN = true
 
-# =========== [ Built-in Template Variables ] ===========
+# ----------- [ Built-in Template Variables ] -----------
 #   {{ formatDate(format, locale) }}          Formatted current datetime
-#   {{ dateOffset(offset, format, locale) }}  Formatted date adjusted by offset
+#   {{ dateOffset(offset, format, locale) }}  Formatted date adjusted by offset (days)
 #   {{ date }}                 Current date. Equivalent to {{ formatDate('yyyy-MM-dd') }}
 #   {{ time }}                 Current time. Equivalent to {{ formatDate('HH:mm:ss') }}
 #   {{ datetime }}             Current datetime. Equivalent to {{ formatDate('yyyy-MM-dd HH:mm:ss') }}
@@ -2582,28 +2498,28 @@ AUTO_OPEN = true
 #   {{ mountFolder }}          Current mount directory
 #   {{ uuid }}                 UUID
 
-# =========== [ Custom Template Variables ] ===========
-# Custom Variables registry for advanced template definitions
+# ----------- [ Custom Template Variables ] -----------
+# Custom variable registry
 #   enable  : Enable this variable
-#   name    : Unique identifier for the variable
-#   callback: Function evaluating and returning the variable's value
+#   name    : Variable name used in {{ name }}
+#   callback: eval() expression returning a function that produces the value
 TEMPLATE_VARIABLES = [
   { enable = false, name = "author", callback = "() => 'obgnail'" },
 ]
 
-# =========== [ External Templates ] ===========
-# Recursively scans up to 3 levels within these specified folders to import standard .md files as templates
+# ----------- [ External Templates ] -----------
+# Folders scanned (up to 3 levels deep) for .md files to import as templates; the file name becomes the template name
 TEMPLATE_FOLDERS = []
 
-# =========== [ Template Variables Documentation ] ===========
-# Using variables in templates strictly mirrors JavaScript function invocation, with two distinctions
-#   1. Variables must be enclosed within double braces: myFunc(arg1, arg2) -> {{ myFunc(arg1, arg2) }}
-#   2. Parentheses are optional for parameterless calls: {{ myFunc() }} equals {{ myFunc }}
+# ----------- [ Template Variables Documentation ] -----------
+# Variables are invoked like JavaScript functions, with two differences:
+#   1. They must be wrapped in double braces: myFn(arg1, arg2) -> {{ myFn(arg1, arg2) }}
+#   2. Parentheses are optional for parameterless calls: {{ myFn() }} equals {{ myFn }}
 
-# =========== [ Custom Templates ] ===========
-# Built-in Template Registry
-#   name: Menu display identifier
-#   text: Output body content
+# ----------- [ Custom Templates ] -----------
+# Built-in template registry
+#   name: Name shown in the template picker
+#   text: File content written to the new file
 [[templater.TEMPLATE]]
 name = "Standard"
 text = """---
@@ -2641,46 +2557,47 @@ tags:
 
 
 [editor_width_slider]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Width ] ===========
-# Editor layout width ratio (-1 bypasses interference with system layout)
+# ----------- [ Width ] -----------
+# -1 removes the constraint and restores the theme's default width
 WIDTH_RATIO = -1
 
 
 [article_uploader]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = false
 NAME = ""
 
-# =========== [ Menu Hide ] ===========
+# ----------- [ Menu Hide ] -----------
 # Hide upload options from the standard Right-Click Menu
 HIDE = false
 
-# =========== [ Hotkeys ] ===========
+# ----------- [ Hotkeys ] -----------
 # Hotkey mappings for platform uploads
 UPLOAD_ALL_HOTKEY = ""
 UPLOAD_WORDPRESS_HOTKEY = ""
 UPLOAD_CNBLOG_HOTKEY = ""
 UPLOAD_CSDN_HOTKEY = ""
 
-# =========== [ Platform Service ] ===========
+# ----------- [ Platform Service ] -----------
 [article_uploader.upload]
-# Show confirmation dialog before uploading
+# Show a confirmation dialog before uploading
 reconfirm = true
 
-# Run Selenium in headless mode
+# Selenium browser automation options (used by WordPress and CnBlog)
+#   headless: Run the browser without a visible window
 selenium = { headless = true }
 
-# Authentication parameters for WordPress integration
-#   enabled : Enabled
-#   hostname: Target Hostname/IP
-#   loginUrl: Target Login URL
-#   username: Account Username
-#   password: Account Password
+# WordPress credentials
+#   enabled : Enable this platform
+#   hostname: Site URL
+#   loginUrl: Admin login page URL
+#   username: Account username
+#   password: Account password
 wordpress = {
   enabled = true,
   hostname = "https://blog.bugdesigner.cn",
@@ -2689,19 +2606,19 @@ wordpress = {
   password = "demo1",
 }
 
-# Authentication parameters for CnBlog integration
-#   enabled : Enabled
-#   username: Account Username
-#   password: Account Password
+# CnBlog credentials
+#   enabled : Enable this platform
+#   username: Account username
+#   password: Account password
 cnblog = {
   enabled = true,
   username = "demo2",
   password = "demo2",
 }
 
-# Authentication parameters for CSDN integration
-#   enabled: Enabled
-#   cookie : Authentication cookie string. Must be extracted manually from the browser, and re-extracted once it expires
+# CSDN credentials
+#   enabled: Enable this platform
+#   cookie : Authentication cookie copied manually from the browser; must be re-extracted when it expires
 csdn = {
   enabled = true,
   cookie = "log_Id_pv=27; log_Id_view=857; dc_tos=se1n4s; log_Id_click=37......",
@@ -2709,154 +2626,157 @@ csdn = {
 
 
 [ripgrep]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = false
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Window Interaction ] ===========
+# ----------- [ Window Interaction ] -----------
 # Hide window when pressing Backspace on an empty input
 BACKSPACE_TO_HIDE = true
 
 
 [cursor_history]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = false
 NAME = ""
 
-# =========== [ Hotkeys ] ===========
-# Cursor Go Forward, jump to the next remembered cursor point
+# ----------- [ Hotkeys ] -----------
+# Jump to the next remembered cursor position
 HOTKEY_GO_FORWARD = "alt+ArrowRight"
 
-# Cursor Go Back, jump to the previous remembered cursor point
+# Jump to the previous remembered cursor position
 HOTKEY_GO_BACK = "alt+ArrowLeft"
 
-# =========== [ Storage Limit ] ===========
-# Max number of entries retained in cursor history
+# ----------- [ Storage Limit ] -----------
+# Max number of cursor positions retained; oldest entries are dropped
 MAX_HISTORY_ENTRIES = 100
 
 
 [assets_storage]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = false
 NAME = ""
 
 
 [diagram_enhance]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = false
 NAME = ""
 
-# =========== [ Zoom ] ===========
-# Zoom Step
+# ----------- [ Zoom ] -----------
+# Zoom step per wheel tick or toolbar button (0.1 = 10%)
 ZOOM_STEP = 0.1
 
-# Minimum Scale
+# Minimum zoom scale
 MIN_SCALE = 0.1
 
-# Maximum Scale
+# Maximum zoom scale
 MAX_SCALE = 5.0
 
-# Enable Wheel Zoom by Default
+# Initial state of wheel-zoom for each diagram (toggleable per diagram via the toolbar's wheel button)
 WHEEL_ZOOM_DEFAULT = true
 
-# Double-click Diagram to Edit
+# Double-click a diagram to enter source editing; a single click won't steal focus from panning
 DOUBLE_CLICK_TO_EDIT = true
 
-# =========== [ Interaction ] ===========
-# Show Fullscreen Button
+# ----------- [ Interaction ] -----------
+# Show the fullscreen button on the diagram toolbar
 SHOW_FULLSCREEN = true
 
-# Enable Drag Panning
+# Drag with the left mouse button to pan the diagram
 ENABLE_PAN = true
 
-# Enable Touch Gestures
+# Enable touch gestures (drag to pan, pinch to zoom)
 ENABLE_TOUCH = true
 
-# Allow Container Resizing
+# Show resize handles around the diagram container
 RESIZABLE = true
 
-# =========== [ Container ] ===========
-# Minimum Container Width
+# ----------- [ Container ] -----------
+# Minimum container width when resizing (px)
 MIN_CONTAINER_WIDTH = 180
 
-# Minimum Container Height
+# Minimum container height when resizing (px)
 MIN_CONTAINER_HEIGHT = 120
 
 
 [html_editor]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = false
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Editor ] ===========
-# Show HTML Files in File Tree
+# ----------- [ Editor ] -----------
+# Show HTML files in the sidebar file tree
 SHOW_IN_FILE_TREE = true
 
-# Default View
-#   source : Source
-#   preview: Preview
-#   split  : Split
+# View mode when an HTML file opens
+#   source : Source code only
+#   preview: Rendered preview only
+#   split  : Source and preview side by side
 DEFAULT_VIEW = "preview"
 
-# Refresh Preview While Editing
+# Refresh the preview automatically while editing
 AUTO_PREVIEW = true
 
-# Preview Refresh Delay (ms)
+# Debounce delay before the preview refreshes (ms)
 PREVIEW_DELAY = 300
 
-# Editor Font Size (px)
+# Source editor font size (px)
 EDITOR_FONT_SIZE = 14
 
-# Synchronize Split View Scrolling
+# Synchronize scrolling between source and preview in split view
 SPLIT_SYNC = true
 
-# =========== [ Preview Security ] ===========
-# Allow Scripts in Preview (Risky)
+# ----------- [ Preview Security ] -----------
+# Allow scripts to run inside the preview
+# Risky: the preview is sandboxed, but enabling scripts on untrusted files is dangerous
 PREVIEW_ALLOW_SCRIPTS = false
 
-# Allow Network Resources in Preview
+# Allow the preview to load network resources; also enables downloading remote images into the preview
 PREVIEW_ALLOW_NETWORK = false
 
 
 [repository]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = false
 NAME = ""
 HOTKEY = ""
 
 
 [remote_control]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 # Warning: Enabling this grants remote clients the ability to execute commands on this machine. Proceed with extreme caution
 ENABLE = false
 NAME = ""
 
-# =========== [ Server ] ===========
-# RPC Server Port
+# ----------- [ Server ] -----------
+# RPC server port
 SERVER_PORT = 5080
 
-# =========== [ Security ] ===========
-# Auth Token
+# ----------- [ Security ] -----------
+# Token required by the system.authenticate RPC method
 AUTH_TOKEN = "secret-token"
 
-# Warning: Enabling this allows remote clients to execute arbitrary JavaScript code on this machine, posing serious security risks
+# Allow the system.eval method: remote clients can execute arbitrary JavaScript on this machine. Serious security risk
 ENABLE_EVAL = false
 
-# Allow modifying plugin configuration via RPC
+# Allow the config.get / config.set methods: remote clients can read and modify this plugin's configuration
 ALLOW_CONFIG_ACCESS = false
 
-# Configure whitelist of plugin methods allowed for remote invocation
+# Per-plugin method whitelist for the plugin.call method
+# A listed plugin may only invoke the methods named here
+# Warning: plugins NOT listed here are unrestricted — all their methods can be invoked remotely
 ALLOWED_METHODS = {
   window_tab = ["showInFinder", "closeTab"],
   search_multi = ["call"],
   read_only = ["call"],
 }
 
-# =========== [ Rate Limit ] ===========
+# ----------- [ Rate Limit ] -----------
 # requestsPerMinute: Maximum requests per minute per client
-# burstSize        : Allowed instantaneous burst requests
+# burstSize        : Allowed instantaneous burst (clamped to requestsPerMinute)
 RATE_LIMIT = {
   requestsPerMinute = 60,
   burstSize = 10,
@@ -2864,72 +2784,73 @@ RATE_LIMIT = {
 
 
 [updater]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Network ] ===========
-# Proxy URL
+# ----------- [ Network ] -----------
+# Proxy URL for update requests. Empty = auto-detect the system proxy (environment variables / OS settings)
 PROXY = ""
 
-# Network Request Timeout (ms, minimum 30000)
+# Network request timeout (ms, minimum 30000)
 NETWORK_REQUEST_TIMEOUT = 180000
 
-# =========== [ Auto Update ] ===========
-# Master switch for auto-update strategy
+# ----------- [ Auto Update ] -----------
+# Master switch for silent auto-update checks. If false, the two intervals below have no effect (manual update via the plugin action still works)
 AUTO_UPDATE = false
 
-# Startup offset interval before initiating the silent update check (ms, minimum 60000)
+# Delay after startup before the first silent update check (ms, capped at 60000)
 START_UPDATE_INTERVAL = 300000
 
-# Looping interval frequency for periodic update checks (ms, minimum 3600000. Set to -1 to disable)
+# Interval between periodic silent update checks (ms, capped at 3600000). Values <= 0 disable periodic checks
 UPDATE_LOOP_INTERVAL = -1
 
 
 [kanban]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Language & Mode ] ===========
+# ----------- [ Language & Mode ] -----------
 # Language used to render Kanban code block
 LANGUAGE = "kanban"
 
-# Strict Mode: Disables syntax error tolerance and throws exceptions for faulty code. Alternatively, declare 'use strict' on the first line of the block
+# Syntax errors raise exceptions instead of being silently skipped
+# A single block can opt in by putting 'use strict' on its first line
 STRICT_MODE = false
 
-# Interactive Mode: Prevents accidental mouse touches
+# Prevents accidental mouse touches on the rendered panel
 INTERACTIVE_MODE = true
 
-# =========== [ Kanban Style ] ===========
-# Hide the description box for tasks without descriptive text
+# ----------- [ Kanban Style ] -----------
+# Hide the description box on tasks that have no description
 HIDE_DESC_WHEN_EMPTY = true
 
-# Max Height of the Kanban container (px, -1 means full dynamic height)
+# Max height of the Kanban container (px, -1 = no limit)
 KANBAN_MAX_HEIGHT = 700
 
-# Width for Kanban column containers (px)
+# Width of each Kanban column (px)
 KANBAN_WIDTH = 250
 
-# Max height for Task Descriptions (em, -1 means full dynamic height)
+# Max height of task descriptions (em, -1 = no limit)
 KANBAN_TASK_DESC_MAX_HEIGHT = -1
 
-# Wrap Kanban: Display excessive kanbans via wrapping, instead of relying on horizontal scrollbars
+# Wrap overflowing columns onto new rows instead of showing a horizontal scrollbar
 WRAP = false
 
-# Support Markdown Syntax: Permit standard inline rendering (highlighting, bolding, etc.) within task bodies
+# Render Markdown inline styles (bold, italic, links...) inside task descriptions. Task titles are always plain text
 ALLOW_MARKDOWN_INLINE_STYLE = true
 
-# Predefined background color palette for Kanban columns
+# Background color palette for Kanban columns, cycled by column index
 KANBAN_COLOR = ["#FFE0B2", "#DAE9F4", "#FEDCCC", "#C6E5D9", "#FFF1B9"]
 
-# Predefined background color palette for Tasks
+# Background color palette for task cards, cycled by column index
 TASK_COLOR = ["#FFFDE7", "#F8FAFF", "#FFFFF2", "#FFFCF0", "#FFFFF5"]
 
-# =========== [ Template ] ===========
-# Template: Default sample padding content when inserting a code block
+# ----------- [ Template ] -----------
+# Content inserted when creating a Kanban block
 TEMPLATE = """
 use strict
 # How to use kanban
@@ -2951,27 +2872,28 @@ use strict
 
 
 [chat]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Language & Mode ] ===========
+# ----------- [ Language & Mode ] -----------
 # Language used to render Chat code block
 LANGUAGE = "chat"
 
-# Interactive Mode: Prevents accidental mouse touches
+# Prevents accidental mouse touches on the rendered panel
 INTERACTIVE_MODE = true
 
-# =========== [ Default Options ] ===========
-# Default Options: Overall control strategy for dialogue contents
-#   useStrict       : Strict Mode
-#   showNickname    : Nickname display
-#   showAvatar      : Avatar display
-#   notAllowShowTime: Hide Timestamp
-#   allowMarkdown   : Support Markdown Syntax
-#   senderNickname  : Default nickname for the sender (Right side)
-#   timeNickname    : Keyword nickname specifically used to declare timestamps
+# ----------- [ Default Options ] -----------
+# Default rendering options. Each chat block can override any of these via YAML front matter at the top of the block
+#   useStrict       : Raise errors on malformed lines instead of skipping them
+#   showNickname    : Show the nickname above messages (senders on the right never show one)
+#   showAvatar      : Show avatars (falls back to the nickname's first letter)
+#   notAllowShowTime: Hide timestamp divider lines
+#   allowMarkdown   : Render Markdown inline styles in message text
+#   senderNickname  : Nickname rendered on the right side (the "me" side)
+#   timeNickname    : Nickname whose line renders as a timestamp divider
+# Front matter also supports "avatars": a nickname -> image URL/path map
 DEFAULT_OPTIONS = {
   useStrict = true,
   showNickname = true,
@@ -2982,8 +2904,8 @@ DEFAULT_OPTIONS = {
   timeNickname = "time",
 }
 
-# =========== [ Template ] ===========
-# Template: Default sample padding content when inserting a code block
+# ----------- [ Template ] -----------
+# Content inserted when creating a Chat block
 TEMPLATE = """
 ---
 useStrict: false        # Enable strict mode (disables error tolerance)
@@ -3012,51 +2934,51 @@ NOTE: This syntax is plugin-specific and not universal."""
 
 
 [timeline]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Language & Mode ] ===========
+# ----------- [ Language & Mode ] -----------
 # Language used to render Timeline code block
 LANGUAGE = "timeline"
 
-# Interactive Mode: Prevents accidental mouse touches
+# Prevents accidental mouse touches on the rendered panel
 INTERACTIVE_MODE = true
 
-# =========== [ Timeline Visual Style ] ===========
-# Background Color
+# ----------- [ Timeline Visual Style ] -----------
+# Background color of the timeline container
 BACKGROUND_COLOR = "#FAFAFA"
 
-# Title Font Color
+# Title font color
 TITLE_COLOR = "#555555"
 
-# Title Font Size
+# Title font size. Any CSS length
 TITLE_FONT_SIZE = "1.5rem"
 
-# Title Font Weight
+# Title font weight
 TITLE_FONT_WEIGHT = "bold"
 
-# Left Timeline Color
+# Color of the vertical line on the left
 LINE_COLOR = "#EEEEEE"
 
-# Left Timeline Width
+# Width of the vertical line. Any CSS length
 LINE_WIDTH = "2px"
 
-# Circle Dot Color
+# Color of the dot on the line
 CIRCLE_COLOR = "#999999"
 
-# Circle Dot Diameter
+# Dot diameter. Any CSS length
 CIRCLE_DIAMETER = "0.7em"
 
-# Circle Dot Top Position
+# Dot offset from the top of its row. Any CSS length
 CIRCLE_TOP = "0.6em"
 
-# Time Font Color
+# Time label font color
 TIME_COLOR = "#555555"
 
-# =========== [ Template ] ===========
-# Template: Default sample padding content when inserting a code block
+# ----------- [ Template ] -----------
+# Content inserted when creating a Timeline block
 TEMPLATE = """
 # Timeline Title (H1)
 
@@ -3076,57 +2998,58 @@ Custom syntax; use with caution."""
 
 
 [echarts]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Language & Mode ] ===========
+# ----------- [ Language & Mode ] -----------
 # Language used to render ECharts code block
 LANGUAGE = "echarts"
 
-# Interactive Mode: Prevents accidental mouse touches
+# Prevents accidental mouse touches on the rendered panel
 INTERACTIVE_MODE = true
 
-# Renderer: Select the core rendering engine (Typora better supports SVG)
-#   canvas: Use Canvas renderer
-#   svg   : Use SVG renderer
+# Rendering engine (SVG works better inside Typora)
+#   canvas
+#   svg
 RENDERER = "svg"
 
-# Export Type: Final image format converted for the diagram when cooperating with Typora exporting to PDF/HTML
-#   png: (Requires Canvas renderer)
-#   jpg: (Requires Canvas renderer)
-#   svg: (Requires SVG renderer)
+# Image format used when exporting to PDF/HTML
+#   png: (requires the canvas renderer)
+#   jpg: (requires the canvas renderer)
+#   svg: (requires the svg renderer)
+# Note: under the svg renderer the export is always SVG; this option is ignored
 EXPORT_TYPE = "svg"
 
-# Use Dirty Rect (Requires Canvas renderer)
+# Enable ECharts' dirty-rectangle optimization (canvas renderer only)
 USE_DIRTY_RECT = false
 
-# =========== [ Chart Default Params ] ===========
-# Theme
+# ----------- [ Chart Default Params ] -----------
+# Default chart theme; overridable per block via @theme
 #   light
 #   dark
 THEME = "light"
 
-# Locale
+# Default locale; overridable per block via @locale
 #   en
 #   zh
 LOCALE = "en"
 
-# Default Fence Height: Spatial height the initial chart occupies in the page
+# Default chart container height; overridable per block via @height
 DEFAULT_FENCE_HEIGHT = "300px"
 
-# Default Fence Background Color
+# Default chart container background; overridable via @backgroundColor
 DEFAULT_FENCE_BACKGROUND_COLOR = "transparent"
 
-# Decal Pattern
+# Show aria decal patterns on series; overridable per block via @decal
 DECAL_PATTERN = false
 
-# Auto Resize
+# Call chart.resize() after rendering; overridable per block via @resize
 AUTO_RESIZE = false
 
-# =========== [ Template ] ===========
-# Template: Default sample padding content when inserting a code block
+# ----------- [ Template ] -----------
+# Content inserted when creating an ECharts block
 TEMPLATE = """
 // ==BlockCodeConfig==
 // @renderer         svg
@@ -3171,33 +3094,33 @@ option = {
 
 
 [chart]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Language & Mode ] ===========
-# Language used to render ChartJS code block
+# ----------- [ Language & Mode ] -----------
+# Language used to render Chart.JS code block
 LANGUAGE = "chart"
 
-# Interactive Mode: Prevents accidental mouse touches
+# Prevents accidental mouse touches on the rendered panel
 INTERACTIVE_MODE = true
 
-# =========== [ Chart Display ] ===========
-# Chart Align
+# ----------- [ Chart Display ] -----------
+# Default chart alignment; overridable per block via @align
 #   left
 #   center
 #   right
 CHART_ALIGN = "center"
 
-# Default Fence Height
+# Default chart container height; overridable per block via @height
 DEFAULT_FENCE_HEIGHT = "300px"
 
-# Default Fence Background Color
+# Default chart container background; overridable via @backgroundColor
 DEFAULT_FENCE_BACKGROUND_COLOR = "transparent"
 
-# =========== [ Template ] ===========
-# Template: Default sample padding content when inserting a code block
+# ----------- [ Template ] -----------
+# Content inserted when creating a Chart.js block
 TEMPLATE = """
 // ==BlockCodeConfig==
 // @align            center
@@ -3235,24 +3158,24 @@ config = {
 
 
 [vega_lite]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Language & Mode ] ===========
-# Language used to render vega-lite code block
+# ----------- [ Language & Mode ] -----------
+# Language used to render Vega-Lite code block
 LANGUAGE = "vega-lite"
 
-# Interactive Mode: Prevents accidental mouse touches
+# Prevents accidental mouse touches on the rendered panel
 INTERACTIVE_MODE = true
 
-# Renderer: Select the core rendering engine (Typora better supports SVG)
-#   canvas: Use Canvas renderer
-#   svg   : Use SVG renderer
+# Rendering engine passed to vegaEmbed (SVG works better inside Typora); overridable per block via @renderer
+#   canvas
+#   svg
 RENDERER = "svg"
 
-# Theme
+# Default chart theme passed to vegaEmbed; overridable per block via @theme
 #   excel
 #   ggplot2
 #   quartz
@@ -3261,22 +3184,23 @@ RENDERER = "svg"
 #   dark
 THEME = "excel"
 
-# Default height for the Fence diagram
+# Default chart container height; overridable per block via @height
 DEFAULT_FENCE_HEIGHT = "100%"
 
-# Default background color for the Fence Diagram
+# Default chart container background; overridable via @backgroundColor
 DEFAULT_FENCE_BACKGROUND_COLOR = "transparent"
 
-# =========== [ Resources ] ===========
-# Dependent Resource URI
+# ----------- [ Resources ] -----------
+# Script URLs for the Vega libraries, loaded lazily on first use
+# Point these at local copies to use the plugin offline
 RESOURCE_URI = {
   vega = "https://cdn.jsdelivr.net/npm/vega@5.30.0/build/vega.min.js",
   vega_lite = "https://cdn.jsdelivr.net/npm/vega-lite@5.21.0/build/vega-lite.min.js",
   vega_embed = "https://cdn.jsdelivr.net/npm/vega-embed@6.29.0/build/vega-embed.min.js",
 }
 
-# =========== [ Template ] ===========
-# Template: Default sample padding content when inserting a code block
+# ----------- [ Template ] -----------
+# Content inserted when creating a Vega-Lite block
 TEMPLATE = '''
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
@@ -3299,26 +3223,26 @@ TEMPLATE = '''
 
 
 [function_plot]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Language & Mode ] ===========
+# ----------- [ Language & Mode ] -----------
 # Language used to render function-plot code block
 LANGUAGE = "function-plot"
 
-# Interactive Mode: Prevents accidental mouse touches
+# Prevents accidental mouse touches on the rendered panel
 INTERACTIVE_MODE = true
 
-# Default height for the Fence diagram
+# Default chart container height; overridable per block via @height
 DEFAULT_FENCE_HEIGHT = "100%"
 
-# Default background color for the Fence Diagram
+# Default chart container background; overridable via @backgroundColor
 DEFAULT_FENCE_BACKGROUND_COLOR = "transparent"
 
-# =========== [ Template ] ===========
-# Template: Default sample padding content when inserting a code block
+# ----------- [ Template ] -----------
+# Content inserted when creating a function-plot block
 TEMPLATE = """
 // Examples: https://mauriciopoppe.github.io/function-plot/
 // NOTE:     Code within this block will be evaluated. Exercise caution
@@ -3335,40 +3259,41 @@ options = {
 
 
 [wavedrom]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Language & Mode ] ===========
+# ----------- [ Language & Mode ] -----------
 # Language used to render WaveDrom code block
 LANGUAGE = "wavedrom"
 
-# Interactive Mode: Prevents accidental mouse touches
+# Prevents accidental mouse touches on the rendered panel
 INTERACTIVE_MODE = true
 
-# Safe Mode
+# Parse the block body with the sandboxed evaluator
+# Disable only if a diagram needs unrestricted JavaScript access
 SAFE_MODE = true
 
-# =========== [ Style & Skin ] ===========
-# Chart Align
+# ----------- [ Style & Skin ] -----------
+# Default diagram alignment; overridable per block via @align
 #   left
 #   center
 #   right
 CHART_ALIGN = "center"
 
-# Default Fence Height, if 'auto' it adapts to the content
+# Default chart container height; "auto" adapts to content. Overridable per block via @height
 DEFAULT_FENCE_HEIGHT = "auto"
 
-# Default Fence Background Color
+# Default chart container background; overridable via @backgroundColor
 DEFAULT_FENCE_BACKGROUND_COLOR = "transparent"
 
-# Skin Files
-# Download Skin Files: https://github.com/wavedrom/wavedrom/tree/trunk/skins
+# Folder containing WaveDrom skin files; each file becomes a skin selectable per block via @skin
+# More skins: https://github.com/wavedrom/wavedrom/tree/trunk/skins
 SKIN_FOLDER = "plugin/wavedrom/skins"
 
-# =========== [ Template ] ===========
-# Template: Default sample padding content when inserting a code block
+# ----------- [ Template ] -----------
+# Content inserted when creating a WaveDrom block
 TEMPLATE = """
 // ==BlockCodeConfig==
 // @align            center
@@ -3398,27 +3323,27 @@ TEMPLATE = """
 
 
 [calendar]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Language & Mode ] ===========
+# ----------- [ Language & Mode ] -----------
 # Language used to render Calendar code block
 LANGUAGE = "calendar"
 
-# Interactive Mode: Prevents accidental mouse touches
+# Prevents accidental mouse touches on the rendered panel
 INTERACTIVE_MODE = true
 
-# =========== [ Graphic Display ] ===========
-# Default Fence Height, if 'auto' it adapts to the content
+# ----------- [ Graphic Display ] -----------
+# Default calendar container height; overridable per block via @height
 DEFAULT_FENCE_HEIGHT = "800px"
 
-# Default Fence Background Color
+# Default calendar container background; overridable via @backgroundColor
 DEFAULT_FENCE_BACKGROUND_COLOR = "transparent"
 
-# =========== [ Template ] ===========
-# Template: Default sample padding content when inserting a code block
+# ----------- [ Template ] -----------
+# Content inserted when creating a Calendar block
 TEMPLATE = """
 // ==BlockCodeConfig==
 // @width            auto
@@ -3447,20 +3372,21 @@ calendar.createEvents([
 
 
 [abc]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Language & Mode ] ===========
+# ----------- [ Language & Mode ] -----------
 # Language used to render abcjs code block
 LANGUAGE = "abc"
 
-# Interactive Mode: Prevents accidental mouse touches
+# Prevents accidental mouse touches on the rendered panel
 INTERACTIVE_MODE = true
 
-# =========== [ Rendering Control ] ===========
-# Render options for the music sheet, reference: https://docs.abcjs.net/visual/render-abc-options.html
+# ----------- [ Rendering Control ] -----------
+# Default render options passed to abcjs renderAbc; each key can be overridden per block via @key in ==BlockCodeConfig==
+# Reference: https://docs.abcjs.net/visual/render-abc-options.html
 RENDER_OPTIONS = {
   scale = 1.0,
   staffwidth = 400,
@@ -3468,14 +3394,14 @@ RENDER_OPTIONS = {
   selectionColor = "#ff0000",
 }
 
-# Default Fence Height, if 'auto' it adapts to the content
+# Default sheet container height; "auto" adapts to content. Overridable per block via @height
 DEFAULT_FENCE_HEIGHT = "auto"
 
-# Default Fence Background Color
+# Default sheet container background; overridable via @backgroundColor
 DEFAULT_FENCE_BACKGROUND_COLOR = "transparent"
 
-# =========== [ Template ] ===========
-# Template: Default sample padding content when inserting a code block
+# ----------- [ Template ] -----------
+# Content inserted when creating an abc block
 TEMPLATE = """
 // ==BlockCodeConfig==
 // @scale            1.0
@@ -3496,43 +3422,41 @@ G2 G2|A2 A2|B2 B2|c3 z|G2 G2|A2 A2|B2 G2|c3 z||"""
 
 
 [drawIO]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Resources ] ===========
-# Dependent Resource URI: Specify the load path of the draw.io viewer (Defaults to official CDN for compatibility, can be switched to absolute local path)
-# This plugin pulls dependencies from the network by default. If you wish to save dependencies locally, do the following:
-#   1. Download and save the script: https://viewer.diagrams.net/js/viewer-static.min.js
-#   2. Modify RESOURCE_URI to the local file path (e.g., D:\\tmp\\viewer-static.min.js)
+# ----------- [ Resources ] -----------
+# URL or local path of the draw.io viewer script (viewer-static.min.js)
+# To work offline: download https://viewer.diagrams.net/js/viewer-static.min.js and point this at the local file (e.g., D:\\tmp\\viewer-static.min.js)
 RESOURCE_URI = "https://viewer.diagrams.net/js/viewer-static.min.js"
 
-# Server Timeout: Wait threshold for network resources (ms)
+# Timeout for fetching remote .drawio files (ms)
 SERVER_TIMEOUT = 30000
 
-# Proxy URL
+# Proxy URL for fetching remote .drawio files. Empty = no proxy
 PROXY = ""
 
-# Cached URL Count
+# Max number of remote .drawio files kept in the fetch cache
 CACHED_URL_COUNT = 20
 
-# =========== [ Language & Mode ] ===========
+# ----------- [ Language & Mode ] -----------
 # Language used to render draw.io code block
 LANGUAGE = "drawio"
 
-# Interactive Mode: Prevents accidental mouse touches
+# Prevents accidental mouse touches on the rendered panel
 INTERACTIVE_MODE = true
 
-# =========== [ Chart Display ] ===========
-# Default Fence Height, if 'auto' it adapts to the content
+# ----------- [ Chart Display ] -----------
+# Default diagram container height; "auto" adapts to content. Overridable per block via @height
 DEFAULT_FENCE_HEIGHT = "auto"
 
-# Default Fence Background Color
+# Default diagram container background; overridable via @backgroundColor
 DEFAULT_FENCE_BACKGROUND_COLOR = "transparent"
 
-# =========== [ Template ] ===========
-# Template: Default sample padding content when inserting a code block
+# ----------- [ Template ] -----------
+# Content inserted when creating a drawio block
 TEMPLATE = """
 // ==BlockCodeConfig==
 // @interaction      showOnly
@@ -3556,51 +3480,50 @@ graphConfig = {
 
 
 [plantUML]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Rendering Service ] ===========
-# Rendering Server URL
-# Recommended to install via Docker and enable the service:
+# ----------- [ Rendering Service ] -----------
+# PlantUML rendering server URL. Diagrams are rendered remotely, so an internet connection or a self-hosted server is required:
 #   docker run -d --name plantuml-server -p 8080:8080 plantuml/plantuml-server:jetty
-# You can also choose online rendering services, such as:
+# Public services also work, e.g.:
 #   https://kroki.io/plantuml
 #   https://www.plantuml.com/plantuml
 SERVER_URL = "https://kroki.io/plantuml"
 
-# Output Format: Generated image format returned
-#  svg: recommended
-#  png
-#  txt
+# Image format requested from the server
+#   svg: Inline vector. Recommended
+#   png: Raster image
+#   txt: ASCII-art diagram
 OUTPUT_FORMAT = "svg"
 
-# Server Timeout: Max wait time requesting image generation from backend (ms)
+# Timeout for render requests to the server (ms)
 SERVER_TIMEOUT = 30000
 
-# Proxy URL
+# Proxy URL for render requests. Empty = no proxy
 PROXY = ""
 
-# Cached URL Count
+# Max number of rendered diagrams kept in the result cache
 CACHED_URL_COUNT = 20
 
-# =========== [ Language & Mode ] ===========
+# ----------- [ Language & Mode ] -----------
 # Language used to render PlantUML code block
 LANGUAGE = "plantuml"
 
-# Interactive Mode: Prevents accidental mouse touches
+# Prevents accidental mouse touches on the rendered panel
 INTERACTIVE_MODE = true
 
-# =========== [ Chart Display ] ===========
-# Default Fence Height, if 'auto' it adapts to the content
+# ----------- [ Chart Display ] -----------
+# Default diagram container height; "auto" adapts to content
 DEFAULT_FENCE_HEIGHT = "auto"
 
-# Default Fence Background Color
+# Default diagram container background
 DEFAULT_FENCE_BACKGROUND_COLOR = "transparent"
 
-# =========== [ Template ] ===========
-# Template: Default sample padding content when inserting a code block
+# ----------- [ Template ] -----------
+# Content inserted when creating a PlantUML block
 TEMPLATE = """
 @startuml
 Alice -> Bob : start checking weather
@@ -3620,33 +3543,31 @@ end
 
 
 [infographic]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Language & Mode ] ===========
+# ----------- [ Language & Mode ] -----------
 # Language used to render Infographic code block
 LANGUAGE = "infographic"
 
-# Interactive Mode: Prevents accidental mouse touches
+# Prevents accidental mouse touches on the rendered panel
 INTERACTIVE_MODE = true
 
-# Default height for the Fence diagram
+# Default chart container height; overridable per block via @height
 DEFAULT_FENCE_HEIGHT = "100%"
 
-# Default background color for the Fence Diagram
+# Default chart container background; overridable via @backgroundColor
 DEFAULT_FENCE_BACKGROUND_COLOR = "transparent"
 
-# =========== [ Resources ] ===========
-# Dependent Resource URI
-# This plugin pulls dependencies from the network by default. If you wish to save dependencies locally, do the following:
-#   1. Download and save the script
-#   2. Modify RESOURCE_URI to the local file path (e.g., D:\\tmp\\infographic.min.js)
+# ----------- [ Resources ] -----------
+# URL or local path of the AntV Infographic script, loaded lazily on first use
+# To work offline: download the script and point this at the local file (e.g., D:\\tmp\\infographic.min.js)
 RESOURCE_URI = "https://unpkg.com/@antv/infographic@latest/dist/infographic.min.js"
 
-# =========== [ Template ] ===========
-# Template: Default sample padding content when inserting a code block
+# ----------- [ Template ] -----------
+# Content inserted when creating an Infographic block
 TEMPLATE = """
 // ==BlockCodeConfig==
 // @width            auto
@@ -3668,25 +3589,25 @@ infographic list-row-simple-horizontal-arrow
 
 
 [marp]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Language & Mode ] ===========
+# ----------- [ Language & Mode ] -----------
 # Language used to render Marp code block
 LANGUAGE = "marp"
 
-# Interactive Mode: Prevents accidental mouse touches
+# Prevents accidental mouse touches on the rendered panel
 INTERACTIVE_MODE = true
 
-# =========== [ Core Config ] ===========
-# Marp Core Options: Option object passed to the underlying parsing library
+# ----------- [ Core Config ] -----------
+# Options passed to the Marp constructor
 # See: https://github.com/marp-team/marp-core?tab=readme-ov-file#constructor-options
 MARP_CORE_OPTIONS = { html = true }
 
-# =========== [ Template ] ===========
-# Template: Default sample padding content when inserting a code block
+# ----------- [ Template ] -----------
+# Content inserted when creating a Marp block
 TEMPLATE = """
 ---
 theme: gaia
@@ -3712,38 +3633,38 @@ Split pages by horizontal ruler (`---`). It's very simple! :satisfied:"""
 
 
 [callouts]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# =========== [ Style & Component ] ===========
-# Box Shadow
+# ----------- [ Style & Component ] -----------
+# Box shadow of the callout card. Any CSS box-shadow value
 BOX_SHADOW = "0 0.2rem 0.5rem #0000000d, 0 0 0.05rem #0000001a"
 
-# Set Title Color: If enabled, title colors dynamically change to follow the category
+# Color the callout title and icon with the type's left-line color
 SET_TITLE_COLOR = true
 
-# Hover to Show Fold Callout: Hovering over a folded callout block temporarily unfolds it for preview
+# Hovering a folded callout temporarily expands it for preview
 HOVER_TO_SHOW_FOLD_CALLOUT = true
 
-# Font Family: Defines the CSS font family used for icons. If modifying, all icon fields below must be adjusted correspondingly
-# Refer to specific icon values:
-#   Old Typora version: %YOUR_TYPORA_PATH%/resources/app/style/font-awesome-4.1.0/css/font-awesome.css
-#   New Typora version: %YOUR_TYPORA_PATH%/resources/style/font-awesome-4.1.0/css/font-awesome.css
+# CSS font family used for icons. If changed, every "icon" field below must be updated to match the new font's glyph codes
+# Icon values reference:
+#   Old Typora: %YOUR_TYPORA_PATH%/resources/app/style/font-awesome-4.1.0/css/font-awesome.css
+#   New Typora: %YOUR_TYPORA_PATH%/resources/style/font-awesome-4.1.0/css/font-awesome.css
 FONT_FAMILY = "FontAwesome"
 
-# Use Network Icon When Exporting: Typora local PDF exports easily lose built-in fonts resulting in square placeholders. Enable this to auto-download CDN fonts to render the output
+# Download the icon font from a CDN when exporting. Local PDF exports often lose built-in fonts, leaving square placeholders without this
 USE_NETWORK_ICON_WHEN_EXPORTING = true
 
-# Network Icon URL: CDN address for network font icon
+# CDN URL of the icon font embedded into exported files
 NETWORK_ICON_URL = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.1.0/fonts/fontawesome-webfont.woff"
 
-# Preset Callouts: Defines each supported semantic block name and its specific color card and icon mappings
-#   type            : Semantic type name
-#   background_color: Bottom background color
-#   left_line_color : Left main edge line color
-#   icon            : Icon, Unicode or mapped escape font code
+# Preset callout types. Each entry:
+#   type            : Type name matched in "[!TYPE]" (case-insensitive)
+#   background_color: Card background color
+#   left_line_color : Left border and title/icon color
+#   icon            : Glyph code in FONT_FAMILY (e.g. "\\f05a")
 CALLOUTS = [
   { type = "tip", background_color = "#D8F2E5", left_line_color = "#3ABD7E", icon = "\\f02c" },
   { type = "bug", background_color = "#FEEED3", left_line_color = "#E0AC00", icon = "\\f188" },
@@ -3760,34 +3681,34 @@ CALLOUTS = [
   { type = "important", background_color = "#D8E6F3", left_line_color = "#3B83C1", icon = "\\f132" },
 ]
 
-# Default Options: Fallback styles for unknown callout blocks not belonging to the presets above
+# Fallback style for "[!TYPE]" values not listed in CALLOUTS
 DEFAULT_BACKGROUND_COLOR = "#FAFAFA"
 DEFAULT_LEFT_LINE_COLOR = "#777777"
 DEFAULT_ICON = "\\f075"
 
-# =========== [ Template ] ===========
-# Template: Default sample padding content when inserting
+# ----------- [ Template ] -----------
+# Content inserted when creating a callout
 TEMPLATE = "> [!NOTE]\n> Support Type: TIP、BUG、INFO、NOTE、QUOTE、EXAMPLE、CAUTION、FAILURE、WARNING、SUCCESS、QUESTION、ABSTRACT、IMPORTANT"
 
 
 [test]
-# =========== [ Basic ] ===========
+# ----------- [ Basic ] -----------
 # For plugin developers only. Do not enable in normal use — this section is for debugging purposes
 ENABLE = false
 NAME = ""
 
-# =========== [ Functions ] ===========
-# Expose CommonJS Variables
+# ----------- [ Functions ] -----------
+# Expose CommonJS globals as window.__require__ and window.__module__
 EXPOSE_CJS_VARIABLES = true
 
-# Expose Plugin Variables
+# Expose plugin internals as window.__plugin_utils__, __plugin_i18n__, and __plugin_container__
 EXPOSE_PLUGIN_VARIABLES = true
 
-# Singleton
+# Force a single Typora instance: windows opened via "open file in new window" are closed automatically
 SINGLETON = true
 
-# Auto open DevTools
+# Open DevTools automatically after all plugins load
 AUTO_OPEN_DEVTOOLS = true
 
-# Run custom script
+# Run the custom script in test() after all plugins load
 RUN_CUSTOM_SCRIPT = true
