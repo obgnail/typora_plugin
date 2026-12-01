@@ -15,7 +15,7 @@ class PreferencesPlugin extends BasePlugin {
       <div class="plugin-preferences-dialog">
         <div class="plugin-preferences-content">
           <div class="plugin-preferences-left">
-            <div id="plugin-preferences-search"><input type="text" placeholder="${this.i18n.t("search")}"><i class="ion-close-round clear-btn"></i></div>
+            <div id="plugin-preferences-search"><input type="text" placeholder="${this.i18n.t("search")}"><div class="search-count"></div><i class="ion-close-round clear-btn"></i></div>
             <div class="plugin-preferences-menu"></div>
           </div>
           <div class="plugin-preferences-right">
@@ -41,6 +41,7 @@ class PreferencesPlugin extends BasePlugin {
       main: document.querySelector(".plugin-preferences-main"),
       searchInput: document.querySelector("#plugin-preferences-search input"),
       searchClear: document.querySelector("#plugin-preferences-search .clear-btn"),
+      searchCount: document.querySelector("#plugin-preferences-search .search-count"),
       close: document.querySelector(".plugin-preferences-close"),
     }
     this.RULES = require("./rules.js")
@@ -53,9 +54,12 @@ class PreferencesPlugin extends BasePlugin {
 
   process = () => {
     this.utils.eventHub.on(this.utils.eventHub.eventType.allPluginsHadInjected, () => {
-      this.entities.menu.innerHTML = [...new Set(["global", ...Object.keys(this.utils.getAllSettings())])]
+      const allSettings = this.utils.getAllSettings()
+      this.entities.menu.innerHTML = [...new Set(["global", ...Object.keys(allSettings)])]
         .filter(name => this._hasPlugin(name))
-        .map(name => this.searcher.menuItemHTML(name, this._getPluginName(name)))
+        .map(name => ({ name, enabled: this._isEnabled(name, allSettings[name]) }))
+        .sort((a, b) => Number(b.enabled) - Number(a.enabled))
+        .map(({ name, enabled }) => this.searcher.menuItemHTML(name, this._getPluginName(name), enabled))
         .join("")
     })
 
@@ -69,11 +73,12 @@ class PreferencesPlugin extends BasePlugin {
       const { fixedName, settings } = await this.getCurrent()
       this.utils.nestedPropertyHelpers.set(settings, key, value)
       await this.utils.settings.handle(fixedName, (_, allSettings) => allSettings[fixedName] = settings)
+      this._syncMenuItem(fixedName, settings)
       this._setDialogState(true)
     })
 
     this.utils.createSmartInputHandler(this.entities.searchInput, query => {
-      this.searcher.applyToMenu(this.entities.menu, query)
+      this.searcher.applyToMenu(query, this.entities.menu, this.entities.searchCount)
       this._applySearch()
       if (!query) this._scrollMenuIntoView()
     })
@@ -201,6 +206,8 @@ class PreferencesPlugin extends BasePlugin {
   }
 
   _hasPlugin = (fixedName) => Object.hasOwn(this.SCHEMAS, fixedName)
+  _isEnabled = (fixedName, settings) => fixedName === "global" || Boolean(settings?.ENABLE)
+  _syncMenuItem = (fixedName, settings) => this.entities.menu.querySelector(`.plugin-preferences-menu-item[data-plugin="${fixedName}"]`)?.classList.toggle("disabled", !this._isEnabled(fixedName, settings))
   _setDialogState = (changed = true) => this.entities.dialog.toggleAttribute("has-changed", changed)
   _hasDialogChanged = () => this.entities.dialog.hasAttribute("has-changed")
   _getCurrentPlugin = () => this.entities.form.dataset.plugin
@@ -209,10 +216,11 @@ class PreferencesPlugin extends BasePlugin {
 }
 
 function getSearcher(plugin) {
-  const { utils } = plugin
+  const { utils, i18n } = plugin
   const SELECTOR = {
     ITEM: ".plugin-preferences-menu-item",
     LABEL: ".plugin-preferences-menu-item-label",
+    TAG: ".plugin-preferences-menu-item-tag",
     KEYS: ".plugin-preferences-menu-item-keys",
     FIXEDNAME: ".plugin-preferences-menu-item-fixedname",
   }
@@ -224,9 +232,10 @@ function getSearcher(plugin) {
 
   const escapeRegExp = str => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 
-  const menuItemHTML = (fixedName, displayName) =>
-    `<div class="${SELECTOR.ITEM.slice(1)}" data-plugin="${fixedName}">
+  const menuItemHTML = (fixedName, displayName, enabled) =>
+    `<div class="${SELECTOR.ITEM.slice(1)}${enabled ? "" : " disabled"}" data-plugin="${fixedName}">
       <div class="${SELECTOR.LABEL.slice(1)}">${utils.escape(displayName)}</div>
+      <div class="${SELECTOR.TAG.slice(1)}">${utils.escape(i18n.t("disabled"))}</div>
       <div class="${SELECTOR.FIXEDNAME.slice(1)}"></div>
       <div class="${SELECTOR.KEYS.slice(1)}"></div>
     </div>`
@@ -253,22 +262,32 @@ function getSearcher(plugin) {
     return el
   })
 
-  const applyToMenu = (menuEl, query) => {
+  const applyToItem = (itemEl, query, regex) => {
+    const labelEl = itemEl.querySelector(SELECTOR.LABEL)
+    const keysEl = itemEl.querySelector(SELECTOR.KEYS)
+    const fixedNameEl = itemEl.querySelector(SELECTOR.FIXEDNAME)
+    if (!labelEl || !keysEl || !fixedNameEl) return false
+
+    const name = labelEl.textContent
+    const fixedName = itemEl.dataset.plugin
+    const { nameHit, fixedNameHit, matchedKeys } = match({ fixedName, name, query })
+    const hit = !query || nameHit || fixedNameHit || matchedKeys.length
+
+    utils.toggleInvisible(itemEl, !hit)
+    labelEl.replaceChildren(...textNodes(name, nameHit ? regex : null))
+    fixedNameEl.replaceChildren(...(fixedNameHit ? textNodes(fixedName, regex) : []))
+    keysEl.replaceChildren(...chipEls(matchedKeys, regex))
+    return hit
+  }
+
+  const applyToMenu = (query, menuEl, countEl) => {
     query = query.trim().toLowerCase()
     const regex = query ? new RegExp(`(${escapeRegExp(query)})`, "gi") : null
+    let matched = 0
     menuEl.querySelectorAll(SELECTOR.ITEM).forEach(itemEl => {
-      const labelEl = itemEl.querySelector(SELECTOR.LABEL)
-      const keysEl = itemEl.querySelector(SELECTOR.KEYS)
-      const fixedNameEl = itemEl.querySelector(SELECTOR.FIXEDNAME)
-      if (!labelEl || !keysEl || !fixedNameEl) return
-      const name = labelEl.textContent
-      const fixedName = itemEl.dataset.plugin
-      const { nameHit, fixedNameHit, matchedKeys } = match({ fixedName, name, query })
-      utils.toggleInvisible(itemEl, Boolean(query && !nameHit && !fixedNameHit && !matchedKeys.length))
-      labelEl.replaceChildren(...textNodes(name, nameHit ? regex : null))
-      fixedNameEl.replaceChildren(...(fixedNameHit ? textNodes(fixedName, regex) : []))
-      keysEl.replaceChildren(...chipEls(matchedKeys, regex))
+      if (applyToItem(itemEl, query, regex)) matched++
     })
+    countEl.textContent = query ? matched : ""
   }
 
   const keysOf = (fixedName, query) => match({ fixedName, query }).matchedKeys

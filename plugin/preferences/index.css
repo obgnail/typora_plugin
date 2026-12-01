@@ -145,6 +145,21 @@
   display: block;
 }
 
+#plugin-preferences-search .search-count {
+  display: none;
+  position: absolute;
+  right: 42px;
+  min-width: 16px;
+  text-align: center;
+  color: var(--pref-text-placeholder);
+  font-size: 10px;
+  pointer-events: none;
+}
+
+#plugin-preferences-search input:not(:placeholder-shown) ~ .search-count {
+  display: block;
+}
+
 .plugin-preferences-menu {
   flex: 1;
   overflow-y: auto;
@@ -186,6 +201,10 @@
 
 .plugin-preferences-menu-item-fixedname {
   flex-shrink: 0;
+  min-width: 0;
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   margin-left: auto;
   padding: 0 6px;
   border: 1px solid var(--pref-border);
@@ -200,6 +219,33 @@
 
 .plugin-preferences-menu-item-fixedname:empty {
   display: none;
+}
+
+.plugin-preferences-menu-item.disabled {
+  opacity: 0.5;
+}
+
+.plugin-preferences-menu-item.disabled:hover,
+.plugin-preferences-menu-item.disabled.active {
+  opacity: 1;
+}
+
+.plugin-preferences-menu-item-tag {
+  display: none;
+  flex-shrink: 0;
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px solid var(--pref-border);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--pref-text-placeholder);
+  white-space: nowrap;
+}
+
+.plugin-preferences-menu-item.disabled .plugin-preferences-menu-item-tag {
+  display: block;
 }
 
 .plugin-preferences-menu-item-keys {
