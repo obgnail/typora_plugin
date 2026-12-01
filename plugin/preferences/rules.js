@@ -55,6 +55,7 @@ module.exports = {
     MAX_ENTITIES: notZero,
     MAX_DEPTH: notZero,
     MAX_RESULT_ITEMS: notZero,
+    HIGHLIGHT_BAR_DURATION: notZero,
   },
   commander: {
     EXTRA_ENV_VARS: row({

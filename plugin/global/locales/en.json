@@ -64,6 +64,7 @@
     "add": "Add",
     "search": "Search",
     "readonly": "Read-Only",
+    "disabled": "Disabled",
     "processing": "Processing, please wait...",
     "disableReminder": "Do not Show Again",
     "nothingToDo": "No Tasks Available",
@@ -335,6 +336,7 @@
     "$label.SHOW_EXT": "Show File Extensions",
     "$label.META_FIELD": "Metadata Shown Next to the FileName",
     "$label.DEFAULT_SCOPE": "Default Scope for Bare Keywords",
+    "$label.AUTO_FOCUS_FIRST_HIT": "Focus First Hit After Opening",
     "$label.MAX_RESULT_ITEMS": "Max Result Items",
     "$label.MAX_HIGHLIGHTS": "Highlight Limit",
     "$label.HIGHLIGHTS_MATCH_ANCHOR": "Precise Highlight",
@@ -345,6 +347,7 @@
     "$label.ALLOW_EXT": "Allowed Extensions",
     "$label.IGNORE_FOLDERS": "Ignore Folders",
     "$label.HIGHLIGHT_COLORS": "Highlight Colors",
+    "$label.HIGHLIGHT_BAR_DURATION": "Highlight Bar Duration",
     "$title.searchResult": "Search Results",
     "$title.search": "Search",
     "$title.highlight": "Highlight",
@@ -398,7 +401,8 @@
     "$label.BUILTIN.cmd": "Command",
     "$label.POST_SCRIPT": "Post-Execution Script",
     "$label.MAX_HISTORY_ENTRIES": "Max History Entries",
-    "$title.cmdDisplay": "Output Display"
+    "$title.cmdDisplay": "Output Display",
+    "$tooltip.inspectBuiltinEnvVars": "Builtin Environment Variables"
   },
   "md_padding": {
     "pluginName": "Chinese-English Text Spacer",

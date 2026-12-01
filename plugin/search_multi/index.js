@@ -219,7 +219,20 @@ class SearchMultiPlugin extends BasePlugin {
     this.utils.eventHub.on(this.utils.eventHub.eventType.fileContentLoaded, () => resetHighlight())
     this.utils.createSmartInputHandler(this.entities.input, () => this._updateExplain(true))
 
-    this.entities.files.addEventListener("click", ev => this.utils.openFile(ev.target.closest(".plugin-search-item")?.dataset.path))
+    this.entities.files.addEventListener("click", ev => {
+      const path = ev.target.closest(".plugin-search-item")?.dataset.path
+      if (!path) return
+      if (this.config.AUTO_FOCUS_FIRST_HIT) {
+        if (path === this.utils.getFilePath()) {
+          this.highlighter.jumpToFirstHit()
+        } else {
+          this.utils.eventHub.once(this.utils.eventHub.eventType.fileContentLoaded, filePath => {
+            if (filePath === path) setTimeout(() => this.highlighter.jumpToFirstHit(), 500)
+          })
+        }
+      }
+      this.utils.openFile(path)
+    })
     this.entities.triggerBtn.addEventListener("click", () => this.toggleSearch())
     this.entities.anchorBtn.addEventListener("click", () => {
       this.entities.anchorBtn.classList.toggle("is-active")

@@ -132,6 +132,10 @@ module.exports = (plugin) => {
         utils.notification.show(err.message, "error")
       }
     },
+    inspectBuiltinEnvVars: async () => {
+      const vars = { f: "Current File", d: "Current Dir", m: "Mount Dir" }
+      await showCodeModal(i18n._t("commander", "$tooltip.inspectBuiltinEnvVars"), vars)
+    },
     inspectBuiltinTemplateVars: async () => {
       const vars = Object.entries({
         "formatDate(format, locale)": "Formatted current datetime",

@@ -9,27 +9,23 @@ class Highlighter {
   constructor({ utils, config }) {
     this.utils = utils
     this.engine = new TextEngine(utils)
-    this.options = { caseSensitive: config.CASE_SENSITIVE, maxHighlights: config.MAX_HIGHLIGHTS, matchAnchor: config.HIGHLIGHTS_MATCH_ANCHOR }
+    this.options = {
+      caseSensitive: config.CASE_SENSITIVE,
+      maxHighlights: config.MAX_HIGHLIGHTS,
+      matchAnchor: config.HIGHLIGHTS_MATCH_ANCHOR,
+      barDuration: config.HIGHLIGHT_BAR_DURATION,
+    }
     this.searchStatus = this._createInitialStatus()
   }
 
   process = () => {
     document.querySelector(".plugin-search-highlights").addEventListener("mousedown", ev => {
-      const target = ev.target.closest(".plugin-hl-item")
-      if (!target) return
-      const className = [...target.classList.values()].find(c => c.startsWith("cm-sm-hit"))
-      if (!className) return
-
-      if (this.isClosed()) {
-        this.doSearch()
-      }
-
-      const hitGroup = this.searchStatus.hitGroups[className]
-      if (!hitGroup?.hits?.length) return
-
-      const curPos = this.highlightNext(className, parseInt(target.dataset.pos), ev.button === 0)
-      target.dataset.pos = curPos
-      target.querySelector(".sm-hl-count").textContent = `${curPos + 1} / ${hitGroup.hits.length}`
+      const item = ev.target.closest(".plugin-hl-item")
+      if (!item) return
+      const cls = [...item.classList.values()].find(c => c.startsWith("cm-sm-hit"))
+      if (!cls) return
+      if (this.isClosed()) this.doSearch()
+      this._activateGroup(cls, parseInt(item.dataset.pos), ev.button === 0)
     })
   }
 
@@ -74,6 +70,11 @@ class Highlighter {
 
     this._registerAutoClearSearch()
     return this.searchStatus.hitGroups
+  }
+
+  jumpToFirstHit = () => {
+    const cls = Object.keys(this.searchStatus.hitGroups).find(c => this.searchStatus.hitGroups[c].hits.length)
+    if (cls) this._activateGroup(cls, -1, true)
   }
 
   highlightNext = (cls, beforePos, increment) => {
@@ -145,6 +146,18 @@ class Highlighter {
 
   isClosed = () => this.searchStatus.regexp === null
 
+  _activateGroup = (cls, pos, increment) => {
+    const hits = this.searchStatus.hitGroups[cls]?.hits
+    if (!hits?.length) return
+
+    const newPos = this.highlightNext(cls, pos, increment)
+    const item = document.querySelector(`.plugin-hl-item.${cls}`)
+    if (item) {
+      item.dataset.pos = newPos
+      item.querySelector(".sm-hl-count").textContent = `${newPos + 1} / ${hits.length}`
+    }
+  }
+
   _createInitialStatus = (keepConditions = false) => ({
     regexp: null,
     hits: [],
@@ -203,7 +216,7 @@ class Highlighter {
     bar.style.setProperty("--hl-width", `${writeRect.width}px`)
     bar.style.setProperty("--hl-height", `${markerRect.height}px`)
 
-    setTimeout(() => bar?.remove(), 3000)
+    if (this.options.barDuration >= 0) setTimeout(() => bar?.remove(), this.options.barDuration)
   }
 
   _registerAutoClearSearch = () => {

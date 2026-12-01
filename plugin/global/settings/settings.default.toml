@@ -239,6 +239,9 @@ META_FIELD = "size"
 # Maximum number of result entries rendered in the list. Files beyond the limit are still counted but not rendered. -1 = no limit
 MAX_RESULT_ITEMS = -1
 
+# After clicking a search result to open a file, automatically jump to the first highlighted match
+AUTO_FOCUS_FIRST_HIT = true
+
 # Background colors cycled through for in-editor highlights
 HIGHLIGHT_COLORS = [
   "#BBEEFF", "#FFBBCC", "#88EE88", "#CCBBFF", "#FFEE88", "#FFFFA0", "#88CCCC", "#FFBB88", "#CCCCCC", "#FFAABB",
@@ -247,6 +250,9 @@ HIGHLIGHT_COLORS = [
 
 # Cap on rendered highlights, to protect performance
 MAX_HIGHLIGHTS = 5000
+
+# Duration of the highlight indicator bar (ms). Set to -1 to keep it until the next highlight
+HIGHLIGHT_BAR_DURATION = 3000
 
 
 [commander]

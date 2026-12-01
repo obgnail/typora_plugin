@@ -366,6 +366,7 @@ body.unibody-window #plugin-search-multi {
   position: relative;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
   width: 100%;
   min-height: 0;
   max-height: calc(var(--sm-item-count) * (var(--sm-item-height) + var(--sm-item-margin)));
@@ -398,12 +399,12 @@ body.unibody-window #plugin-search-multi {
   font-size: 13px;
   border-radius: 4px;
   overflow: hidden;
+  cursor: pointer;
   transition: background-color var(--sm-transition);
 }
 
 .plugin-search-item:hover {
   background-color: var(--sm-bg-hover);
-  cursor: pointer;
 }
 
 .plugin-search-item-title {
@@ -485,7 +486,6 @@ ${colors_style}
 
 .plugin-hl-outline {
   outline: 2px solid #FF7B00;
-  text-decoration: blink;
 }
 
 .plugin-hl-bar {
@@ -535,6 +535,7 @@ ${colors_style}
 
 body.plugin-dark-mode #plugin-search-multi {
   --sm-bg-surface: #1e1e20;
+  --sm-bg-explain: rgba(255, 255, 255, 0.04);
   --sm-bg-input: rgba(255, 255, 255, 0.04);
   --sm-bg-hover: rgba(255, 255, 255, 0.06);
   --sm-bg-error: rgba(239, 68, 68, 0.06);

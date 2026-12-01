@@ -207,7 +207,9 @@ const schema_search_multi = () => [
   ),
   Group("highlight",
     Switch("HIGHLIGHTS_MATCH_ANCHOR").Tooltip("matchAnchor"),
+    Switch("AUTO_FOCUS_FIRST_HIT"),
     Integer("MAX_HIGHLIGHTS").Min(1).Max(5000),
+    Integer("HIGHLIGHT_BAR_DURATION").AllowMinusOne().Unit(UNITS.millisecond),
     Palette("HIGHLIGHT_COLORS"),
   ),
   Group("advanced",
@@ -244,7 +246,8 @@ const schema_commander = () => [
       key: "",
       value: "",
       desc: "",
-    }),
+    })
+    .ActionTooltip("inspectBuiltinEnvVars", "fa fa-usd"),
   Table("BUILTIN")
     .Headers(["name", "shell", "cmd"])
     .NestedBoxes([

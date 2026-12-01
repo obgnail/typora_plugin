@@ -64,6 +64,7 @@
     "add": "添加",
     "search": "查找",
     "readonly": "只读",
+    "disabled": "已停用",
     "processing": "处理中，请稍等",
     "disableReminder": "不再提示",
     "nothingToDo": "暂无任务",
@@ -335,6 +336,7 @@
     "$label.SHOW_EXT": "显示文件扩展名",
     "$label.META_FIELD": "文件名旁展示的元信息",
     "$label.DEFAULT_SCOPE": "裸关键词默认搜索范围",
+    "$label.AUTO_FOCUS_FIRST_HIT": "打开后定位首个命中",
     "$label.MAX_RESULT_ITEMS": "最大结果条目数",
     "$label.MAX_HIGHLIGHTS": "高亮最大数量",
     "$label.HIGHLIGHTS_MATCH_ANCHOR": "精确高亮",
@@ -345,6 +347,7 @@
     "$label.ALLOW_EXT": "文件扩展名",
     "$label.IGNORE_FOLDERS": "忽略目录名",
     "$label.HIGHLIGHT_COLORS": "高亮色",
+    "$label.HIGHLIGHT_BAR_DURATION": "高亮提示条持续时间",
     "$title.searchResult": "搜索结果",
     "$title.search": "搜索",
     "$title.highlight": "高亮",
@@ -398,7 +401,8 @@
     "$label.BUILTIN.cmd": "命令",
     "$label.POST_SCRIPT": "后置脚本",
     "$label.MAX_HISTORY_ENTRIES": "最大历史记录数",
-    "$title.cmdDisplay": "输出显示"
+    "$title.cmdDisplay": "输出显示",
+    "$tooltip.inspectBuiltinEnvVars": "内置环境变量"
   },
   "md_padding": {
     "pluginName": "中英文混排优化",
