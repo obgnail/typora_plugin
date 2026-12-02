@@ -111,6 +111,18 @@ const Feature_DSLEngine = (() => {
       assign: () => null,
       transfer: () => null,
     },
+    COLLAPSIBLE: {
+      assign: (box, innerField, propKey, arg) => {
+        if (arg === false) return
+        box.collapsed = true
+        box.title = typeof arg === "string" ? arg : innerField.key
+      },
+      transfer: (box) => {
+        if (box.collapsed) {
+          throw new Error(`[DSLEngine] "Collapsed" cannot be applied to a field inside a Group`)
+        }
+      },
+    },
     MAP_KEYS: (outerKey, innerKey) => ({
       assign: (box, innerField, propKey, propVal) => box[outerKey] = propVal,
       transfer: (box, innerField) => {
@@ -228,6 +240,7 @@ const Feature_DSLEngine = (() => {
       col: PropResolvers.OUTER,
       className: PropResolvers.OUTER,
       dependencyUnmetAction: PropResolvers.OUTER,
+      collapsed: PropResolvers.OUTER,
       fields: PropResolvers.FIELDS,
       children: PropResolvers.FIELDS,  // Alias for `fields`
       dependencies: PropResolvers.DEPENDENCY,
@@ -374,7 +387,7 @@ const Feature_StandardDSL = {
     }
     const engine = form.dslEngine()
     const { createDefine, defineBox, defineField, When, PropResolvers } = engine
-    const { INNER, SCHEMA, NONE, TABS, TAB_APPEND, MERGE_INNER, FALLBACK_ON_TRANSFER, WITH_SIDE_EFFECT, TOOLTIP } = PropResolvers
+    const { INNER, SCHEMA, NONE, COLLAPSIBLE, TABS, TAB_APPEND, MERGE_INNER, FALLBACK_ON_TRANSFER, WITH_SIDE_EFFECT, TOOLTIP } = PropResolvers
 
     const convertToUnit = WITH_SIDE_EFFECT((box, innerField) => {
       if (innerField.type === "number") innerField.type = "unit"
@@ -387,7 +400,7 @@ const Feature_StandardDSL = {
     const LIMITS = { minItems: INNER, maxItems: INNER }
 
     const INLINE = { tooltip: TOOLTIP("INNER"), isBlockLayout: INNER, label: INNER }
-    const BLOCK = { tooltip: TOOLTIP("SHARED"), isBlockLayout: FALLBACK_ON_TRANSFER(false) }
+    const BLOCK = { tooltip: TOOLTIP("SHARED"), isBlockLayout: FALLBACK_ON_TRANSFER(false), collapsed: COLLAPSIBLE }
 
     const INLINE_INPUT = { ...INLINE, ...STATE }
     const INLINE_TEXT = { ...INLINE_INPUT, ...PLACEHOLDER }
@@ -525,13 +538,33 @@ const Feature_CollapsibleBox = {
   featureOptions: {
     collapsibleBox: true,
   },
-  configure: ({ hooks, options }) => {
-    hooks.on("onRender", (form) => {
-      form.getFormEl().classList.toggle("feature-collapsible-box", options.collapsibleBox)
+  configure: ({ form, hooks, options, registerApi }) => {
+    const resolveBox = target => {
+      const lo = options.layout
+      const formEl = form.getFormEl()
+      return target instanceof Element
+        ? lo.closestBox(target)
+        : lo.findBox(target, formEl) || lo.closestBox(lo.findControl(target, formEl))
+    }
+    const eachBox = (targets, fn) => (Array.isArray(targets) ? targets : [targets]).map(resolveBox).filter(Boolean).forEach(fn)
 
+    const api = {
+      collapse: targets => eachBox(targets, el => el.classList.add("collapsed")),
+      expand: targets => eachBox(targets, el => el.classList.remove("collapsed")),
+      toggle: targets => eachBox(targets, el => el.classList.toggle("collapsed")),
+      isCollapsed: target => resolveBox(target)?.classList.contains("collapsed") ?? false,
+    }
+
+    registerApi("collapse", api)
+
+    hooks.on("onRender", () => {
+      form.getFormEl().classList.toggle("feature-collapsible-box", options.collapsibleBox)
       if (options.collapsibleBox) {
+        form.traverseBoxes(box => {
+          if (box.collapsed && box.title) api.collapse(box.id)
+        })
         form.onEvent("click", ".box-container .title", function () {
-          this.closest(".box-container")?.classList.toggle("collapsed")
+          api.toggle(this)
         })
       }
     })
@@ -675,7 +708,7 @@ const Feature_Highlight = {
           firstMatchEl = parentEl
         }
         if (options.autoExpandOnHighlight) {
-          parentEl.closest(".box-container.collapsed")?.classList.remove("collapsed")
+          form.getApi("collapse")?.expand(parentEl)
         }
       })
 
@@ -721,10 +754,11 @@ const Feature_Reveal = {
 
     const reveal = (keys) => {
       clear()
+      const collapseApi = form.getApi("collapse")
       const targets = resolve(keys)
       targets.forEach(({ key, el }) => {
         clearTimer(key)
-        el.closest(".box-container.collapsed")?.classList.remove("collapsed")
+        collapseApi?.expand(el)
         el.classList.add(options.revealClass)
       })
       targets[0]?.el.scrollIntoView({ behavior: "smooth", block: "center" })

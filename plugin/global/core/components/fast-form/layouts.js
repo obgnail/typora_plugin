@@ -11,6 +11,9 @@ const Layout_Default = {
       findControl(key, formEl) {
         return formEl.querySelector(`.control[data-control="${CSS.escape(key)}"]`)
       },
+      closestBox(el) {
+        return el?.closest(".box-container")
+      },
       render({ schema, container, form }) {
         const createControl = (field) => {
           const controlDef = form.options.controls[field.type]
