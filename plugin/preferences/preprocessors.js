@@ -38,6 +38,15 @@ module.exports = (plugin) => {
         }
       },
     },
+    commander: {
+      BUILTIN: (field) => {
+        const subField = field.nestedBoxes.find(box => box.fields.some(field => field.key === "shell"))?.fields?.find(f => f.key === "shell")
+        if (!subField?.options) {
+          const { RAW_SHELL_REGISTRY } = require("../commander/engine.js")
+          subField.options = Object.fromEntries(Object.entries(RAW_SHELL_REGISTRY).map(([id, shell]) => [id, shell.label]))
+        }
+      },
+    },
     read_only: {
       REMAIN_AVAILABLE_MENU_KEY: (field) => {
         if (!field.options) {

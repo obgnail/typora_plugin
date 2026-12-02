@@ -53,11 +53,16 @@ const createEnvManager = (defs, formatter) => ({
 const customEnvDefs = (defs) => Object.fromEntries(
   (defs ?? [])
     .filter(def => def.enable && /^[a-zA-Z_][a-zA-Z0-9_]*$/i.test(def.key))
-    .map(def => [def.key, { desc: def.desc || def.key, get: () => String(def.value) }])
+    .map(def => [def.key, { desc: def.desc || def.key, get: () => String(def.value) }]),
 )
 
+const DISPLAY_TYPES = { ALWAYS: "always", ERROR: "error", SILENT: "silent", ECHO: "echo" }
+const INHERIT_DISPLAY = "inherit"
+
 const createBuiltinManager = (rawBuiltins, shellManager, formatter) => {
-  const validItems = (rawBuiltins || []).filter(e => !e.disable && shellManager.hasShell(e.shell))
+  const validItems = (rawBuiltins || [])
+    .filter(e => !e.disable && shellManager.hasShell(e.shell))
+    .map(e => ({ ...e, display: Object.values(DISPLAY_TYPES).includes(e.display) ? e.display : INHERIT_DISPLAY }))
   return {
     getItems: () => validItems,
     findByName: (name) => validItems.find(c => c.name === name),
@@ -67,6 +72,19 @@ const createBuiltinManager = (rawBuiltins, shellManager, formatter) => {
       shell: item.shell,
       cmd: item.cmd,
     })),
+  }
+}
+
+const userScript = (evalFn, code, fallback) => {
+  const fn = evalFn(code)
+  const f = (typeof fn === "function") ? fn : fallback
+  return arg => {
+    try {
+      return f(arg)
+    } catch (e) {
+      console.error("Script failed:", e)
+      return fallback(arg)
+    }
   }
 }
 
@@ -97,22 +115,20 @@ class CommanderPlugin extends BasePlugin {
     item => `[${item.shell}] ${item.name}`,
   )
   ACT_VALUE_PREFIX = "invoke_builtin@"
-  DISPLAY_TYPES = { ALWAYS: "always", ERROR: "error", SILENT: "silent", ECHO: "echo" }
+  DISPLAY_TYPES = DISPLAY_TYPES
   staticActions = [
     { act_name: this.i18n.t("act.toggle_panel"), act_value: "toggle_panel", act_hotkey: this.config.HOTKEY },
     ...this.builtinManager.getItems()
       .filter(c => c.name && c.cmd)
       .map(c => ({ act_name: c.name, act_value: this.ACT_VALUE_PREFIX + c.name, act_hotkey: c.hotkey })),
   ]
-  postScript = (() => {
-    const hook = this.utils.safeEval(this.config.POST_SCRIPT)
-    return (typeof hook === "function") ? hook : this.utils.noop
-  })()
+  preScript = userScript(this.utils.safeEval, this.config.PRE_SCRIPT, ctx => ctx.command)
+  postScript = userScript(this.utils.safeEval, this.config.POST_SCRIPT, this.utils.noop)
 
   style = () => true
 
-  html = () => `
-    <fast-window id="plugin-commander" window-title="${this.pluginName}" window-buttons="close|fa-times" hidden>
+  html = () =>
+    `<fast-window id="plugin-commander" window-title="${this.pluginName}" window-buttons="close|fa-times" hidden>
       <div class="plugin-commander-wrap">
         <div id="plugin-commander-form">
           <div class="plugin-commander-toolbar">
@@ -139,7 +155,7 @@ class CommanderPlugin extends BasePlugin {
     const defaultHotkey = { hotkey: this.config.HOTKEY, callback: this.call }
     const customHotkeys = this.builtinManager.getItems()
       .filter(({ hotkey, cmd }) => hotkey && cmd)
-      .map(({ shell, cmd, hotkey }) => ({ hotkey, callback: () => this.quickExecute(shell, cmd) }))
+      .map(({ shell, cmd, hotkey, display }) => ({ hotkey, callback: () => this.quickExecute(shell, cmd, display) }))
     return [defaultHotkey, ...customHotkeys]
   }
 
@@ -257,6 +273,12 @@ class CommanderPlugin extends BasePlugin {
     this._syncHistoryUI()
   }
 
+  _applyPreScript = (shell, command) => {
+    const next = this.preScript({ shell, command })
+    if (next === false) return null
+    return (typeof next === "string") ? next : command
+  }
+
   _prepareExecutionUI = (shell, cmd, displayType) => {
     const { ECHO, ALWAYS } = this.DISPLAY_TYPES
     this._setCmdValue(cmd, false)
@@ -289,11 +311,7 @@ class CommanderPlugin extends BasePlugin {
           : null,
         onExit: (payload) => {
           this._setRunningState(false)
-          try {
-            this.postScript?.(payload)
-          } catch (e) {
-            console.error("[commander] POST_SCRIPT failed:", e)
-          }
+          this.postScript(payload)
         },
       },
     }
@@ -302,12 +320,14 @@ class CommanderPlugin extends BasePlugin {
   runCommand = (shell, cmd, displayType) => {
     const executor = this.shellManager.getExecutor(shell)
     if (!executor) throw new Error(`No such shell: ${shell}`)
+    cmd = this._applyPreScript(shell, cmd)
+    if (!cmd) return
     this._recordHistory(shell, cmd)
     this._prepareExecutionUI(shell, cmd, displayType)
     this.processManager.run(executor, cmd, this._buildExecutionOptions(displayType))
   }
 
-  quickExecute = (shell, cmd) => this.runCommand(shell, cmd, this.config.QUICK_RUN_DISPLAY)
+  quickExecute = (shell, cmd, displayType) => this.runCommand(shell, cmd, Object.values(this.DISPLAY_TYPES).includes(displayType) ? displayType : this.config.QUICK_RUN_DISPLAY)
   commitExecute = (shell = this.entities.badgeShell.getValue(), cmd = this.entities.cmd.value) => cmd.trim() && this.runCommand(shell, cmd, this.config.COMMIT_RUN_DISPLAY)
 
   hidePanel = () => this.entities.panel.hide()
@@ -322,7 +342,7 @@ class CommanderPlugin extends BasePlugin {
     if (action.startsWith(this.ACT_VALUE_PREFIX)) {
       const name = action.slice(this.ACT_VALUE_PREFIX.length)
       const item = this.builtinManager.findByName(name)
-      if (item) this.quickExecute(item.shell, item.cmd)
+      if (item) this.quickExecute(item.shell, item.cmd, item.display)
     }
   }
 }

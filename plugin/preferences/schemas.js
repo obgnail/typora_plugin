@@ -228,7 +228,7 @@ const schema_commander = () => [
   FRAG.Base(true),
   Switch("BACKSPACE_TO_HIDE"),
   Group("cmdDisplay",
-    Select("QUICK_RUN_DISPLAY").Options(["echo", "always", "error", "silent"]),
+    Select("QUICK_RUN_DISPLAY").Options(["echo", "always", "error", "silent"]).OptionScope("display"),
     Select("COMMIT_RUN_DISPLAY").Options(["echo", "always"]),
   ),
   Table("EXTRA_ENV_VARS")
@@ -253,17 +253,20 @@ const schema_commander = () => [
     .NestedBoxes([
       Group(
         Switch("disable"),
-        Select("shell").Options(["cmd/bash", "powershell", "gitbash", "wsl"]).OptionScope("BUILTIN.shell"),
         Text("name"),
+        Select("shell"),
+        Select("display").Options(["inherit", "echo", "always", "error", "silent"]).OptionScope("display"),
       ),
       Textarea("cmd").Rows(5),
     ])
     .DefaultValues({
-      name: "",
       disable: false,
+      name: "",
       shell: "cmd/bash",
+      display: "inherit",
       cmd: "",
     }),
+  Code("PRE_SCRIPT").Tooltip("expertsOnly"),
   Code("POST_SCRIPT").Tooltip("expertsOnly"),
   Group("advanced",
     Integer("TIMEOUT").Min(0).Unit(UNITS.millisecond).Tooltip("zeroForNoLimit"),

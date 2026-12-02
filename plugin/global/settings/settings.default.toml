@@ -292,9 +292,10 @@ EXTRA_ENV_VARS = [
 
 # ----------- [ Built-in Commands ] -----------
 # Predefined commands shown in the plugin menu
-#   name   : Unique display name
 #   disable: Disable this command
+#   name   : Unique name
 #   shell  : Target shell (cmd/bash, powershell, gitbash, wsl, sh, zsh, nushell, python, nodejs, r, julia)
+#   display: (Optional) Output display mode. always / error / silent / echo / inherit (default, follow QUICK_RUN_DISPLAY)
 #   hotkey : (Optional) Hotkey that runs this command directly
 #   cmd    : Command string
 # Built-in environment variables:
@@ -302,12 +303,16 @@ EXTRA_ENV_VARS = [
 #   d: Directory of the current file
 #   m: Current mount directory in Typora's sidebar
 BUILTIN = [
-  { name = "Explorer", disable = false, shell = "powershell", cmd = "explorer $env:d" },
-  { name = "VSCode", disable = false, shell = "cmd/bash", cmd = "code %f%" },
-  { name = "Terminal", disable = false, shell = "cmd/bash", cmd = "wt" },
+  { disable = false, name = "Explorer", shell = "powershell", cmd = "explorer $env:d", display = "silent" },
+  { disable = false, name = "VSCode", shell = "cmd/bash", cmd = "code %f%" },
+  { disable = false, name = "Terminal", shell = "cmd/bash", cmd = "wt" },
 ]
 
-# JavaScript hook invoked after each command exits
+# JavaScript hook invoked before the command runs
+# Return a string to replace the command, false to veto execution, anything else to keep the original command
+PRE_SCRIPT = "({ shell, command }) => command"
+
+# JavaScript hook invoked after the command runs
 POST_SCRIPT = "({ command, code, error }) => void 0"
 
 # Maximum number of entries kept in command history
