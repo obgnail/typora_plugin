@@ -192,7 +192,8 @@ describe("Decorator (AOP utility)", () => {
       assert.equal(seen[0].message, "async boom")
     })
 
-    it("a throwing settled hook does not mask the original result or break other hooks", async () => {
+    it("a throwing settled hook does not mask the original result or break other hooks", async (t) => {
+      const errSpy = t.mock.method(console, "error", () => undefined)
       const obj = { ok() { return 42 } }
       const order = []
       await decorator.decorate(obj, "ok", {
@@ -203,6 +204,7 @@ describe("Decorator (AOP utility)", () => {
       })
       assert.equal(obj.ok(), 42)
       assert.deepEqual(order, ["second"])
+      assert.equal(errSpy.mock.callCount(), 1)
     })
 
     it("settled hooks run in reverse priority order (onion model)", async () => {

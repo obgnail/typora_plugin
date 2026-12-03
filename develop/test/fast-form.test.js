@@ -365,24 +365,20 @@ describe("FastForm Core - Commit Pipeline & Events", () => {
     assert.strictEqual(input.value, "original", "Failed commit must re-render the control with the pre-commit value")
   })
 
-  it("should invoke onValidateFailed with error notification and highlight the failing control", async () => {
+  it("should invoke onValidateFailed with error notification and highlight the failing control", async (t) => {
     const showMock = mock.fn()
-    const restoreShow = mock.method(utils.notification, "show", showMock)
-    try {
-      ff.render({
-        schema: [{ fields: [{ type: "text", key: "name" }] }],
-        data: {},
-        rules: { name: "required" },
-      })
-      await flushMicrotasks()
+    t.mock.method(utils.notification, "show", showMock)
+    ff.render({
+      schema: [{ fields: [{ type: "text", key: "name" }] }],
+      data: {},
+      rules: { name: "required" },
+    })
+    await flushMicrotasks()
 
-      ff.validateAndCommit("name", "")
-      assert.ok(showMock.mock.calls.length >= 1, "onValidateFailed should surface the first error as a notification")
-      const el = ff.form.querySelector(`[data-control="name"]`)
-      assert.ok(el.classList.contains("input-error"), "Failing control should receive the input-error highlight class")
-    } finally {
-      restoreShow.mock.restore()
-    }
+    ff.validateAndCommit("name", "")
+    assert.ok(showMock.mock.calls.length >= 1, "onValidateFailed should surface the first error as a notification")
+    const el = ff.form.querySelector(`[data-control="name"]`)
+    assert.ok(el.classList.contains("input-error"), "Failing control should receive the input-error highlight class")
   })
 
   it("should short-circuit validation when onBeforeValidate produces errors", () => {
@@ -480,7 +476,7 @@ describe("FastForm Core - User Hooks & Options", () => {
   it("should document that options.hooks.onOptions and pre-render subscriptions cannot intercept onOptions", async () => {
     let viaOption = false
     let viaManual = false
-    ff.hooks.on("onOptions", () => { viaManual = true })
+    ff.hooks.on("onOptions", () => viaManual = true)
 
     ff.render({
       schema: [{ fields: [{ type: "text", key: "a" }] }],
@@ -668,27 +664,23 @@ describe("FastForm Core - Instance Overrides & Precedence", () => {
     assert.ok(ff.form.querySelector(".custom-text"))
   })
 
-  it("should warn and ignore 'install' on an instance-level feature override", async () => {
+  it("should warn and ignore 'install' on an instance-level feature override", async (t) => {
     const warnings = []
-    const restore = mock.method(console, "warn", (msg) => warnings.push(String(msg)))
-    try {
-      ff.render({
-        schema: [{ fields: [{ type: "text", key: "a" }] }],
-        data: {},
-        features: {
-          collapser: {
-            install: () => {
-            },
-          }, // 'collapser' is a globally registered feature name
-        },
-      })
-      assert.ok(
-        warnings.some(w => w.includes("'install' method") && w.includes("collapser")),
-        "Instance feature named like a global one must warn that install is ignored",
-      )
-    } finally {
-      restore.mock.restore()
-    }
+    t.mock.method(console, "warn", (msg) => warnings.push(String(msg)))
+    ff.render({
+      schema: [{ fields: [{ type: "text", key: "a" }] }],
+      data: {},
+      features: {
+        collapser: {
+          install: () => {
+          },
+        }, // 'collapser' is a globally registered feature name
+      },
+    })
+    assert.ok(
+      warnings.some(w => w.includes("'install' method") && w.includes("collapser")),
+      "Instance feature named like a global one must warn that install is ignored",
+    )
   })
 
   it("should run configure() for instance-only features and expose their APIs", async () => {
@@ -2326,10 +2318,12 @@ describe("FastForm Controls - Option-based Controls", () => {
 
   it("segment should commit clicked value, ignore repeats and readonly items, support multi", async () => {
     ff.render({
-      schema: [{ fields: [
+      schema: [{
+        fields: [
           { type: "segment", key: "seg", options: { a: "A", b: "B", c: "C" }, disabledOptions: ["c"] },
           { type: "segment", key: "multi", options: { x: "X", y: "Y" } },
-        ] }],
+        ],
+      }],
       data: { seg: "a", multi: [] },
     })
     await flushMicrotasks()
@@ -2425,10 +2419,12 @@ describe("FastForm Controls - Presentational Controls (escape/unsafe)", () => {
 
   it("custom should escape content by default and honor unsafe:true", async () => {
     ff.render({
-      schema: [{ fields: [
+      schema: [{
+        fields: [
           { type: "custom", key: "safe", content: "<script>x</script>" },
           { type: "custom", key: "raw", content: "<b>ok</b>", unsafe: true },
-        ] }],
+        ],
+      }],
       data: {},
     })
     await flushMicrotasks()
@@ -2621,23 +2617,19 @@ describe("FastForm Controls - Array Interactions", () => {
 describe("FastForm Controls - Object Formats", () => {
   beforeEach(() => ff.clear())
 
-  it("should show a success notification on a valid JSON confirm", async () => {
+  it("should show a success notification on a valid JSON confirm", async (t) => {
     const showMock = mock.fn()
-    const restore = mock.method(utils.notification, "show", showMock)
-    try {
-      ff.render({
-        schema: [{ fields: [{ type: "object", key: "cfg" }] }],
-        data: { cfg: {} },
-      })
-      await flushMicrotasks()
-      const wrap = ff.form.querySelector(`[data-control="cfg"]`)
-      wrap.querySelector("textarea").value = '{"a": 1}'
-      wrap.querySelector(".object-confirm").dispatchEvent(new window.Event("click", { bubbles: true }))
-      assert.deepStrictEqual(ff.getData("cfg"), { a: 1 })
-      assert.ok(showMock.mock.calls.length >= 1, "Valid confirm should notify success")
-    } finally {
-      restore.mock.restore()
-    }
+    t.mock.method(utils.notification, "show", showMock)
+    ff.render({
+      schema: [{ fields: [{ type: "object", key: "cfg" }] }],
+      data: { cfg: {} },
+    })
+    await flushMicrotasks()
+    const wrap = ff.form.querySelector(`[data-control="cfg"]`)
+    wrap.querySelector("textarea").value = '{"a": 1}'
+    wrap.querySelector(".object-confirm").dispatchEvent(new window.Event("click", { bubbles: true }))
+    assert.deepStrictEqual(ff.getData("cfg"), { a: 1 })
+    assert.ok(showMock.mock.calls.length >= 1, "Valid confirm should notify success")
   })
 
   it("should fall back to the JSON serializer for unknown formats", async () => {
@@ -2969,11 +2961,9 @@ describe("FastForm Controls - Table", () => {
     assert.strictEqual(row.querySelector(".table-edit"), null, "Readonly rows should not contain edit/del buttons")
   })
 
-  it("should append a row via the add dialog and commit", async () => {
+  it("should append a row via the add dialog and commit", async (t) => {
     const modalMock = mock.fn(async () => ({ response: 1, data: { name: "New", age: 9 } }))
-    const restore = (utils.formDialog && utils.formDialog.modal)
-      ? mock.method(utils.formDialog, "modal", modalMock)
-      : null
+    t.mock.method(utils.formDialog, "modal", modalMock)
     ff.render({
       schema: [{ fields: [tableField()] }],
       data: { tbl: [] },
@@ -2981,29 +2971,24 @@ describe("FastForm Controls - Table", () => {
     await flushMicrotasks()
 
     ff.form.querySelector(`[data-control="tbl"] .table-add`).dispatchEvent(new window.Event("click", { bubbles: true }))
-    await flushMicrotasks(); await flushMicrotasks() // async handler
-    if (restore) {
-      assert.strictEqual(modalMock.mock.calls.length, 1, "Add click should open the formDialog modal")
-      assert.deepStrictEqual(ff.getData("tbl"), [{ name: "New", age: 9 }])
-      restore.mock.restore()
-    }
+    await flushMicrotasks()
+    await flushMicrotasks() // async handler
+    assert.strictEqual(modalMock.mock.calls.length, 1, "Add click should open the formDialog modal")
+    assert.deepStrictEqual(ff.getData("tbl"), [{ name: "New", age: 9 }])
   })
 
-  it("should cancel the add flow when the modal returns response 0", async () => {
+  it("should cancel the add flow when the modal returns response 0", async (t) => {
     if (!utils.formDialog) return
-    const restore = mock.method(utils.formDialog, "modal", async () => ({ response: 0, data: null }))
-    try {
-      ff.render({
-        schema: [{ fields: [tableField()] }],
-        data: { tbl: [{ name: "A", age: 1 }] },
-      })
-      await flushMicrotasks()
-      ff.form.querySelector(`[data-control="tbl"] .table-add`).dispatchEvent(new window.Event("click", { bubbles: true }))
-      await flushMicrotasks(); await flushMicrotasks()
-      assert.strictEqual(ff.getData("tbl").length, 1, "Cancelled dialog should not modify the data")
-    } finally {
-      restore.mock.restore()
-    }
+    t.mock.method(utils.formDialog, "modal", async () => ({ response: 0, data: null }))
+    ff.render({
+      schema: [{ fields: [tableField()] }],
+      data: { tbl: [{ name: "A", age: 1 }] },
+    })
+    await flushMicrotasks()
+    ff.form.querySelector(`[data-control="tbl"] .table-add`).dispatchEvent(new window.Event("click", { bubbles: true }))
+    await flushMicrotasks()
+    await flushMicrotasks()
+    assert.strictEqual(ff.getData("tbl").length, 1, "Cancelled dialog should not modify the data")
   })
 })
 
@@ -3073,10 +3058,12 @@ describe("FastForm Validation - isFieldSkippable & validateAll", () => {
 
   it("validateAll should skip fields hidden by dependencies", async () => {
     ff.render({
-      schema: [{ fields: [
+      schema: [{
+        fields: [
           { type: "switch", key: "show" },
           { type: "text", key: "n", dependencies: { show: true } },
-        ]}],
+        ],
+      }],
       data: { show: false, n: "" },
       rules: { n: "required" },
       fieldDependencyUnmetAction: "hide",
@@ -3093,10 +3080,12 @@ describe("FastForm Validation - isFieldSkippable & validateAll", () => {
 
   it("validateAll should skip fields set to readonly by dependencies", async () => {
     ff.render({
-      schema: [{ fields: [
+      schema: [{
+        fields: [
           { type: "switch", key: "enabled" },
           { type: "text", key: "n", dependencies: { enabled: true } },
-        ]}],
+        ],
+      }],
       data: { enabled: false, n: "" },
       rules: { n: "required" },
       fieldDependencyUnmetAction: "readonly",
@@ -3173,63 +3162,58 @@ describe("FastForm Validation - rule normalization forms", () => {
     assert.strictEqual(ff.validateAndCommit("a", "bad"), false)
   })
 
-  it("should warn and ignore unknown string validators", async () => {
+  it("should warn and ignore unknown string validators", async (t) => {
     const warnings = []
-    const restore = mock.method(console, "warn", (m) => warnings.push(String(m)))
-    try {
-      ff.render({
-        schema: [{ fields: [{ type: "text", key: "a" }] }],
-        data: {},
-        rules: { a: "no_such_validator" },
-      })
-      assert.ok(warnings.some(w => w.includes("Validator 'no_such_validator' not found")))
-      // Compiled entry with all-undefined rules is dropped entirely:
-      assert.strictEqual(ff.getApi("validation").getRules("a"), undefined)
-    } finally {
-      restore.mock.restore()
-    }
+    t.mock.method(console, "warn", (m) => warnings.push(String(m)))
+    ff.render({
+      schema: [{ fields: [{ type: "text", key: "a" }] }],
+      data: {},
+      rules: { a: "no_such_validator" },
+    })
+    assert.ok(warnings.some(w => w.includes("Validator 'no_such_validator' not found")))
+    // Compiled entry with all-undefined rules is dropped entirely:
+    assert.strictEqual(ff.getApi("validation").getRules("a"), undefined)
   })
 
-  it("should warn and ignore unknown validator factory names", async () => {
+  it("should warn and ignore unknown validator factory names", async (t) => {
     const warnings = []
-    const restore = mock.method(console, "warn", (m) => warnings.push(String(m)))
-    try {
-      ff.render({
-        schema: [{ fields: [{ type: "text", key: "a" }] }],
-        data: {},
-        rules: { a: { name: "noFactory", args: 1 } },
-      })
-      assert.ok(warnings.some(w => w.includes("Validator Factory 'noFactory' not found")))
-    } finally {
-      restore.mock.restore()
-    }
+    t.mock.method(console, "warn", (m) => warnings.push(String(m)))
+    ff.render({
+      schema: [{ fields: [{ type: "text", key: "a" }] }],
+      data: {},
+      rules: { a: { name: "noFactory", args: 1 } },
+    })
+    assert.ok(warnings.some(w => w.includes("Validator Factory 'noFactory' not found")))
   })
 
-  it("should report errors from failing validator factories via console.error", async () => {
+  it("should report errors from failing validator factories via console.error", async (t) => {
     const errors = []
-    const restoreWarn = mock.method(console, "warn", () => {})
-    const restoreErr = mock.method(console, "error", (m) => errors.push(String(m)))
-    try {
-      ff.render({
-        schema: [{ fields: [{ type: "text", key: "a" }] }],
-        data: {},
-        rules: { a: { name: "pattern" /* factory expects a RegExp with .test */ } },
-        validators: { boom: () => { throw new Error("factory exploded") } },
-      })
-      // pattern() with no arg returns a rule fn whose .test on undefined throws at runtime,
-      // not compile time — compile-level factory failure needs a throwing factory:
-      ff.clear()
-      ff.render({
-        schema: [{ fields: [{ type: "text", key: "a" }] }],
-        data: {},
-        rules: { a: { name: "boom" } },
-        validators: { boom: () => { throw new Error("factory exploded") } },
-      })
-      assert.ok(errors.some(e => e.includes("Failed to compile validator 'boom'")))
-    } finally {
-      restoreWarn.mock.restore()
-      restoreErr.mock.restore()
-    }
+    t.mock.method(console, "warn", () => void 0)
+    t.mock.method(console, "error", (m) => errors.push(String(m)))
+    ff.render({
+      schema: [{ fields: [{ type: "text", key: "a" }] }],
+      data: {},
+      rules: { a: { name: "pattern" /* factory expects a RegExp with .test */ } },
+      validators: {
+        boom: () => {
+          throw new Error("factory exploded")
+        },
+      },
+    })
+    // pattern() with no arg returns a rule fn whose .test on undefined throws at runtime,
+    // not compile time — compile-level factory failure needs a throwing factory:
+    ff.clear()
+    ff.render({
+      schema: [{ fields: [{ type: "text", key: "a" }] }],
+      data: {},
+      rules: { a: { name: "boom" } },
+      validators: {
+        boom: () => {
+          throw new Error("factory exploded")
+        },
+      },
+    })
+    assert.ok(errors.some(e => e.includes("Failed to compile validator 'boom'")))
   })
 })
 
@@ -3253,14 +3237,13 @@ describe("FastForm Validation - validator registry (FastForm.validator)", () => 
     assert.throws(() => FastForm.validator.register("bad", { x: 1 }), /must be a function/)
   })
 
-  it("should warn when overwriting an existing validator", () => {
+  it("should warn when overwriting an existing validator", (t) => {
     const warnings = []
-    const restore = mock.method(console, "warn", (m) => warnings.push(String(m)))
+    t.mock.method(console, "warn", (m) => warnings.push(String(m)))
     try {
       FastForm.validator.register("required", () => true)
       assert.ok(warnings.some(w => w.includes("Overwriting validator for 'required'")))
     } finally {
-      restore.mock.restore()
       // NOTE: 'required' is now overwritten for the rest of this test process.
       // Restore the original immediately to avoid poisoning later tests:
       FastForm.validator.register("required", ({ value }) => {
@@ -3729,18 +3712,18 @@ describe("FastForm DSL Engine - preset / presetFor", () => {
     ff.render({ schema: [], data: {} })
     const { preset, presetFor } = ff.dsl.Extend
 
-    assert.throws(() => preset("Key", () => {}), /reserved standard DSL property/)   // capitalize("key")==="Key"
-    assert.throws(() => preset("Fields", () => {}), /reserved/)
-    assert.throws(() => preset(123, () => {}), TypeError)
+    assert.throws(() => preset("Key", () => void 0), /reserved standard DSL property/)   // capitalize("key")==="Key"
+    assert.throws(() => preset("Fields", () => void 0), /reserved/)
+    assert.throws(() => preset(123, () => void 0), TypeError)
 
-    preset("Once", () => {})
-    assert.throws(() => preset("Once", () => {}), /already registered in this sandbox/)
-    assert.throws(() => presetFor("text", "Once", () => {}), /already registered globally/)
+    preset("Once", () => void 0)
+    assert.throws(() => preset("Once", () => void 0), /already registered in this sandbox/)
+    assert.throws(() => presetFor("text", "Once", () => void 0), /already registered globally/)
 
-    presetFor("text", "Typed", () => {})
-    assert.throws(() => presetFor("text", "Typed", () => {}), /already registered in this sandbox/)
-    assert.doesNotThrow(() => presetFor("switch", "Typed", () => {}), "Different field protos may reuse the same preset name")
-    assert.throws(() => presetFor("no_such_type", "X", () => {}), /does not exist/)
+    presetFor("text", "Typed", () => void 0)
+    assert.throws(() => presetFor("text", "Typed", () => void 0), /already registered in this sandbox/)
+    assert.doesNotThrow(() => presetFor("switch", "Typed", () => void 0), "Different field protos may reuse the same preset name")
+    assert.throws(() => presetFor("no_such_type", "X", () => void 0), /does not exist/)
   })
 })
 
@@ -3794,12 +3777,14 @@ describe("FastForm DSL Engine - PropResolvers normalization", () => {
 
   it("When.follow / $follow array form should make a field depend on another field's availability", async () => {
     ff.render({
-      schema: [{ fields: [
+      schema: [{
+        fields: [
           { type: "switch", key: "gate" },
           { type: "text", key: "a", dependencies: { gate: true } },          // a available only when gate===true
           { type: "text", key: "b", dependencies: { $follow: "a" } },        // b follows a's availability
           { type: "text", key: "c", dependencies: { $follow: ["a", "gate"] } }, // array form: all must be available
-        ]}],
+        ],
+      }],
       data: { gate: false },
       fieldDependencyUnmetAction: "hide",
     })
@@ -4038,6 +4023,170 @@ describe("FastForm Feature_CollapsibleBox", () => {
     const box = ff.form.querySelector(`.box-container[data-box="box1"]`)
     box.querySelector(".title").dispatchEvent(new window.Event("click", { bubbles: true }))
     assert.strictEqual(box.classList.contains("collapsed"), false, "Title clicks should be inert when the feature is disabled")
+  })
+
+  it("should apply the 'collapsed' class on render for boxes with collapsed: true and a title", async () => {
+    ff.render({
+      schema: [
+        { id: "box1", title: "Collapsed Group", collapsed: true, fields: [{ type: "text", key: "f1" }] },
+        { id: "box2", title: "Normal Group", fields: [] },
+      ],
+      data: {},
+      collapsibleBox: true,
+    })
+    await flushMicrotasks()
+
+    const box1 = ff.form.querySelector(`.box-container[data-box="box1"]`)
+    const box2 = ff.form.querySelector(`.box-container[data-box="box2"]`)
+    assert.ok(box1.classList.contains("collapsed"), "Box with collapsed: true should start collapsed")
+    assert.strictEqual(box2.classList.contains("collapsed"), false, "Box without collapsed should start expanded")
+  })
+
+  it("should fail open (stay expanded) when collapsed: true but the box has no title", async () => {
+    ff.render({
+      schema: [{ id: "box1", collapsed: true, fields: [{ type: "text", key: "f1" }] }],
+      data: {},
+      collapsibleBox: true,
+    })
+    await flushMicrotasks()
+
+    const box = ff.form.querySelector(`.box-container[data-box="box1"]`)
+    assert.strictEqual(box.classList.contains("collapsed"), false, "Collapsed box without a title has no expand handle and must remain visible")
+  })
+
+  it("should not apply initial collapsed state when collapsibleBox is false", async () => {
+    ff.render({
+      schema: [{ id: "box1", title: "Group", collapsed: true, fields: [] }],
+      data: {},
+      collapsibleBox: false,
+    })
+    await flushMicrotasks()
+
+    const box = ff.form.querySelector(`.box-container[data-box="box1"]`)
+    assert.strictEqual(box.classList.contains("collapsed"), false, "collapsed should be inert when the feature is disabled")
+  })
+
+  it("should support .Collapsed() on Group via DSL", async () => {
+    ff.render({
+      schema: ({ Group, Controls }) => [
+        Group("Advanced", Controls.Text("f1")).Collapsed(true),
+      ],
+      data: {},
+      collapsibleBox: true,
+    })
+    await flushMicrotasks()
+
+    assert.strictEqual(ff.options.schema[0].collapsed, true, "Collapsed(true) should set collapsed on the box")
+    const box = ff.form.querySelector(`.box-container[data-box="${ff.options.schema[0].id}"]`)
+    assert.ok(box.classList.contains("collapsed"), "Box should render collapsed")
+  })
+
+  it("should support .Collapsed() on block controls, using .Label() as the box title", async () => {
+    ff.render({
+      schema: ({ Controls }) => [
+        Controls.Code("script").Label("Post Script").Collapsed(true),
+      ],
+      data: {},
+      collapsibleBox: true,
+    })
+    await flushMicrotasks()
+
+    const compiled = ff.options.schema[0]
+    assert.strictEqual(compiled.collapsed, true)
+    assert.strictEqual(compiled.title, "Post Script", "Label should map to box.title via MAP_KEYS")
+    const box = ff.form.querySelector(`.box-container[data-box="${compiled.id}"]`)
+    assert.ok(box.classList.contains("collapsed"), "Block control's own box should render collapsed")
+  })
+
+  it("should not expose .Collapsed() on inline controls", async () => {
+    ff.render({ schema: [], data: {} })
+    assert.throws(
+      () => ff.dsl.define(d => d.Group(d.Controls.Text("a").Collapsed(true))),
+      /not a function|TypeError/,
+      "Collapsed must not exist on INLINE field builders",
+    )
+  })
+
+  it("should silently drop collapsed when a collapsed field is placed inside a Group", async () => {
+    ff.render({
+      schema: ({ Group, Controls }) => [
+        Group("Outer", Controls.Code("script").Collapsed(true)),
+      ],
+      data: {},
+      collapsibleBox: true,
+    })
+    await flushMicrotasks()
+
+    const outer = ff.options.schema[0]
+    assert.strictEqual(outer.collapsed, undefined, "collapsed is an OUTER prop and is dropped by asField(), consistent with other box props")
+    const box = ff.form.querySelector(`.box-container[data-box="${outer.id}"]`)
+    assert.strictEqual(box.classList.contains("collapsed"), false)
+  })
+
+  it("should expose a collapse API supporting collapse/expand/toggle/isCollapsed by box id, control key, and element", async () => {
+    ff.render({
+      schema: [{ id: "box1", title: "Group", fields: [{ type: "text", key: "inner" }] }],
+      data: {},
+      collapsibleBox: true,
+    })
+    await flushMicrotasks()
+
+    const api = ff.getApi("collapse")
+    const box = ff.form.querySelector(`.box-container[data-box="box1"]`)
+    const control = ff.form.querySelector(`[data-control="inner"]`)
+
+    api.collapse("box1")
+    assert.ok(box.classList.contains("collapsed"), "collapse() should resolve a box id")
+    assert.strictEqual(api.isCollapsed("box1"), true)
+
+    api.expand("inner")
+    assert.strictEqual(box.classList.contains("collapsed"), false, "expand() should resolve a control key to its containing box")
+
+    api.toggle(control)
+    assert.ok(box.classList.contains("collapsed"), "toggle() should resolve a DOM element via closestBox")
+
+    api.expand(["box1"])
+    assert.strictEqual(box.classList.contains("collapsed"), false, "API should accept arrays")
+    assert.strictEqual(api.isCollapsed("nonexistent"), false, "Unresolvable targets should report not-collapsed")
+  })
+
+  it("should throw at compile time when collapsedWithoutTitle is 'throw'", async () => {
+    assert.throws(
+      () => ff.render({
+        schema: [{ id: "box1", collapsed: true, fields: [] }],
+        data: {},
+        collapsibleBox: true,
+        collapsedWithoutTitle: "throw",
+      }),
+      /collapsed but has no title/,
+      "Strict mode should reject collapsed boxes without a title",
+    )
+  })
+
+  it("should warn but still render when collapsedWithoutTitle is 'warn'", async (t) => {
+    const warnings = []
+    t.mock.method(console, "warn", (msg) => warnings.push(msg))
+    ff.render({
+      schema: [{ id: "box1", collapsed: true, fields: [{ type: "text", key: "f1" }] }],
+      data: {},
+      collapsibleBox: true,
+      collapsedWithoutTitle: "warn",
+    })
+    await flushMicrotasks()
+
+    assert.strictEqual(warnings.length, 1, "Should emit exactly one warning")
+    assert.ok(warnings[0].includes("box1"), "Warning should identify the offending box")
+    const box = ff.form.querySelector(`.box-container[data-box="box1"]`)
+    assert.strictEqual(box.classList.contains("collapsed"), false, "Warn mode should still fail open")
+  })
+
+  it("should not validate when collapsibleBox is false even under 'throw' mode", async () => {
+    assert.doesNotThrow(() => ff.render({
+      schema: [{ id: "box1", collapsed: true, fields: [] }],
+      data: {},
+      collapsibleBox: false,
+      collapsedWithoutTitle: "throw",
+    }), "Validation must be gated by options.collapsibleBox to avoid false positives")
   })
 })
 
@@ -4282,24 +4431,20 @@ describe("FastForm Watchers Engine - Comparison Evaluators", () => {
     assert.strictEqual(met, false, "null should not satisfy $typeof 'object' despite typeof null === 'object'")
   })
 
-  it("should warn and return unmet for unknown comparison operators", async () => {
+  it("should warn and return unmet for unknown comparison operators", async (t) => {
     const warnings = []
-    const restore = mock.method(console, "warn", (msg) => warnings.push(String(msg)))
-    try {
-      let met = null
-      ff.render({
-        schema: [{ fields: [{ type: "text", key: "x" }] }],
-        data: { x: "a" },
-        watchers: {
-          w: { triggers: ["x"], affects: [], when: { x: { $nonexistentOp: "a" } }, effect: (m) => met = m },
-        },
-      })
-      await flushMicrotasks()
-      assert.strictEqual(met, false, "Unknown operator should evaluate as unmet")
-      assert.ok(warnings.some(w => w.includes("Unknown comparison operator")), "Should warn about the unknown operator")
-    } finally {
-      restore.mock.restore()
-    }
+    t.mock.method(console, "warn", (msg) => warnings.push(String(msg)))
+    let met = null
+    ff.render({
+      schema: [{ fields: [{ type: "text", key: "x" }] }],
+      data: { x: "a" },
+      watchers: {
+        w: { triggers: ["x"], affects: [], when: { x: { $nonexistentOp: "a" } }, effect: (m) => met = m },
+      },
+    })
+    await flushMicrotasks()
+    assert.strictEqual(met, false, "Unknown operator should evaluate as unmet")
+    assert.ok(warnings.some(w => w.includes("Unknown comparison operator")), "Should warn about the unknown operator")
   })
 })
 
@@ -4381,24 +4526,20 @@ describe("FastForm Watchers Engine - $meta Variables", () => {
     assert.strictEqual(seen[2].trigger, "manual_run", "$trigger should surface the payload's trigger field")
   })
 
-  it("should warn and evaluate false when $meta references an unknown meta variable", async () => {
+  it("should warn and evaluate false when $meta references an unknown meta variable", async (t) => {
     const warnings = []
-    const restore = mock.method(console, "warn", (msg) => warnings.push(String(msg)))
-    try {
-      let met = null
-      ff.render({
-        schema: [{ fields: [{ type: "text", key: "a" }] }],
-        data: {},
-        watchers: {
-          w: { triggers: ["a"], affects: [], when: { $meta: { $bogus: true } }, effect: (m) => met = m },
-        },
-      })
-      await flushMicrotasks()
-      assert.strictEqual(met, false)
-      assert.ok(warnings.some(w => w.includes("Unknown meta")), "Should warn about unknown meta name")
-    } finally {
-      restore.mock.restore()
-    }
+    t.mock.method(console, "warn", (msg) => warnings.push(String(msg)))
+    let met = null
+    ff.render({
+      schema: [{ fields: [{ type: "text", key: "a" }] }],
+      data: {},
+      watchers: {
+        w: { triggers: ["a"], affects: [], when: { $meta: { $bogus: true } }, effect: (m) => met = m },
+      },
+    })
+    await flushMicrotasks()
+    assert.strictEqual(met, false)
+    assert.ok(warnings.some(w => w.includes("Unknown meta")), "Should warn about unknown meta name")
   })
 
   it("should allow custom meta registration via options.meta and FastForm.registerMeta", async () => {
@@ -4462,17 +4603,13 @@ describe("FastForm Watchers Engine - $updateUI Behaviors", () => {
     assert.strictEqual(el.classList.contains("plugin-common-hidden"), false)
   })
 
-  it("should warn on invalid $visibility actions (neither $set nor $toggle)", async () => {
+  it("should warn on invalid $visibility actions (neither $set nor $toggle)", async (t) => {
     const warnings = []
-    const restore = mock.method(console, "warn", (msg) => warnings.push(String(msg)))
-    try {
-      renderUIWatcher({ $then: { tgt: { $visibility: { $bogus: true } } } })
-      ff.reactiveCommit("sw", true)
-      await flushMicrotasks()
-      assert.ok(warnings.some(w => w.includes("Invalid action for '$visibility'")), "Should warn about the invalid visibility action")
-    } finally {
-      restore.mock.restore()
-    }
+    t.mock.method(console, "warn", (msg) => warnings.push(String(msg)))
+    renderUIWatcher({ $then: { tgt: { $visibility: { $bogus: true } } } })
+    ff.reactiveCommit("sw", true)
+    await flushMicrotasks()
+    assert.ok(warnings.some(w => w.includes("Invalid action for '$visibility'")), "Should warn about the invalid visibility action")
   })
 
   it("should apply $attributes $set and $remove", async () => {
@@ -4548,70 +4685,62 @@ describe("FastForm Watchers Engine - $updateUI Behaviors", () => {
     assert.strictEqual(el.customProp, undefined, "$remove should set the property to undefined")
   })
 
-  it("should warn for unknown UI effect groups and resolve nothing for unknown targets", async () => {
+  it("should warn for unknown UI effect groups and resolve nothing for unknown targets", async (t) => {
     const warnings = []
-    const restore = mock.method(console, "warn", (msg) => warnings.push(String(msg)))
-    try {
-      ff.render({
-        schema: [{ fields: [{ type: "switch", key: "sw" }, { type: "text", key: "tgt" }] }],
-        data: { sw: false },
-        watchers: {
-          w: {
-            triggers: ["sw"],
-            when: { sw: true },
-            effect: {
-              $updateUI: {
-                $then: {
-                  tgt: { $bogusGroup: { $set: {} } },          // unknown group -> warn
-                  missingTarget: { $classes: { $add: "x" } },  // unresolvable target -> silent skip
-                },
+    t.mock.method(console, "warn", (msg) => warnings.push(String(msg)))
+    ff.render({
+      schema: [{ fields: [{ type: "switch", key: "sw" }, { type: "text", key: "tgt" }] }],
+      data: { sw: false },
+      watchers: {
+        w: {
+          triggers: ["sw"],
+          when: { sw: true },
+          effect: {
+            $updateUI: {
+              $then: {
+                tgt: { $bogusGroup: { $set: {} } },          // unknown group -> warn
+                missingTarget: { $classes: { $add: "x" } },  // unresolvable target -> silent skip
               },
             },
           },
         },
-      })
-      ff.reactiveCommit("sw", true)
-      await flushMicrotasks()
-      assert.ok(warnings.some(w => w.includes("Unknown UI effect group '$bogusGroup'")))
-    } finally {
-      restore.mock.restore()
-    }
+      },
+    })
+    ff.reactiveCommit("sw", true)
+    await flushMicrotasks()
+    assert.ok(warnings.some(w => w.includes("Unknown UI effect group '$bogusGroup'")))
   })
 })
 
 describe("FastForm Watchers Engine - Execution Semantics", () => {
   beforeEach(() => ff.clear())
 
-  it("should warn (not throw) and still run both sides of a cycle when allowCircularDependencies is true", async () => {
+  it("should warn (not throw) and still run both sides of a cycle when allowCircularDependencies is true", async (t) => {
     const warnings = []
-    const restore = mock.method(console, "warn", (msg) => warnings.push(String(msg)))
-    try {
-      const order = []
-      ff.render({
-        schema: [{ fields: [{ type: "text", key: "a" }, { type: "text", key: "b" }] }],
-        data: { a: "", b: "" },
-        allowCircularDependencies: true,
-        watchers: {
-          w1: {
-            triggers: ["a"], affects: ["b"], effect: (m, ctx) => {
-              order.push("w1")
-              m && ctx.setValue("b", "from-w1")
-            },
-          },
-          w2: {
-            triggers: ["b"], affects: ["a"], effect: (m, ctx) => {
-              order.push("w2")
-              m && ctx.setValue("a", "from-w2")
-            },
+    t.mock.method(console, "warn", (msg) => warnings.push(String(msg)))
+    const order = []
+    ff.render({
+      schema: [{ fields: [{ type: "text", key: "a" }, { type: "text", key: "b" }] }],
+      data: { a: "", b: "" },
+      allowCircularDependencies: true,
+      watchers: {
+        w1: {
+          triggers: ["a"], affects: ["b"], effect: (m, ctx) => {
+            order.push("w1")
+            m && ctx.setValue("b", "from-w1")
           },
         },
-      })
-      await flushMicrotasks()
-      assert.ok(warnings.some(w => w.includes("Circular dependency detected")), "Cycle should be logged as a warning")
-      assert.ok(order.includes("w1") && order.includes("w2"), "Cyclic watchers should still execute after the non-cyclic part")
-    } finally {
-      restore.mock.restore()
-    }
+        w2: {
+          triggers: ["b"], affects: ["a"], effect: (m, ctx) => {
+            order.push("w2")
+            m && ctx.setValue("a", "from-w2")
+          },
+        },
+      },
+    })
+    await flushMicrotasks()
+    assert.ok(warnings.some(w => w.includes("Circular dependency detected")), "Cycle should be logged as a warning")
+    assert.ok(order.includes("w1") && order.includes("w2"), "Cyclic watchers should still execute after the non-cyclic part")
   })
 
   it("should queue watchers triggered mid-execution into the next batch (re-entrancy safety)", async () => {
@@ -4709,25 +4838,21 @@ describe("FastForm Watchers Engine - Normalization & Registration", () => {
     assert.ok(watchers.has("anonymous_watcher_2"), "Watchers without key/name should get auto-generated keys")
   })
 
-  it("should warn on duplicate watcher keys in array form, last one wins", async () => {
+  it("should warn on duplicate watcher keys in array form, last one wins", async (t) => {
     const warnings = []
-    const restore = mock.method(console, "warn", (msg) => warnings.push(String(msg)))
-    try {
-      let which = null
-      ff.render({
-        schema: [{ fields: [{ type: "text", key: "a" }] }],
-        data: {},
-        watchers: [
-          { key: "dup", affects: [], effect: () => which = "first" },
-          { key: "dup", affects: [], effect: () => which = "second" },
-        ],
-      })
-      await flushMicrotasks()
-      assert.ok(warnings.some(w => w.includes("Duplicate watcher key")))
-      assert.strictEqual(which, "second", "The later watcher should overwrite the earlier")
-    } finally {
-      restore.mock.restore()
-    }
+    t.mock.method(console, "warn", (msg) => warnings.push(String(msg)))
+    let which = null
+    ff.render({
+      schema: [{ fields: [{ type: "text", key: "a" }] }],
+      data: {},
+      watchers: [
+        { key: "dup", affects: [], effect: () => which = "first" },
+        { key: "dup", affects: [], effect: () => which = "second" },
+      ],
+    })
+    await flushMicrotasks()
+    assert.ok(warnings.some(w => w.includes("Duplicate watcher key")))
+    assert.strictEqual(which, "second", "The later watcher should overwrite the earlier")
   })
 
   it("should throw TypeError in strict mode when a function 'when' lacks a 'triggers' array", () => {
@@ -4741,27 +4866,23 @@ describe("FastForm Watchers Engine - Normalization & Registration", () => {
     }, /missing the 'triggers' array/)
   })
 
-  it("should only warn (not throw) by default when function 'when' lacks 'triggers', and never fire on data changes", async () => {
+  it("should only warn (not throw) by default when function 'when' lacks 'triggers', and never fire on data changes", async (t) => {
     const warnings = []
-    const restore = mock.method(console, "warn", (msg) => warnings.push(String(msg)))
-    try {
-      let count = 0
-      ff.render({
-        schema: [{ fields: [{ type: "text", key: "a" }] }],
-        data: {},
-        watchers: {
-          w: { affects: [], when: () => true, effect: () => count++ },
-        },
-      })
-      await flushMicrotasks()
-      assert.ok(warnings.some(w => w.includes("missing the 'triggers' array")))
-      const mountCount = count // runs at mount via executeAll
-      ff.reactiveCommit("a", "x")
-      await flushMicrotasks()
-      assert.strictEqual(count, mountCount, "Without triggers, the watcher cannot be invoked by data changes")
-    } finally {
-      restore.mock.restore()
-    }
+    t.mock.method(console, "warn", (msg) => warnings.push(String(msg)))
+    let count = 0
+    ff.render({
+      schema: [{ fields: [{ type: "text", key: "a" }] }],
+      data: {},
+      watchers: {
+        w: { affects: [], when: () => true, effect: () => count++ },
+      },
+    })
+    await flushMicrotasks()
+    assert.ok(warnings.some(w => w.includes("missing the 'triggers' array")))
+    const mountCount = count // runs at mount via executeAll
+    ff.reactiveCommit("a", "x")
+    await flushMicrotasks()
+    assert.strictEqual(count, mountCount, "Without triggers, the watcher cannot be invoked by data changes")
   })
 
   it("should register new watchers at runtime via watchers.register and trigger them manually", async () => {
@@ -4782,19 +4903,15 @@ describe("FastForm Watchers Engine - Normalization & Registration", () => {
     assert.strictEqual(ran, 1, "trigger() on an unknown key should be a no-op")
   })
 
-  it("should warn when watchers.register overwrites an existing watcher key", async () => {
+  it("should warn when watchers.register overwrites an existing watcher key", async (t) => {
     const warnings = []
-    const restore = mock.method(console, "warn", (msg) => warnings.push(String(msg)))
-    try {
-      ff.render({ schema: [{ fields: [{ type: "text", key: "a" }] }], data: {} })
-      const api = ff.getApi("watchers")
-      const w = { affects: [], effect: () => undefined }
-      api.register("k", w)
-      api.register("k", w)
-      assert.ok(warnings.some(x => x.includes("Watcher \"k\" already exists")))
-    } finally {
-      restore.mock.restore()
-    }
+    t.mock.method(console, "warn", (msg) => warnings.push(String(msg)))
+    ff.render({ schema: [{ fields: [{ type: "text", key: "a" }] }], data: {} })
+    const api = ff.getApi("watchers")
+    const w = { affects: [], effect: () => undefined }
+    api.register("k", w)
+    api.register("k", w)
+    assert.ok(warnings.some(x => x.includes("Watcher \"k\" already exists")))
   })
 })
 
@@ -4865,16 +4982,12 @@ describe("FastForm Watchers Engine - Static Registration APIs", () => {
     assert.strictEqual(met, true, "collectTriggers should have wired s1/s2 as triggers")
   })
 
-  it("should warn when overwriting a registered evaluator/meta", () => {
+  it("should warn when overwriting a registered evaluator/meta", (t) => {
     const warnings = []
-    const restore = mock.method(console, "warn", (msg) => warnings.push(String(msg)))
-    try {
-      FastForm.registerMeta("$dev", () => false)          // overwrite builtin
-      FastForm.registerComparisonEvaluator("$eq", { evaluate: (a, e) => a === e }) // overwrite builtin
-      assert.strictEqual(warnings.length, 2)
-      assert.ok(warnings.every(w => w.includes("Overwriting")))
-    } finally {
-      restore.mock.restore()
-    }
+    t.mock.method(console, "warn", (msg) => warnings.push(String(msg)))
+    FastForm.registerMeta("$dev", () => false)          // overwrite builtin
+    FastForm.registerComparisonEvaluator("$eq", { evaluate: (a, e) => a === e }) // overwrite builtin
+    assert.strictEqual(warnings.length, 2)
+    assert.ok(warnings.every(w => w.includes("Overwriting")))
   })
 })

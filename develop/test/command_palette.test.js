@@ -336,7 +336,8 @@ describe("Service", () => {
     assert.deepStrictEqual(items.map(i => i.title), ["P1", "P2"])
   })
 
-  it("fetchItems does not propagate a rejection when a provider's fetch throws", async () => {
+  it("fetchItems does not propagate a rejection when a provider's fetch throws", async (t) => {
+    const errSpy = t.mock.method(console, "error", () => undefined)
     instance.registerProviders({
       prefix: ">", fetch: async () => {
         throw new Error("boom")
@@ -344,6 +345,7 @@ describe("Service", () => {
     })
     const items = await instance.service.fetchItems(">")
     assert.strictEqual(items.length, 0)
+    assert.equal(errSpy.mock.callCount(), 1)
   })
 
   it("parseKeywords deduplicates keywords", () => {
@@ -637,7 +639,7 @@ describe("CommandPalettePlugin - show/hide/call/_search", () => {
     assert.strictEqual(instance.state.items[0].title, "Second Result")
   })
 
-  it("_search catches a rejected fetchItems and resets items to [] when still the current session", async () => {
+  it("_search catches a rejected fetchItems and resets items to [] when still the current session", async (t) => {
     instance = makeInstance()
     instance.init()
     instance.process()
@@ -648,20 +650,14 @@ describe("CommandPalettePlugin - show/hide/call/_search", () => {
         throw new Error("fail")
       },
     })
-    const originalError = console.error
-    let loggedArgs = null
-    console.error = (...args) => loggedArgs = args
-    try {
-      await instance._search("x")
-    } finally {
-      console.error = originalError
-    }
-    assert.ok(loggedArgs)
+    const errSpy = t.mock.method(console, "error", () => undefined)
+    await instance._search("x")
+    assert.equal(errSpy.mock.callCount(), 1)
     assert.deepStrictEqual(instance.state.items, [])
     assert.strictEqual(instance.state.loading, false)
   })
 
-  it("_search does not clobber newer state when a stale error resolves after a newer search started", async () => {
+  it("_search does not clobber newer state when a stale error resolves after a newer search started", async (t) => {
     instance = makeInstance()
     instance.init()
     instance.process()
@@ -678,17 +674,13 @@ describe("CommandPalettePlugin - show/hide/call/_search", () => {
         return Promise.resolve([{ title: "Fresh" }])
       },
     })
-    const originalError = console.error
-    console.error = () => undefined
-    try {
-      const firstSearch = instance._search("first")
-      const secondSearch = instance._search("second")
-      await secondSearch
-      rejectFirst(new Error("stale failure"))
-      await firstSearch.catch(() => undefined)
-    } finally {
-      console.error = originalError
-    }
+    const errSpy = t.mock.method(console, "error", () => undefined)
+    const firstSearch = instance._search("first")
+    const secondSearch = instance._search("second")
+    await secondSearch
+    rejectFirst(new Error("stale failure"))
+    await firstSearch.catch(() => undefined)
+    assert.equal(errSpy.mock.callCount(), 1)
     assert.strictEqual(instance.state.items.length, 1)
     assert.strictEqual(instance.state.items[0].title, "Fresh")
   })
