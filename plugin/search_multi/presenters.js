@@ -244,8 +244,7 @@ const getGrammarModal = ({ i18n, utils, searcher }) => {
         Controls.Switch("textStyle").Label(t("modal.playground.textStyle")).ShowIf(When.ne("presentation", PRESENT.ast)),
         Controls.Switch("translate").Label(t("modal.playground.translate")).ShowIf(When.follow("textStyle")),
       ),
-      Controls.Action("_grammar_box_visible").Label(t("modal.grammar.title")).ActionType("toggle"),
-      Controls.Code("grammar").Readonly(true).ShowIf(When.true("_grammar_box_visible")),
+      Controls.Code("grammar").Label(t("modal.grammar.title")).Readonly(true).Collapsed(true),
     ]
 
     const _to = async (expression, callback) => {
@@ -265,7 +264,7 @@ const getGrammarModal = ({ i18n, utils, searcher }) => {
         grammar: searcher.getGrammar(),
         expression: `h2:"foo bar"  ( linenum<200 | blockcodelang=java | abc )  -file:/baz/`,
         presentation: PRESENT.graph, direction: "LR", textStyle: true, translate: true,
-        _displayAST: "", _displayGraph: { hintDetail: "" }, _displayText: { hintDetail: "" }, _grammar_box_visible: false,
+        _displayAST: "", _displayGraph: { hintDetail: "" }, _displayText: { hintDetail: "" },
       },
       rules: { expression: "required" },
       watchers: [{
@@ -293,7 +292,6 @@ const getGrammarModal = ({ i18n, utils, searcher }) => {
           }
         },
       }],
-      collapsibleBox: false,
     })
   }
 }

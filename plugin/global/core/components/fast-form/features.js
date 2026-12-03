@@ -111,18 +111,6 @@ const Feature_DSLEngine = (() => {
       assign: () => null,
       transfer: () => null,
     },
-    COLLAPSIBLE: {
-      assign: (box, innerField, propKey, arg) => {
-        if (arg === false) return
-        box.collapsed = true
-        box.title = typeof arg === "string" ? arg : innerField.key
-      },
-      transfer: (box) => {
-        if (box.collapsed) {
-          throw new Error(`[DSLEngine] "Collapsed" cannot be applied to a field inside a Group`)
-        }
-      },
-    },
     MAP_KEYS: (outerKey, innerKey) => ({
       assign: (box, innerField, propKey, propVal) => box[outerKey] = propVal,
       transfer: (box, innerField) => {
@@ -387,7 +375,7 @@ const Feature_StandardDSL = {
     }
     const engine = form.dslEngine()
     const { createDefine, defineBox, defineField, When, PropResolvers } = engine
-    const { INNER, SCHEMA, NONE, COLLAPSIBLE, TABS, TAB_APPEND, MERGE_INNER, FALLBACK_ON_TRANSFER, WITH_SIDE_EFFECT, TOOLTIP } = PropResolvers
+    const { OUTER, INNER, SCHEMA, NONE, TABS, TAB_APPEND, MERGE_INNER, FALLBACK_ON_TRANSFER, WITH_SIDE_EFFECT, TOOLTIP } = PropResolvers
 
     const convertToUnit = WITH_SIDE_EFFECT((box, innerField) => {
       if (innerField.type === "number") innerField.type = "unit"
@@ -400,7 +388,7 @@ const Feature_StandardDSL = {
     const LIMITS = { minItems: INNER, maxItems: INNER }
 
     const INLINE = { tooltip: TOOLTIP("INNER"), isBlockLayout: INNER, label: INNER }
-    const BLOCK = { tooltip: TOOLTIP("SHARED"), isBlockLayout: FALLBACK_ON_TRANSFER(false), collapsed: COLLAPSIBLE }
+    const BLOCK = { tooltip: TOOLTIP("SHARED"), isBlockLayout: FALLBACK_ON_TRANSFER(false), collapsed: OUTER }
 
     const INLINE_INPUT = { ...INLINE, ...STATE }
     const INLINE_TEXT = { ...INLINE_INPUT, ...PLACEHOLDER }
@@ -537,15 +525,14 @@ const Feature_DefaultKeybindings = {
 const Feature_CollapsibleBox = {
   featureOptions: {
     collapsibleBox: true,
+    collapsedWithoutTitle: "warn",  // ignore | warn | throw
   },
   configure: ({ form, hooks, options, registerApi }) => {
-    const resolveBox = target => {
-      const lo = options.layout
-      const formEl = form.getFormEl()
-      return target instanceof Element
-        ? lo.closestBox(target)
-        : lo.findBox(target, formEl) || lo.closestBox(lo.findControl(target, formEl))
-    }
+    const lo = options.layout
+    const formEl = form.getFormEl()
+    const resolveBox = target => target instanceof Element
+      ? lo.closestBox(target)
+      : lo.findBox(target, formEl) || lo.closestBox(lo.findControl(target, formEl))
     const eachBox = (targets, fn) => (Array.isArray(targets) ? targets : [targets]).map(resolveBox).filter(Boolean).forEach(fn)
 
     const api = {
@@ -558,7 +545,7 @@ const Feature_CollapsibleBox = {
     registerApi("collapse", api)
 
     hooks.on("onRender", () => {
-      form.getFormEl().classList.toggle("feature-collapsible-box", options.collapsibleBox)
+      formEl.classList.toggle("feature-collapsible-box", options.collapsibleBox)
       if (options.collapsibleBox) {
         form.traverseBoxes(box => {
           if (box.collapsed && box.title) api.collapse(box.id)
@@ -567,6 +554,15 @@ const Feature_CollapsibleBox = {
           api.toggle(this)
         })
       }
+    })
+  },
+  compile: ({ form, options }) => {
+    if (!options.collapsibleBox || options.collapsedWithoutTitle === "ignore") return
+    form.traverseBoxes(box => {
+      if (!box.collapsed || box.title) return
+      const msg = `[FastForm] Box "${box.id}" is collapsed but has no title; it cannot be expanded.`
+      if (options.collapsedWithoutTitle === "throw") throw new Error(msg)
+      else console.warn(msg)
     })
   },
 }
