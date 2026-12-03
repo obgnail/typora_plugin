@@ -65,8 +65,10 @@ class PreferencesPlugin extends BasePlugin {
 
     this.entities.close.addEventListener("click", () => this.close())
     this.entities.menu.addEventListener("click", async ev => {
-      const item = ev.target.closest(".plugin-preferences-menu-item")
-      if (item) await this._switchMenu(item.dataset.plugin)
+      const item = ev.target.closest(this.searcher.SELECTOR.ITEM)
+      if (!item) return
+      const chip = ev.target.closest(this.searcher.SELECTOR.CHIP)
+      await this.navigateTo({ plugin: item.dataset.plugin, key: chip?.dataset.key })
     })
     this.entities.form.addEventListener("form-crud", async ev => {
       const { key, value } = ev.detail
@@ -78,12 +80,12 @@ class PreferencesPlugin extends BasePlugin {
     })
 
     this.utils.createSmartInputHandler(this.entities.searchInput, query => {
-      this.searcher.applyToMenu(query, this.entities.menu, this.entities.searchCount)
-      this._applySearch()
-      if (!query) this._scrollMenuIntoView()
+      this.applySearch(query)
+      this._scrollMenuIntoView()
     })
     this.entities.searchClear.addEventListener("click", () => {
-      this._resetSearch()
+      this.clearSearch()
+      this._scrollMenuIntoView()
       this.entities.searchInput.focus()
     })
   }
@@ -97,20 +99,19 @@ class PreferencesPlugin extends BasePlugin {
   }
 
   open = async (fixedName, revealKey) => {
-    fixedName = this._normalizeFixedName(fixedName ?? this.menuStorage.get())
+    document.activeElement.blur()
     this.utils.show(this.entities.mask)
-    this._resetSearch()
-    if (!await this._switchMenu(fixedName)) return
-    if (revealKey) {
-      $(this.entities.main).stop()
-      if (this._reveal([revealKey]) === 0) console.warn(`key "${revealKey}" not found in "${fixedName}"`)
-    }
+    this.clearSearch()
+    await this.navigateTo({
+      plugin: this._normalizeFixedName(fixedName ?? this.menuStorage.get()),
+      key: revealKey,
+    })
     requestAnimationFrame(this._scrollMenuIntoView)
   }
 
   close = () => {
     if (!this.utils.isShown(this.entities.mask)) return
-    this._resetSearch()
+    this.clearSearch()
     this.utils.hide(this.entities.mask)
     if (this._hasDialogChanged()) {
       this._setDialogState(false)
@@ -118,11 +119,26 @@ class PreferencesPlugin extends BasePlugin {
     }
   }
 
-  renewMenu = async (renewFn) => {
-    const fixedName = this._getCurrentPlugin()
-    await renewFn(fixedName)
-    await this._switchMenu(fixedName)
-    this._setDialogState(true)
+  navigateTo = async ({ plugin, key } = {}) => {
+    if (plugin !== this._getCurrentPlugin()) {
+      if (!await this._renderPlugin(plugin)) return
+    }
+    const revealed = this._applyQueryToForm(this.entities.searchInput.value.trim())
+    if (key) {
+      this._revealFields(key)
+    } else if (revealed === 0) {
+      this._scrollMainToTop()
+    }
+  }
+
+  clearSearch = () => {
+    this.entities.searchInput.value = ""
+    this.applySearch("")
+  }
+
+  applySearch = (query) => {
+    this.searcher.applyToMenu(query, this.entities.menu, this.entities.searchCount)
+    return this._applyQueryToForm(query)
   }
 
   getCurrent = async () => {
@@ -131,34 +147,34 @@ class PreferencesPlugin extends BasePlugin {
     return { fixedName, settings }
   }
 
-  _switchMenu = async (fixedName) => {
+  renewMenu = async (renewFn) => {
+    const fixedName = this._getCurrentPlugin()
+    await renewFn(fixedName)
+    await this.navigateTo({ plugin: fixedName })
+    this._setDialogState(true)
+  }
+
+  _applyQueryToForm = (query) => {
+    this.entities.form.getApi("highlight")?.highlight(query)
+    return this._revealFields(...this.searcher.keysOf(this._getCurrentPlugin(), query))
+  }
+
+  _revealFields = (...keys) => {
+    $(this.entities.main).stop()
+    return this.entities.form.getApi("reveal")?.reveal(keys) ?? 0
+  }
+
+  _renderPlugin = async (fixedName) => {
     const options = await this._getFormOptions(fixedName)
     if (!options) return false
 
     this.entities.form.dataset.plugin = fixedName
     this.entities.form.render(options)
     this.entities.title.textContent = this._getPluginName(fixedName)
-    this.entities.menu.querySelectorAll(".plugin-preferences-menu-item").forEach(e => e.classList.toggle("active", e.dataset.plugin === fixedName))
+    this.entities.menu.querySelectorAll(this.searcher.SELECTOR.ITEM).forEach(e => e.classList.toggle("active", e.dataset.plugin === fixedName))
     this.menuStorage.set(fixedName)
-
-    if (this._applySearch() === 0) this._scrollMainToTop()
     return true
   }
-
-  _applySearch = () => {
-    const plugin = this._getCurrentPlugin()
-    const query = this.entities.searchInput.value.trim()
-    this._highlight(query)
-    return this._reveal(this.searcher.keysOf(plugin, query))
-  }
-
-  _resetSearch = () => {
-    this.entities.searchInput.value = ""
-    this.entities.searchInput.dispatchEvent(new Event("input", { bubbles: true }))
-  }
-
-  _reveal = (keys) => this.entities.form.getApi("reveal")?.reveal(keys) ?? 0
-  _highlight = (kw) => this.entities.form.getApi("highlight")?.highlight(kw).count ?? 0
 
   _getFormOptions = async (fixedName) => {
     const schema = this.SCHEMAS[fixedName]
@@ -207,12 +223,12 @@ class PreferencesPlugin extends BasePlugin {
 
   _hasPlugin = (fixedName) => Object.hasOwn(this.SCHEMAS, fixedName)
   _isEnabled = (fixedName, settings) => fixedName === "global" || Boolean(settings?.ENABLE)
-  _syncMenuItem = (fixedName, settings) => this.entities.menu.querySelector(`.plugin-preferences-menu-item[data-plugin="${fixedName}"]`)?.classList.toggle("disabled", !this._isEnabled(fixedName, settings))
+  _syncMenuItem = (fixedName, settings) => this.entities.menu.querySelector(`${this.searcher.SELECTOR.ITEM}[data-plugin="${fixedName}"]`)?.classList.toggle("disabled", !this._isEnabled(fixedName, settings))
   _setDialogState = (changed = true) => this.entities.dialog.toggleAttribute("has-changed", changed)
   _hasDialogChanged = () => this.entities.dialog.hasAttribute("has-changed")
   _getCurrentPlugin = () => this.entities.form.dataset.plugin
   _scrollMainToTop = () => $(this.entities.main).animate({ scrollTop: 0 }, 300)
-  _scrollMenuIntoView = () => this.entities.menu.querySelector(".plugin-preferences-menu-item.active")?.scrollIntoView({ block: "center" })
+  _scrollMenuIntoView = () => this.entities.menu.querySelector(`${this.searcher.SELECTOR.ITEM}.active`)?.scrollIntoView({ block: "center" })
 }
 
 function getSearcher(plugin) {
@@ -221,7 +237,8 @@ function getSearcher(plugin) {
     ITEM: ".plugin-preferences-menu-item",
     LABEL: ".plugin-preferences-menu-item-label",
     TAG: ".plugin-preferences-menu-item-tag",
-    KEYS: ".plugin-preferences-menu-item-keys",
+    CHIPS: ".plugin-preferences-menu-item-chips",
+    CHIP: ".plugin-preferences-menu-item-chip",
     FIXEDNAME: ".plugin-preferences-menu-item-fixedname",
   }
   const UNSEARCHABLE_TYPES = new Set(["action", "static", "hint", "divider"])
@@ -237,7 +254,7 @@ function getSearcher(plugin) {
       <div class="${SELECTOR.LABEL.slice(1)}">${utils.escape(displayName)}</div>
       <div class="${SELECTOR.TAG.slice(1)}">${utils.escape(i18n.t("disabled"))}</div>
       <div class="${SELECTOR.FIXEDNAME.slice(1)}"></div>
-      <div class="${SELECTOR.KEYS.slice(1)}"></div>
+      <div class="${SELECTOR.CHIPS.slice(1)}"></div>
     </div>`
 
   const match = ({ fixedName, name, query }) => {
@@ -258,15 +275,17 @@ function getSearcher(plugin) {
   const textNodes = (text, regex) => regex ? text.split(regex).map((part, i) => i % 2 ? markEl(part) : part) : [text]
   const chipEls = (keys, regex) => keys.map(key => {
     const el = document.createElement("div")
+    el.className = SELECTOR.CHIP.slice(1)
+    el.dataset.key = key
     el.replaceChildren(...textNodes(key, regex))
     return el
   })
 
   const applyToItem = (itemEl, query, regex) => {
     const labelEl = itemEl.querySelector(SELECTOR.LABEL)
-    const keysEl = itemEl.querySelector(SELECTOR.KEYS)
+    const chipsEl = itemEl.querySelector(SELECTOR.CHIPS)
     const fixedNameEl = itemEl.querySelector(SELECTOR.FIXEDNAME)
-    if (!labelEl || !keysEl || !fixedNameEl) return false
+    if (!labelEl || !chipsEl || !fixedNameEl) return false
 
     const name = labelEl.textContent
     const fixedName = itemEl.dataset.plugin
@@ -276,7 +295,7 @@ function getSearcher(plugin) {
     utils.toggleInvisible(itemEl, !hit)
     labelEl.replaceChildren(...textNodes(name, nameHit ? regex : null))
     fixedNameEl.replaceChildren(...(fixedNameHit ? textNodes(fixedName, regex) : []))
-    keysEl.replaceChildren(...chipEls(matchedKeys, regex))
+    chipsEl.replaceChildren(...chipEls(matchedKeys, regex))
     return hit
   }
 
@@ -292,7 +311,7 @@ function getSearcher(plugin) {
 
   const keysOf = (fixedName, query) => match({ fixedName, query }).matchedKeys
 
-  return { menuItemHTML, applyToMenu, keysOf }
+  return { menuItemHTML, applyToMenu, keysOf, SELECTOR }
 }
 
 module.exports = {

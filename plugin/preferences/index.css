@@ -248,7 +248,7 @@
   display: block;
 }
 
-.plugin-preferences-menu-item-keys {
+.plugin-preferences-menu-item-chips {
   flex-basis: 100%;
   min-width: 0;
   display: flex;
@@ -256,17 +256,26 @@
   margin: 5px -4px -4px 0;
 }
 
-.plugin-preferences-menu-item-keys div {
+.plugin-preferences-menu-item-chip {
   font-family: ui-monospace, "SF Mono", Consolas, monospace;
   font-size: 11px;
   font-weight: 400;
   padding: 1px 6px;
+  border: 1px solid transparent;
   border-radius: 4px;
   background: var(--pref-bg-search);
   color: var(--pref-text-sub);
   max-width: 100%;
   overflow-wrap: anywhere;
   margin: 0 4px 4px 0;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.plugin-preferences-menu-item-chip:hover {
+  background: var(--pref-bg-active);
+  color: var(--pref-primary-text);
+  border-color: var(--pref-primary);
 }
 
 .plugin-preferences-highlight {
