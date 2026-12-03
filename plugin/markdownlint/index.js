@@ -1,16 +1,16 @@
 const { createLinter } = require("./linter.js")
 const { DEFAULT_VALUES, ALIAS_MAP } = require("./rule-definitions.js")
+const { SCHEMA, FIELD_RULES, FIELD_PARSERS } = require("./config-schema.js")
 
 // Rule keys may be canonical names or aliases, case-insensitive (later wins on conflict).
 // Normalize them all to canonical names upfront to simplify downstream processing.
+const normalizeRuleName = (name) => {
+  name = /^md\d{3}$/i.test(name) ? name.toUpperCase() : name.toLowerCase()
+  return ALIAS_MAP[name] ?? name
+}
+
 const normalizeConfig = (config) => {
-  return Object.fromEntries(
-    Object.entries(config).map(([name, option]) => {
-      name = /^md\d{3}$/i.test(name) ? name.toUpperCase() : name.toLowerCase()
-      name = ALIAS_MAP[name] ?? name
-      return [name, option]
-    }),
-  )
+  return Object.fromEntries(Object.entries(config).map(([name, option]) => [normalizeRuleName(name), option]))
 }
 
 class MarkdownlintPlugin extends BasePlugin {
@@ -78,7 +78,7 @@ class MarkdownlintPlugin extends BasePlugin {
 
   hotkey = () => [
     { hotkey: this.config.HOTKEY, callback: () => this.call() },
-    { hotkey: this.config.HOTKEY_FIX_LINT, callback: () => this.linter.fixAll() },
+    { hotkey: this.config.HOTKEY_FIX_LINT, callback: () => this.ACTIONS.fixAll() },
   ]
 
   html = () => {
@@ -149,70 +149,12 @@ class MarkdownlintPlugin extends BasePlugin {
         extends: cfg.extends || "",  // `extends` type is null or string. Text fields do not support null, convert it to an empty string
       }
     }
-    const getRules = () => {
-      const path = "path"
-      const required = "required"
-      const regex = "regex"
-      const word = { name: "pattern", args: [/^\w+$/] }
-      const codingLang = { name: "pattern", args: [/^[a-zA-Z0-9#+.\-]+$/] }
-      const heading = { name: "pattern", args: [/^(?:[*+?]|\^+|[#%]{1,6}\s+\S.*)$/u] }
-      const readJSON = ({ value }) => {
-        if (!value) return
-        value = this.utils.Package.Path.resolve(value)
-        const cnt = this.utils.Package.FsExtra.readJsonSync(value, { throws: false })
-        if (cnt == null) {
-          return new Error(`Read JSON file failed: ${value}`)
-        }
-      }
-      const numberOrNumberArray = ({ value }) => {
-        const isArr = Array.isArray(value)
-        if (!isArr && typeof value !== "number") {
-          return new Error(`Must be Array or Number, got ${typeof value}`)
-        }
-        if (isArr && value.length !== 6) {
-          return new Error(`The length of the Array must be 6, got ${value.length}`)
-        }
-        if (isArr && value.some(item => isNaN(item))) {
-          return new Error(`Array elements must be numbers`)
-        }
-      }
-      const each = (rules) => ({ $each: rules })
-      return {
-        "extends": [path, readJSON],
-        "MD001.front_matter_title": [required, regex],
-        "MD010.ignore_code_languages": each([required, codingLang]),
-        "MD022.lines_above": numberOrNumberArray,
-        "MD022.lines_below": numberOrNumberArray,
-        "MD025.front_matter_title": [required, regex],
-        "MD033.allowed_elements": each(required),
-        "MD033.table_allowed_elements": each(required),
-        "MD035.style": required,
-        "MD040.allowed_languages": each([required, codingLang]),
-        "MD041.front_matter_title": [required, regex],
-        "MD043.headings": each([required, heading]),
-        "MD044.names": each([required, word]),
-        "MD051.ignored_pattern": regex,
-        "MD052.ignored_labels": each(required),
-        "MD053.ignored_definitions": each(required),
-        "MD059.prohibited_texts": each(required),
-      }
-    }
-    const getParsers = () => {
-      const toNumberOrNumberArray = val => {
-        if (!isNaN(val)) {
-          return Number(val)
-        }
-        try {
-          return JSON.parse(`[${val}]`).flat()  // supports: [1,2,3] or 1,2,3
-        } catch (err) {
-          console.error(err)
-        }
-        return val
-      }
-      return {
-        "extends": val => val.trim(),
-        "MD022.lines_above": toNumberOrNumberArray,
-        "MD022.lines_below": toNumberOrNumberArray,
+    const readJSON = ({ value }) => {
+      if (!value) return
+      value = this.utils.Package.Path.resolve(value)
+      const cnt = this.utils.Package.FsExtra.readJsonSync(value, { throws: false })
+      if (cnt == null) {
+        return new Error(`Read JSON file failed: ${value}`)
       }
     }
     const getActions = () => ({
@@ -232,11 +174,11 @@ class MarkdownlintPlugin extends BasePlugin {
 
     const { response, data } = await this.utils.formDialog.modal({
       title: this.i18n.t("$option.actions.settings"),
-      schema: require("./config-schema.js"),
+      schema: SCHEMA,
       data: getData(),
       actions: getActions(),
-      rules: getRules(),
-      parsers: getParsers(),
+      rules: { extends: ["path", readJSON], ...FIELD_RULES },
+      parsers: { extends: val => val.trim(), ...FIELD_PARSERS },
     })
     if (response === 1) {
       if (data.extends === "") {

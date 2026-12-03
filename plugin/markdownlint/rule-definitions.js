@@ -1,12 +1,44 @@
 const { _t, Switch_, Integer_, Text_, Select_, Array_ } = require("./schema-builders.js")
 
+const pattern = (p) => ({ name: "pattern", args: p })
+const each = (rules) => ({ $each: rules })
+
+const required = "required"
+const regex = "regex"
+const word = pattern(/^\w+$/)
+const codingLang = pattern(/^[a-zA-Z0-9#+.\-]+$/)
+const heading = pattern(/^(?:[*+?]|\^+|[#%]{1,6}\s+\S.*)$/u)
+const intOrIntArray = ({ value }) => {
+  const isArr = Array.isArray(value)
+  if (!isArr && typeof value !== "number") {
+    return new Error(`Must be Array or Number, got ${typeof value}`)
+  }
+  if (isArr && value.length !== 6) {
+    return new Error(`The length of the Array must be 6, got ${value.length}`)
+  }
+  if (isArr && value.some(item => isNaN(item))) {
+    return new Error(`Array elements must be numbers`)
+  }
+}
+const toIntOrIntArray = val => {
+  if (!isNaN(val)) {
+    return Number(val)
+  }
+  try {
+    return JSON.parse(`[${val}]`).flat().map(e => parseInt(e, 10))  // supports: [1,2,3] or 1,2,3
+  } catch (err) {
+    console.error(err)
+  }
+  return val
+}
+
 // `fields: null` => rendered as a plain on/off switch (no configurable options).
 const RULES = {
   MD001: {
     aliases: ["heading-increment"],
     groups: ["headings"],
     default: { front_matter_title: "^\\s*title\\s*[:=]" },
-    fields: [Text_("front_matter_title")],
+    fields: [Text_("front_matter_title", { rules: [required, regex] })],
   },
   MD003: {
     aliases: ["heading-style"],
@@ -54,7 +86,7 @@ const RULES = {
     fields: [
       Integer_("spaces_per_tab", { min: 1 }),
       Switch_("code_blocks"),
-      Array_("ignore_code_languages", { dependsOn: { code_blocks: true } }),
+      Array_("ignore_code_languages", { dependsOn: { code_blocks: true }, rules: each([required, codingLang]) }),
     ],
   },
   MD011: {
@@ -129,8 +161,8 @@ const RULES = {
     default: { include_front_matter: false, lines_above: 1, lines_below: 1 },
     fields: [
       Switch_("include_front_matter"),
-      Text_("lines_above", { tooltip: _t("tooltip.numberOrArray") }),
-      Text_("lines_below", { tooltip: _t("tooltip.numberOrArray") }),
+      Text_("lines_above", { tooltip: _t("tooltip.numberOrArray"), parser: toIntOrIntArray, rules: intOrIntArray }),
+      Text_("lines_below", { tooltip: _t("tooltip.numberOrArray"), parser: toIntOrIntArray, rules: intOrIntArray }),
     ],
   },
   MD023: {
@@ -150,7 +182,7 @@ const RULES = {
     groups: ["headings"],
     default: { front_matter_title: "^\\s*title\\s*[:=]", level: 1 },
     fields: [
-      Text_("front_matter_title"),
+      Text_("front_matter_title", { rules: [required, regex] }),
       Integer_("level", { min: 1, max: 6 }),
     ],
   },
@@ -206,8 +238,8 @@ const RULES = {
     groups: ["html"],
     default: { allowed_elements: [], table_allowed_elements: [] },
     fields: [
-      Array_("allowed_elements"),
-      Array_("table_allowed_elements"),
+      Array_("allowed_elements", { rules: each(required) }),
+      Array_("table_allowed_elements", { rules: each(required) }),
     ],
   },
   MD034: {
@@ -220,7 +252,7 @@ const RULES = {
     aliases: ["hr-style"],
     groups: ["hr"],
     default: { style: "consistent" },
-    fields: [Text_("style")],
+    fields: [Text_("style", { rules: required })],
   },
   MD036: {
     aliases: ["no-emphasis-as-heading"],
@@ -252,7 +284,7 @@ const RULES = {
     default: { allowed_languages: [], language_only: false },
     fields: [
       Switch_("language_only"),
-      Array_("allowed_languages"),
+      Array_("allowed_languages", { rules: each([required, codingLang]) }),
     ],
   },
   MD041: {
@@ -261,7 +293,7 @@ const RULES = {
     default: { allow_preamble: false, front_matter_title: "^\\s*title\\s*[:=]", level: 1 },
     fields: [
       Switch_("allow_preamble"),
-      Text_("front_matter_title"),
+      Text_("front_matter_title", { rules: [required, regex] }),
       Integer_("level", { min: 1, max: 6 }),
     ],
   },
@@ -277,7 +309,7 @@ const RULES = {
     default: { headings: [], match_case: false },
     fields: [
       Switch_("match_case"),
-      Array_("headings"),
+      Array_("headings", { rules: each([required, heading]) }),
     ],
   },
   MD044: {
@@ -287,7 +319,7 @@ const RULES = {
     fields: [
       Switch_("code_blocks"),
       Switch_("html_elements"),
-      Array_("names"),
+      Array_("names", { rules: each([required, word]) }),
     ],
   },
   MD045: {
@@ -332,7 +364,7 @@ const RULES = {
     default: { ignore_case: false, ignored_pattern: "" },
     fields: [
       Switch_("ignore_case"),
-      Text_("ignored_pattern"),
+      Text_("ignored_pattern", { rules: regex }),
     ],
   },
   MD052: {
@@ -341,14 +373,14 @@ const RULES = {
     default: { ignored_labels: ["x"], shortcut_syntax: false },
     fields: [
       Switch_("shortcut_syntax"),
-      Array_("ignored_labels"),
+      Array_("ignored_labels", { rules: each(required) }),
     ],
   },
   MD053: {
     aliases: ["link-image-reference-definitions"],
     groups: ["links", "images"],
     default: { ignored_definitions: ["//"] },
-    fields: [Array_("ignored_definitions")],
+    fields: [Array_("ignored_definitions", { rules: each(required) })],
   },
   MD054: {
     aliases: ["link-image-style"],
@@ -385,7 +417,7 @@ const RULES = {
     aliases: ["descriptive-link-text"],
     groups: ["links", "accessibility"],
     default: { prohibited_texts: ["click here", "here", "link", "more"] },
-    fields: [Array_("prohibited_texts")],
+    fields: [Array_("prohibited_texts", { rules: each(required) })],
   },
   MD060: {
     aliases: ["table-column-style"],

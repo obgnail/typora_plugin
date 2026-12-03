@@ -120,12 +120,16 @@ describe("rule-definitions.js - derived views stay faithful to RULES", () => {
 })
 
 let schemaRules
+let FIELD_RULES
+let FIELD_PARSERS
 
 before(() => {
   const configSchema = proxyquire("../../plugin/markdownlint/config-schema.js", {
     "../global/core/i18n.js": { t: (_ns, key) => key ?? _ns, "@global": true },
   })
-  schemaRules = configSchema[1].fields
+  schemaRules = configSchema.SCHEMA[1].fields
+  FIELD_RULES = configSchema.FIELD_RULES
+  FIELD_PARSERS = configSchema.FIELD_PARSERS
 })
 
 describe("Rule set consistency between config-schema.js and rule-definitions.js", () => {
@@ -359,10 +363,12 @@ describe("Select_ default value membership", () => {
 })
 
 describe("config-schema.js top-level Box structure", () => {
+  const loadSchema = () => proxyquire("../../plugin/markdownlint/config-schema.js", {
+    "../global/core/i18n.js": { t: (_ns, key) => key ?? _ns, "@global": true },
+  }).SCHEMA
+
   it("configSchema has exactly 4 boxes: global configs, specific rules, rule groups, actions", () => {
-    const configSchema = proxyquire("../../plugin/markdownlint/config-schema.js", {
-      "../global/core/i18n.js": { t: (_ns, key) => key ?? _ns, "@global": true },
-    })
+    const configSchema = loadSchema()
     assert.strictEqual(configSchema.length, 4, `Expected 4 top-level boxes, got ${configSchema.length}`)
     assert.strictEqual(configSchema[0].title, undefined, "Box[0] (globalConfigs) must be an UntitledBox")
     assert.strictEqual(configSchema[3].title, undefined, "Box[3] (actions) must be an UntitledBox")
@@ -371,10 +377,7 @@ describe("config-schema.js top-level Box structure", () => {
   })
 
   it("globalConfigs box contains exactly a disabled 'default' switch and an 'extends' text field", () => {
-    const configSchema = proxyquire("../../plugin/markdownlint/config-schema.js", {
-      "../global/core/i18n.js": { t: (_ns, key) => key ?? _ns, "@global": true },
-    })
-    const fields = configSchema[0].fields
+    const fields = loadSchema()[0].fields
     assert.deepStrictEqual(fields.map(f => f.key).sort(), ["default", "extends"])
     const byKey = Object.fromEntries(fields.map(f => [f.key, f]))
     assert.strictEqual(byKey.default.type, "switch", `"default" must render as a switch`)
@@ -383,10 +386,7 @@ describe("config-schema.js top-level Box structure", () => {
   })
 
   it("ruleGroups box contains exactly one switch per group, with explain listing member rules", () => {
-    const configSchema = proxyquire("../../plugin/markdownlint/config-schema.js", {
-      "../global/core/i18n.js": { t: (_ns, key) => key ?? _ns, "@global": true },
-    })
-    const fields = configSchema[2].fields
+    const fields = loadSchema()[2].fields
     assert.deepStrictEqual(
       fields.map(f => f.key).sort(),
       [...GROUP_NAMES].sort(),
@@ -399,9 +399,7 @@ describe("config-schema.js top-level Box structure", () => {
   })
 
   it("actions box contains exactly 'viewRules' and 'restoreRules', and no action leaks into rule/group boxes", () => {
-    const configSchema = proxyquire("../../plugin/markdownlint/config-schema.js", {
-      "../global/core/i18n.js": { t: (_ns, key) => key ?? _ns, "@global": true },
-    })
+    const configSchema = loadSchema()
     const actionKeys = configSchema[3].fields.filter(f => f.type === "action").map(f => f.key).sort()
     assert.deepStrictEqual(actionKeys, ["restoreRules", "viewRules"])
     for (const boxIdx of [0, 1, 2]) {
@@ -510,19 +508,75 @@ describe("rule i18n coverage in locale files", () => {
   })
 })
 
-describe("index.js hardcoded MDxxx.field keys stay in sync with RULE_SCHEMA", () => {
-  it("every \"MDxxx.field\" string literal in index.js must resolve to a real field in RULE_SCHEMA", () => {
-    const indexSrc = require("fs").readFileSync(require.resolve("../../plugin/markdownlint/index.js"), "utf8")
-    const keys = [...indexSrc.matchAll(/"(MD\d+)\.(\w+)"/g)].map(m => ({ rule: m[1], field: m[2] }))
-    assert.ok(keys.length > 0, "no \"MDxxx.field\" literals found in index.js -- regex may be stale, update it")
-    for (const { rule, field } of keys) {
-      const fields = RULE_SCHEMA[rule]
-      assert.ok(fields, `index.js references "${rule}.${field}" but rule "${rule}" has no configurable fields (fields=null or unknown rule)`)
-      const fieldNames = fields.map(fn => fn(rule).key.slice(`${rule}.`.length))
-      assert.ok(
-        fieldNames.includes(field),
-        `index.js references "${rule}.${field}" but rule "${rule}"'s actual fields are [${fieldNames.join(", ")}]`,
-      )
+describe("FIELD_RULES / FIELD_PARSERS derived tables", () => {
+  const allFieldKeys = new Set()
+  before(() => {
+    for (const [name, { fields }] of ruleEntries) {
+      if (fields === null) continue
+      for (const fn of fields) allFieldKeys.add(fn(name).key)
+    }
+  })
+
+  it("every FIELD_RULES key resolves to a real declared field", () => {
+    assert.ok(Object.keys(FIELD_RULES).length > 0, "FIELD_RULES is empty -- collection in config-schema.js may be broken")
+    for (const key of Object.keys(FIELD_RULES)) {
+      assert.ok(allFieldKeys.has(key), `FIELD_RULES key "${key}" does not match any declared field`)
+    }
+  })
+
+  it("every FIELD_PARSERS key resolves to a real declared field", () => {
+    for (const key of Object.keys(FIELD_PARSERS)) {
+      assert.ok(allFieldKeys.has(key), `FIELD_PARSERS key "${key}" does not match any declared field`)
+    }
+  })
+
+  it("rules/parser metadata is stripped from rendered schema fields (schema stays JSON-like)", () => {
+    const configSchema = proxyquire("../../plugin/markdownlint/config-schema.js", {
+      "../global/core/i18n.js": { t: (_ns, key) => key ?? _ns, "@global": true },
+    }).SCHEMA
+    const walk = (node) => {
+      if (node == null || typeof node !== "object") return
+      assert.ok(!("rules" in node), `"rules" leaked into schema node (key: ${node.key ?? "?"})`)
+      assert.ok(!("parser" in node), `"parser" leaked into schema node (key: ${node.key ?? "?"})`)
+      for (const v of Object.values(node)) {
+        if (Array.isArray(v)) v.forEach(walk)
+        else if (v && typeof v === "object") walk(v)
+      }
+    }
+    walk(configSchema)
+  })
+
+  it("every declared rules/parser on a field is collected (nothing dropped)", () => {
+    let expectedRules = 0
+    let expectedParsers = 0
+    for (const [name, { fields }] of ruleEntries) {
+      if (fields === null) continue
+      for (const fn of fields) {
+        const f = fn(name)
+        if (f.rules != null) expectedRules++
+        if (f.parser != null) expectedParsers++
+      }
+    }
+    assert.strictEqual(Object.keys(FIELD_RULES).length, expectedRules, "some declared `rules` were not collected into FIELD_RULES")
+    assert.strictEqual(Object.keys(FIELD_PARSERS).length, expectedParsers, "some declared `parser` were not collected into FIELD_PARSERS")
+  })
+
+  it("rule entries use only fast-form rule descriptor shapes (string | {name,args} | function | {$each})", () => {
+    const checkEntry = (entry, ctx) => {
+      const list = Array.isArray(entry) ? entry : [entry]
+      for (const item of list) {
+        if (typeof item === "string" || typeof item === "function") continue
+        if (item && typeof item === "object") {
+          if (item.$each !== undefined) { checkEntry(item.$each, ctx); continue }
+          assert.ok(typeof item.name === "string" || typeof item.validator === "string",
+            `${ctx}: object rule entry must have 'name'/'validator' (got: ${JSON.stringify(item)})`)
+          continue
+        }
+        assert.fail(`${ctx}: invalid rule entry ${JSON.stringify(item)}`)
+      }
+    }
+    for (const [key, rules] of Object.entries(FIELD_RULES)) {
+      checkEntry(rules, `FIELD_RULES["${key}"]`)
     }
   })
 })
