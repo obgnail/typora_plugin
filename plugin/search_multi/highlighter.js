@@ -1,4 +1,5 @@
 const { TextEngine } = require("./typora_text_engine.js")
+const { normalizeFlags } = require("./regex.js")
 
 /**
  * The Monkey Patch Base
@@ -80,13 +81,8 @@ class Highlighter {
   highlightNext = (cls, beforePos, increment) => {
     const { hits } = this.searchStatus.hitGroups[cls]
     const beforeHit = this.searchStatus.curSelection || hits[0]
-    let currentPos = increment ? beforePos + 1 : beforePos - 1
-    if (isNaN(+currentPos) || currentPos >= hits.length) {
-      currentPos = 0
-    } else if (currentPos < 0) {
-      currentPos = hits.length - 1
-    }
-    let targetHit = hits[currentPos]
+    const currentPos = this._wrapPos(beforePos + (increment ? 1 : -1), hits.length)
+    const targetHit = hits[currentPos]
 
     if (beforeHit.isCm) {
       beforeHit.isCm.execCommand(increment ? "goDocStart" : "goDocEnd")
@@ -105,23 +101,27 @@ class Highlighter {
     }
 
     this.searchStatus.curSelection = targetHit
+
+    let markerEl = targetHit
     if (targetHit.isCm) {
       const cm = targetHit.isCm
       cm.doc.setSelection(cm.posFromIndex(targetHit.start), cm.posFromIndex(targetHit.end))
       const scroller = cm.getScrollerElement()
       if (scroller) {
-        targetHit = scroller.querySelector(".CodeMirror-selectedtext")
+        markerEl = scroller.querySelector(".CodeMirror-selectedtext")
         $(scroller).closest("[cid]").addClass("md-focus")
       }
     } else {
       $(targetHit).closest("[cid]").addClass("md-focus")
     }
-    if (targetHit) {
-      this.utils.scrollTo(targetHit)
-      this._showHighlightMarker(targetHit)
+    if (markerEl) {
+      this.utils.scrollTo(markerEl)
+      this._showHighlightMarker(markerEl)
     }
     return currentPos
   }
+
+  _wrapPos = (pos, length) =>   !Number.isFinite(pos) || pos >= length ? 0 : pos < 0 ? length - 1 : pos
 
   clearSearch = () => {
     if (this.isClosed()) return
@@ -171,7 +171,10 @@ class Highlighter {
     this.searchStatus.hitGroups = Object.fromEntries(conditions.map(c => [`cm-sm-hit-${c.id}`, { name: c.name, hits: [] }]))
     this.searchStatus.regexp = new RegExp(
       conditions.map(c => `(?:${c.pattern})`).join("|"),
-      (!this.options.caseSensitive || conditions.some(c => c.isRegex && c.flags.toLowerCase().includes("i"))) ? "gi" : "g",
+      normalizeFlags("", {
+        caseSensitive: this.options.caseSensitive && !conditions.some(c => c.flags.includes("i")),
+        global: true,
+      }),
     )
   }
 

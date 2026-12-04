@@ -1,3 +1,5 @@
+const { normalizeFlags } = require("./regex")
+
 const TYPE_REGEX = "REGEX"
 
 const OPERATORS = {
@@ -107,12 +109,7 @@ const CASTERS = {
   toStringOrRegex: (operand, operandType, options) => {
     if (operandType === TYPE_REGEX) {
       const { pattern, flags = "" } = operand
-      const flagSet = new Set(flags.toLowerCase())
-      if (!options.caseSensitive) flagSet.add("i")
-      flagSet.add("u")
-      flagSet.delete("g")
-      flagSet.delete("y")
-      return new RegExp(pattern, [...flagSet].join(""))
+      return new RegExp(pattern, normalizeFlags(flags, { caseSensitive: options.caseSensitive }))
     }
     const str = String(operand)
     return options.caseSensitive ? str : str.toLowerCase()
@@ -245,21 +242,7 @@ const createMarkdownQualifiers = ctx => {
   const FILTER = {
     is: fn => () => node => fn(node),
     ofType: type => () => node => node.type === type,
-    within: type => () => {
-      const openType = `${type}_open`
-      const closeType = `${type}_close`
-      let balance = 0
-      return node => {
-        const wasInside = balance > 0
-        if (node.type === openType) {
-          balance++
-        } else if (node.type === closeType) {
-          balance--
-        }
-        const isInside = balance > 0
-        return isInside || wasInside
-      }
-    },
+    within: type => FILTER.withinPath(type),
     withinType: (containerType, targetType) => () => {
       const isWithin = FILTER.within(containerType)()
       return node => isWithin(node) && node.type === targetType
@@ -268,37 +251,23 @@ const createMarkdownQualifiers = ctx => {
       const isWithin = FILTER.within(containerType)()
       return node => isWithin(node) && node.type !== excludeType
     },
-    withinTag: (type, tag) => () => {
-      const openType = `${type}_open`
-      const closeType = `${type}_close`
-      let balance = 0
-      return node => {
-        const wasInside = balance > 0
-        if (node.type === openType && node.tag === tag) {
-          balance++
-        } else if (node.type === closeType && node.tag === tag) {
-          balance--
-        }
-        const isInside = balance > 0
-        return isInside || wasInside
-      }
-    },
+    withinTag: (type, tag) => FILTER.withinPath({ type, tag }),
+    // Each entry: "type" or { type, tag } — tag restricts which open/close nodes count
     withinPath: (...types) => () => {
-      const balances = new Uint8Array(types.length)
-      const flags = new Map(
-        types.flatMap((type, index) => [
-          [`${type}_open`, { index, step: 1 }],
-          [`${type}_close`, { index, step: -1 }],
-        ]),
-      )
+      const balances = new Int32Array(types.length)
+      const flags = new Map()
+      types.forEach((entry, index) => {
+        const { type, tag } = typeof entry === "string" ? { type: entry } : entry
+        flags.set(`${type}_open`, { index, step: 1, tag })
+        flags.set(`${type}_close`, { index, step: -1, tag })
+      })
       let isWrapped = false
       return node => {
         const hit = flags.get(node.type)
-        if (!hit) return isWrapped
+        if (!hit || (hit.tag !== undefined && node.tag !== hit.tag)) return isWrapped
         const wasWrapped = isWrapped
-        const { index, step } = hit
-        balances[index] += step
-        balances.fill(0, index + 1)
+        balances[hit.index] += hit.step
+        balances.fill(0, hit.index + 1)
         isWrapped = balances.every(val => val > 0)
         return isWrapped || wasWrapped
       }

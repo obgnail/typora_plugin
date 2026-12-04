@@ -1,4 +1,5 @@
 const { Lexer, Parser, AST, ASTUtils } = require("./parser")
+const { escapeRegExp, normalizeFlags } = require("./regex")
 const { OPERATORS, getQualifiers } = require("./qualifiers")
 
 /**
@@ -76,7 +77,7 @@ class Searcher {
       if (!node) return null
       if (node.type === AST.UnaryExpression) {
         const argument = rebuild(node.argument)
-        return argument ? { ...node, argument, semantic: { cost: getCost(argument) } } : null
+        return argument ? { ...node, argument, semantic: { ...node.semantic, cost: getCost(argument) } } : null
       }
       if (node.type !== AST.LogicalExpression) {
         return node
@@ -138,9 +139,9 @@ class Searcher {
       const { scope, operandType, operand, anchor } = node.semantic
       const isRegex = operandType === "REGEX"
       const rawPattern = isRegex ? operand.pattern : String(operand)
-      const pattern = isRegex ? operand.pattern : rawPattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-      const flags = isRegex ? operand.flags : ""
-      const strictReg = isRegex ? new RegExp(`^(${pattern})$`, flags.replace(/[gy]/ig, "")) : null
+      const pattern = isRegex ? operand.pattern : escapeRegExp(rawPattern)
+      const flags = isRegex ? normalizeFlags(operand.flags, { caseSensitive: this.options.caseSensitive }) : ""
+      const strictReg = isRegex ? new RegExp(`^(${pattern})$`, flags) : null
       conds.push({ id: conds.length, name: rawPattern, scope, anchor, isRegex, rawPattern, pattern, flags, strictReg })
     })
     return conds

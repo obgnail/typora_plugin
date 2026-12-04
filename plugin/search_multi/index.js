@@ -24,6 +24,7 @@ class SearchExecutor {
     this.utils = utils
     this.searcher = searcher
     this.taskRunner = this.utils.getSingleTaskRunner()
+    this.ignoredFolders = new Set(this.config.IGNORE_FOLDERS.map(name => name.toLowerCase()))
     this.allowedExtensions = new Set(this.config.ALLOW_EXT.map(ext => {
       const prefix = (ext !== "" && !ext.startsWith(".")) ? "." : ""
       return prefix + ext.toLowerCase()
@@ -34,7 +35,7 @@ class SearchExecutor {
 
   execute = async (ast, rootPath, handlers) => {
     const { onEmpty, onStart, onItem, onSuccess, onError } = handlers
-    const { MAX_SIZE, MAX_DEPTH, MAX_ENTITIES, TIMEOUT, TRAVERSE_STRATEGY, CONCURRENCY_LIMIT, IGNORE_FOLDERS, FOLLOW_SYMBOLIC_LINKS } = this.config
+    const { MAX_SIZE, MAX_DEPTH, MAX_ENTITIES, TIMEOUT, TRAVERSE_STRATEGY, CONCURRENCY_LIMIT, FOLLOW_SYMBOLIC_LINKS } = this.config
 
     this.abort()
     if (!ast) {
@@ -50,25 +51,22 @@ class SearchExecutor {
         const verifyExt = name => this.allowedExtensions.has(extname(name).toLowerCase())
 
         const matcher = this.searcher.compile(this.searcher.optimize(ast))
-        await new Promise((resolve, reject) => {
-          this.utils.walkDir({
-            dir: rootPath,
-            fileFilter: 0 > MAX_SIZE ? verifyExt : (name, path, stat) => stat.size < MAX_SIZE && verifyExt(name),
-            dirFilter: name => !IGNORE_FOLDERS.includes(name),
-            fileParamsGetter: (path, file, dir, stats) => new FileContext(path, file, dir, stats),
-            onFile: async fileCtx => (await matcher(fileCtx)) && onItem?.(fileCtx, signal),
-            signal: TIMEOUT > 0 ? AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT)]) : signal,
-            semaphore: CONCURRENCY_LIMIT,
-            maxEntities: MAX_ENTITIES,
-            maxDepth: MAX_DEPTH,
-            strategy: TRAVERSE_STRATEGY,
-            followSymlinks: FOLLOW_SYMBOLIC_LINKS,
-            onFinished: err => err && err.name !== "AbortError" ? reject(err) : resolve(),
-          }).catch(reject)
+        await this.utils.walkDir({
+          dir: rootPath,
+          fileFilter: MAX_SIZE < 0 ? verifyExt : (name, path, stat) => stat.size < MAX_SIZE && verifyExt(name),
+          dirFilter: name => !this.ignoredFolders.has(name.toLowerCase()),
+          fileParamsGetter: (path, file, dir, stats) => new FileContext(path, file, dir, stats),
+          onFile: async fileCtx => (await matcher(fileCtx)) && onItem?.(fileCtx, signal),
+          signal: TIMEOUT > 0 ? AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT)]) : signal,
+          semaphore: CONCURRENCY_LIMIT,
+          maxEntities: MAX_ENTITIES,
+          maxDepth: MAX_DEPTH,
+          strategy: TRAVERSE_STRATEGY,
+          followSymlinks: FOLLOW_SYMBOLIC_LINKS,
         })
         if (!signal.aborted) onSuccess?.()
       } catch (err) {
-        if (!signal.aborted && err.name !== "AbortError") onError?.(err)
+        if (!signal.aborted) onError?.(err)
       }
     })
   }
@@ -78,10 +76,10 @@ class SearchStateMachine {
   state = "idle"
   transitions = {
     idle: ["searching"],
-    searching: ["done", "error", "abort"],
+    searching: ["done", "error", "aborted"],
     done: ["idle", "searching"],
     error: ["idle", "searching"],
-    abort: ["idle", "searching"],
+    aborted: ["idle", "searching"],
   }
 
   constructor(hooks = {}) {
@@ -103,7 +101,7 @@ class SearchStateMachine {
   start = () => this.dispatch("searching")
   success = () => this.dispatch("done")
   fail = () => this.dispatch("error")
-  cancel = () => this.dispatch("abort")
+  cancel = () => this.dispatch("aborted")
   reset = () => this.dispatch("idle")
 
   isSearching = () => this.state === "searching"
@@ -206,7 +204,6 @@ class SearchMultiPlugin extends BasePlugin {
       },
       onEnterIdle: () => resetUI(false),
       onEnterSearching: () => resetUI(true),
-      onEnterAbort: () => this.utils.notification.show("Search Aborted", "warning"),
     })
   }
 
@@ -287,7 +284,7 @@ class SearchMultiPlugin extends BasePlugin {
 
   cancelSearch = () => {
     this.executor.abort()
-    this.fsm.cancel()
+    if (this.fsm.cancel()) this.utils.notification.show("Search Aborted", "warning")
   }
 
   toggleSearch = async (rootPath, input) => {
@@ -359,7 +356,7 @@ class SearchMultiPlugin extends BasePlugin {
     const fragment = document.createDocumentFragment()
     return (fileCtx, signal) => {
       count++
-      if (maxRender < 0 || count < maxRender) fragment.appendChild(this._toItemEl(rootPath, fileCtx))
+      if (maxRender < 0 || count <= maxRender) fragment.appendChild(this._toItemEl(rootPath, fileCtx))
       rafManager.schedule(() => {
         if (signal?.aborted) return
         this.entities.files.appendChild(fragment)

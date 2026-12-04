@@ -335,6 +335,10 @@ body.unibody-window #plugin-search-multi {
   display: none;
 }
 
+.plugin-search-result.is-aborted .plugin-search-counter {
+  color: var(--sm-text-error);
+}
+
 .plugin-search-result:not(.is-idle) .plugin-search-counter {
   display: flex;
 }
