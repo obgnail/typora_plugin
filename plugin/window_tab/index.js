@@ -894,11 +894,10 @@ class WindowTabPlugin extends BasePlugin {
 
   _reopenTabsWhenInit = () => {
     this.utils.eventHub.on(this.utils.eventHub.eventType.allPluginsHadInjected, () => {
-      // Redirection is disabled when opening specific files (isDiscardableUntitled === false).
-      // Register autoSave AFTER restoreSession completes, so the restore's fileContentLoaded
-      // does not overwrite the saved state with stale data.
-      this.utils.waitUntil(this.utils.isDiscardableUntitled, 50, 2000)
-        .then(() => this.openSavedTabs(this.autoSaveStorage))
+      // Startup settles into one of two states: a discardable untitled page (restore the whole session) or a specific file (restore only its scroll position)
+      // Register autoSave AFTER restoration, so the restore's fileContentLoaded does not overwrite the saved state with stale data
+      this.utils.waitUntil(() => this.utils.getFilePath() || this.utils.isDiscardableUntitled(), 50, 2000)
+        .then(startup => startup === true ? this.openSavedTabs(this.autoSaveStorage) : this.restoreSavedScroll(this.autoSaveStorage))
         .catch(this.utils.noop)
         .finally(() => this.utils.eventHub.on(this.utils.eventHub.eventType.fileContentLoaded, () => this.saveTabs(this.autoSaveStorage)))
     })
@@ -1023,6 +1022,13 @@ class WindowTabPlugin extends BasePlugin {
   openSavedTabs = (storage, matchMountFolder = false) => {
     const { save_tabs, mount_folder } = storage.get() || {}
     this.tab.restoreSession(save_tabs, mount_folder, this.utils.getMountFolder(), matchMountFolder)
+  }
+  restoreSavedScroll = (storage) => {
+    const filepath = this.utils.getFilePath()
+    const scrollTop = storage.get()?.save_tabs?.find(t => t.path === filepath)?.scrollTop
+    if (!scrollTop) return
+    this.tab.updateScroll(scrollTop)
+    this.scrollSync.restore(filepath, scrollTop, this.entities.content)
   }
 }
 
