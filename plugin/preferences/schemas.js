@@ -727,15 +727,6 @@ const schema_text_stylize = () => [
   FRAG.Base(true),
   Text("PANEL_WIDTH"),
   Transfer("TOOLS").Options(OPTS.textStylizeTools).MinItems(1),
-  Table("ACTION_HOTKEYS")
-    .Headers(["hotkey", "action"])
-    .NestedBoxes([
-      Group(
-        Select("action").Options(OPTS.textStylizeTools).OptionScope("TOOLS"),
-        Hotkey("hotkey"),
-      ),
-    ])
-    .DefaultValues({ hotkey: "", action: "weight" }),
   Group("buttonDefaultOptions",
     Color("DEFAULT_COLORS.FOREGROUND"),
     Color("DEFAULT_COLORS.BACKGROUND"),
@@ -743,6 +734,15 @@ const schema_text_stylize = () => [
     Text("DEFAULT_FORMAT_BRUSH").Placeholder("brush"),
   ),
   Palette("COLOR_TABLE").Dimensions(2).AllowJagged(false),
+  Table("ACTION_HOTKEYS")
+    .Headers(["hotkey", "action"])
+    .NestedBoxes([
+      Group(
+        Hotkey("hotkey"),
+        Select("action").Options(OPTS.textStylizeTools).OptionScope("TOOLS"),
+      ),
+    ])
+    .DefaultValues({ hotkey: "", action: "weight" }),
   FRAG.SettingHandler(),
 ]
 
@@ -992,7 +992,6 @@ const schema_preferences = () => [
   ),
   Group(
     Switch("COLLAPSIBLE_BOX"),
-    Segment("DEPENDENCIES_FAILURE_BEHAVIOR").Options(["readonly", "hide"]),
     Segment("OBJECT_SETTINGS_FORMAT").Options(["JSON", "TOML", "YAML"]),
   ),
   Code("FORM_RENDERING_HOOK").Tooltip("expertsOnly"),
@@ -1028,8 +1027,10 @@ const schema_hotkeys = () => [
 
 const schema_asset_root_redirect = () => [
   FRAG.Base(),
-  Text("ROOT_PATH"),
-  Array_("IGNORE_GLOB_FILES").ActionTooltip("viewGlobPattern"),
+  Group(
+    Text("ROOT_PATH"),
+    Array_("IGNORE_GLOB_FILES").ActionTooltip("viewGlobPattern"),
+  ),
   FRAG.SettingHandler(),
 ]
 

@@ -1082,13 +1082,10 @@
     "pluginName": "插件設定",
     "$label.OBJECT_SETTINGS_FORMAT": "物件類型的資料格式",
     "$label.COLLAPSIBLE_BOX": "標題可折疊",
-    "$label.DEPENDENCIES_FAILURE_BEHAVIOR": "依賴未滿足時的顯示策略",
     "$label.FORM_RENDERING_HOOK": "表單渲染鉤子",
     "$option.OBJECT_SETTINGS_FORMAT.JSON": "JSON",
     "$option.OBJECT_SETTINGS_FORMAT.TOML": "TOML",
-    "$option.OBJECT_SETTINGS_FORMAT.YAML": "YAML",
-    "$option.DEPENDENCIES_FAILURE_BEHAVIOR.readonly": "唯讀",
-    "$option.DEPENDENCIES_FAILURE_BEHAVIOR.hide": "隱藏"
+    "$option.OBJECT_SETTINGS_FORMAT.YAML": "YAML"
   },
   "hotkeys": {
     "pluginName": "快捷鍵中心",
@@ -1778,10 +1775,10 @@
     "$option.COLUMNS.rule": "規則",
     "$option.COLUMNS.desc": "說明",
     "$option.COLUMNS.ops": "操作",
-    "$option.RESULT_ORDER_BY.index": "按序號排序",
-    "$option.RESULT_ORDER_BY.lineNumber": "按行排序",
-    "$option.RESULT_ORDER_BY.ruleName": "按規則名排序",
-    "$option.RESULT_ORDER_BY.ruleDesc": "按規則描述排序",
+    "$option.RESULT_ORDER_BY.index": "序號",
+    "$option.RESULT_ORDER_BY.lineNumber": "行號",
+    "$option.RESULT_ORDER_BY.ruleName": "規則名",
+    "$option.RESULT_ORDER_BY.ruleDesc": "規則描述",
     "$title.indicator": "狀態指示器",
     "$tooltip.viewMarkdownlintRules": "規則文檔"
   },

@@ -2362,11 +2362,6 @@ HOTKEY = ""
 # Allow collapsing the section boxes on the settings page
 COLLAPSIBLE_BOX = true
 
-# How a setting is shown when its declared dependencies are not met
-#   readonly: Visible but not editable
-#   hide    : Removed from the form entirely
-DEPENDENCIES_FAILURE_BEHAVIOR = "readonly"
-
 # ----------- [ Data ] -----------
 # Serialization format used to display/edit object-type settings
 #   JSON

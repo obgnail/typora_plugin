@@ -79,11 +79,11 @@ module.exports = (plugin) => {
       utils.notification.show(i18n.t("success"))
     },
     restoreSettings: consecutive(async () => {
-      await plugin.renewMenu(fixedName => utils.settings.clear(fixedName))
+      await plugin.rerender(fixedName => utils.settings.clear(fixedName))
       utils.notification.show(i18n.t("success.restore"))
     }),
     restoreAllSettings: consecutive(async () => {
-      await plugin.renewMenu(async () => utils.writeFile(await utils.settings.getUserTomlPath(), ""))
+      await plugin.rerender(async () => utils.writeFile(await utils.settings.getUserTomlPath(), ""))
       utils.notification.show(i18n.t("success.restoreAll"))
     }),
     inspectRuntimeSettings: async () => {

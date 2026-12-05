@@ -1082,13 +1082,10 @@
     "pluginName": "插件配置",
     "$label.OBJECT_SETTINGS_FORMAT": "对象类型的数据格式",
     "$label.COLLAPSIBLE_BOX": "标题可折叠",
-    "$label.DEPENDENCIES_FAILURE_BEHAVIOR": "依赖未满足时的显示策略",
     "$label.FORM_RENDERING_HOOK": "表单渲染钩子",
     "$option.OBJECT_SETTINGS_FORMAT.JSON": "JSON",
     "$option.OBJECT_SETTINGS_FORMAT.TOML": "TOML",
-    "$option.OBJECT_SETTINGS_FORMAT.YAML": "YAML",
-    "$option.DEPENDENCIES_FAILURE_BEHAVIOR.readonly": "只读",
-    "$option.DEPENDENCIES_FAILURE_BEHAVIOR.hide": "隐藏"
+    "$option.OBJECT_SETTINGS_FORMAT.YAML": "YAML"
   },
   "hotkeys": {
     "pluginName": "快捷键中心",
@@ -1778,10 +1775,10 @@
     "$option.COLUMNS.rule": "规则",
     "$option.COLUMNS.desc": "说明",
     "$option.COLUMNS.ops": "操作",
-    "$option.RESULT_ORDER_BY.index": "按序号排序",
-    "$option.RESULT_ORDER_BY.lineNumber": "按行排序",
-    "$option.RESULT_ORDER_BY.ruleName": "按规则名排序",
-    "$option.RESULT_ORDER_BY.ruleDesc": "按规则描述排序",
+    "$option.RESULT_ORDER_BY.index": "序号",
+    "$option.RESULT_ORDER_BY.lineNumber": "行号",
+    "$option.RESULT_ORDER_BY.ruleName": "规则名",
+    "$option.RESULT_ORDER_BY.ruleDesc": "规则描述",
     "$title.indicator": "状态指示器",
     "$tooltip.viewMarkdownlintRules": "规则文档"
   },

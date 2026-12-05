@@ -1,5 +1,5 @@
 class PreferencesPlugin extends BasePlugin {
-  searcher = getSearcher(this)
+  searcher = getSearcher({ utils: this.utils, i18n: this.i18n, getSchema: s => this._getSchema(s) })
   menuStorage = this.utils.getStorage(`${this.fixedName}.menu`)
   applyOptions = (() => {
     const hook = this.utils.safeEval(this.config.FORM_RENDERING_HOOK)
@@ -56,7 +56,7 @@ class PreferencesPlugin extends BasePlugin {
     this.utils.eventHub.on(this.utils.eventHub.eventType.allPluginsHadInjected, () => {
       const allSettings = this.utils.getAllSettings()
       this.entities.menu.innerHTML = [...new Set(["global", ...Object.keys(allSettings)])]
-        .filter(name => this._hasPlugin(name))
+        .filter(name => this._hasSchema(name))
         .map(name => ({ name, enabled: this._isEnabled(name, allSettings[name]) }))
         .sort((a, b) => Number(b.enabled) - Number(a.enabled))
         .map(({ name, enabled }) => this.searcher.menuItemHTML(name, this._getPluginName(name), enabled))
@@ -147,7 +147,7 @@ class PreferencesPlugin extends BasePlugin {
     return { fixedName, settings }
   }
 
-  renewMenu = async (renewFn) => {
+  rerender = async (renewFn) => {
     const fixedName = this._getCurrentPlugin()
     await renewFn(fixedName)
     await this.navigateTo({ plugin: fixedName })
@@ -177,7 +177,7 @@ class PreferencesPlugin extends BasePlugin {
   }
 
   _getFormOptions = async (fixedName) => {
-    const schema = this.SCHEMAS[fixedName]
+    const schema = this._getSchema(fixedName)
     if (!schema) return
 
     const data = await this._preprocess(fixedName)
@@ -189,9 +189,9 @@ class PreferencesPlugin extends BasePlugin {
       rules: this.RULES[fixedName] ?? {},
       watchers: this.WATCHERS[fixedName] ?? {},
       controlOptions: { object: { format: this.config.OBJECT_SETTINGS_FORMAT } },
-      fieldDependencyUnmetAction: this.config.DEPENDENCIES_FAILURE_BEHAVIOR,
-      boxDependencyUnmetAction: this.config.DEPENDENCIES_FAILURE_BEHAVIOR,
       collapsibleBox: this.config.COLLAPSIBLE_BOX,
+      fieldDependencyUnmetAction: "readonly",
+      boxDependencyUnmetAction: "readonly",
       historyEnabled: true,
     }, fixedName)
   }
@@ -199,7 +199,7 @@ class PreferencesPlugin extends BasePlugin {
   _preprocess = async (fixedName) => {
     const data = await this._getSettings(fixedName)
     const pp = this.PREPROCESSORS[fixedName]
-    const promises = this.SCHEMAS[fixedName].flatMap(box => {
+    const promises = this._getSchema(fixedName).flatMap(box => {
       return box.fields
         .filter(field => field.key && pp?.[field.key])
         .map(field => pp[field.key](field, data, box))
@@ -209,7 +209,7 @@ class PreferencesPlugin extends BasePlugin {
   }
 
   _normalizeFixedName = (fixedName) => {
-    if (this._hasPlugin(fixedName)) return fixedName
+    if (this._hasSchema(fixedName)) return fixedName
     if (fixedName) console.warn(`Unknown plugin "${fixedName}", fallback to "global"`)
     return "global"
   }
@@ -221,7 +221,8 @@ class PreferencesPlugin extends BasePlugin {
     return settings[fixedName] ?? {}
   }
 
-  _hasPlugin = (fixedName) => Object.hasOwn(this.SCHEMAS, fixedName)
+  _hasSchema = (fixedName) => Object.hasOwn(this.SCHEMAS, fixedName)
+  _getSchema = (fixedName) => this.SCHEMAS[fixedName]
   _isEnabled = (fixedName, settings) => fixedName === "global" || Boolean(settings?.ENABLE)
   _syncMenuItem = (fixedName, settings) => this.entities.menu.querySelector(`${this.searcher.SELECTOR.ITEM}[data-plugin="${fixedName}"]`)?.classList.toggle("disabled", !this._isEnabled(fixedName, settings))
   _setDialogState = (changed = true) => this.entities.dialog.toggleAttribute("has-changed", changed)
@@ -231,8 +232,7 @@ class PreferencesPlugin extends BasePlugin {
   _scrollMenuIntoView = () => this.entities.menu.querySelector(`${this.searcher.SELECTOR.ITEM}.active`)?.scrollIntoView({ block: "center" })
 }
 
-function getSearcher(plugin) {
-  const { utils, i18n } = plugin
+function getSearcher({ utils, i18n, getSchema }) {
   const SELECTOR = {
     ITEM: ".plugin-preferences-menu-item",
     LABEL: ".plugin-preferences-menu-item-label",
@@ -262,7 +262,7 @@ function getSearcher(plugin) {
     if (!query) return { nameHit: false, fixedNameHit: false, matchedKeys: [] }
 
     const isHit = cnt => typeof cnt === "string" && cnt.toLowerCase().includes(query)
-    const matchedKeys = (plugin.SCHEMAS[fixedName] ?? []).flatMap(box => {
+    const matchedKeys = getSchema(fixedName).flatMap(box => {
       const boxHit = MATCHERS.BOX.some(get => isHit(get(box)))
       return (box.fields ?? [])
         .filter(field => field.key && !UNSEARCHABLE_TYPES.has(field.type) && (boxHit || MATCHERS.FIELD.some(get => isHit(get(field)))))

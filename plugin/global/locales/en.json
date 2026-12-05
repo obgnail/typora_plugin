@@ -1082,13 +1082,10 @@
     "pluginName": "Preferences",
     "$label.OBJECT_SETTINGS_FORMAT": "Data Format",
     "$label.COLLAPSIBLE_BOX": "Collapsible Categories",
-    "$label.DEPENDENCIES_FAILURE_BEHAVIOR": "Missing Dependency Behavior",
     "$label.FORM_RENDERING_HOOK": "Form Rendering Hook",
     "$option.OBJECT_SETTINGS_FORMAT.JSON": "JSON",
     "$option.OBJECT_SETTINGS_FORMAT.TOML": "TOML",
-    "$option.OBJECT_SETTINGS_FORMAT.YAML": "YAML",
-    "$option.DEPENDENCIES_FAILURE_BEHAVIOR.readonly": "Read-Only",
-    "$option.DEPENDENCIES_FAILURE_BEHAVIOR.hide": "Hide"
+    "$option.OBJECT_SETTINGS_FORMAT.YAML": "YAML"
   },
   "hotkeys": {
     "pluginName": "Hotkeys",
