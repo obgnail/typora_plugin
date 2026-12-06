@@ -444,6 +444,141 @@ const Feature_StandardDSL = {
   },
 }
 
+const Feature_Resolvers = (() => {
+  const normalizeEntry = (entry, m) => {
+    if (typeof entry === "function") return { type: "patch", invoke: entry }
+    if (entry && typeof entry === "object") {
+      if (entry.type === "patch" && typeof entry.invoke !== "function") {
+        throw new TypeError(`[Resolvers] Entry "${m.key}": "invoke" must be a function.`)
+      }
+      return { ...entry }
+    }
+    throw new TypeError(`[Resolvers] Entry "${m.key}": must be a function or an entry object.`)
+  }
+
+  const collectMatches = (form, schema, keys) => {
+    const pending = new Set(keys)
+    const matches = new Map()
+    form.traverseFields((field, parentField, box, loc) => {
+      if (field.key && pending.has(field.key) && !matches.has(field.key)) {
+        matches.set(field.key, { key: field.key, field, box, ...loc })
+      }
+    }, schema)
+    for (const key of pending) {
+      if (!matches.has(key)) {
+        throw new Error(`[Resolvers] Key "${key}" does not match any field in the schema.`)
+      }
+    }
+    return matches
+  }
+
+  const createFieldFacade = (field) => {
+    const facade = new Proxy({}, {
+      get: (_, prop) => {
+        if (prop === "raw") return field
+        if (prop in field) return field[prop]
+        if (typeof prop !== "string" || prop[0] !== prop[0].toUpperCase()) return undefined
+        const propKey = prop[0].toLowerCase() + prop.slice(1)
+        return (...args) => {
+          field[propKey] = args.length > 1 ? [...args] : args[0]
+          return facade
+        }
+      },
+    })
+    return facade
+  }
+
+  const createSession = (form, data) => ({
+    form,
+    data,
+    detachedBoxes: new Set(),
+    createCtx: (m) => ({
+      field: createFieldFacade(m.field),
+      box: m.box,
+      parentFields: m.parentFields,
+      index: m.index,
+      dsl: form.dsl,
+      setData: (k, v) => utils.nestedPropertyHelpers.set(data, k, v),
+      getData: (k) => utils.nestedPropertyHelpers.get(data, k),
+    }),
+  })
+
+  const applyEntries = (form, matches, entries, data) => {
+    const session = createSession(form, data)
+    for (const [key, rawEntry] of Object.entries(entries)) {
+      const m = matches.get(key)
+      if (session.detachedBoxes.has(m.box)) {
+        throw new Error(`[Resolvers] Key "${key}" belongs to a box that was already replaced.`)
+      }
+      applyEntry(normalizeEntry(rawEntry, m), m, session)
+    }
+  }
+
+  const applyEntry = (entry, m, session) => {
+    const needsCtx = entry.type != null || typeof entry.$sub === "function"
+    const ctx = needsCtx ? session.createCtx(m) : null
+    if (entry.type != null) {
+      switch (entry.type) {
+        case "patch":
+          entry.invoke(ctx)
+          break
+        case "replace":
+          applyReplace(entry, ctx, m, session)
+          break
+        default:
+          throw new Error(`[Resolvers] Entry "${m.key}": type "${entry.type}" is reserved but not implemented.`)
+      }
+    }
+    if (entry.$sub) {
+      m.field.subFormOptions = {
+        ...(m.field.subFormOptions || {}),
+        resolvers: typeof entry.$sub === "function" ? entry.$sub(ctx) : entry.$sub
+      }
+    }
+  }
+
+  const applyReplace = (entry, ctx, m, session) => {
+    const frag = typeof entry.with === "function" ? entry.with(ctx) : entry.with
+    if (frag == null) return  // thunk opted out for this render
+
+    const statics = session.form.dslEngine?.statics
+    if (!statics) {
+      throw new Error(`[Resolvers] Entry "${m.key}": "with" requires dslEngine (RESOLVE_SYM).`)
+    }
+    if (!frag[statics.RESOLVE_SYM]) {
+      throw new TypeError(`[Resolvers] Entry "${m.key}": "with" must be a DSL builder or a function returning one.`)
+    }
+    // Field builders resolve via asField; box builders return null there, so field must be tried first.
+    const fields = statics.resolveFields([frag])
+    if (fields.length) {
+      m.parentFields[m.index] = fields[0]
+      return
+    }
+    const boxes = statics.resolveBoxes([frag])
+    if (boxes.length) {
+      m.schema[m.schema.indexOf(m.box)] = boxes[0]
+      session.detachedBoxes.add(m.box)
+      return
+    }
+    throw new TypeError(`[Resolvers] Entry "${m.key}": "with" resolved to neither a field nor a box.`)
+  }
+
+  return {
+    featureOptions: {
+      resolvers: {},
+    },
+    onOptions: (options, form) => {
+      const entries = options.resolvers
+      if (!entries || typeof entries !== "object" || !Object.keys(entries).length || !Array.isArray(options.schema)) return options
+      const schema = utils.naiveCloneDeep(options.schema)
+      const data = utils.naiveCloneDeep(options.data ?? {})
+      const matches = collectMatches(form, schema, Object.keys(entries))
+      applyEntries(form, matches, entries, data)
+      return { ...options, schema, data }
+    },
+  }
+})()
+
 const Feature_EventDelegation = {
   onConstruct: (form) => {
     /**
@@ -569,7 +704,7 @@ const Feature_CollapsibleBox = {
 
 const Feature_InteractiveTooltip = {
   featureOptions: {
-    defaultIcon: "fa fa-info-circle",
+    actionTooltipDefaultIcon: "fa fa-info-circle",
   },
   configure: ({ hooks, options, initState }) => {
     const state = initState(new Map())
@@ -590,16 +725,15 @@ const Feature_InteractiveTooltip = {
     })
   },
   compile: ({ form, state, options }) => {
-    const defaultIcon = options.defaultIcon || "fa fa-info-circle"
     const normalize = (item) => {
       if (!item.tooltip) return
       const rawList = Array.isArray(item.tooltip) ? item.tooltip : [item.tooltip]
       const normalized = rawList.filter(Boolean).map(tip => {
         if (typeof tip === "string") {
-          return { text: tip, icon: defaultIcon }
+          return { text: tip, icon: options.actionTooltipDefaultIcon }
         }
         if (typeof tip === "object") {
-          return { ...tip, icon: tip.icon || defaultIcon }
+          return { ...tip, icon: tip.icon || options.actionTooltipDefaultIcon }
         }
         return tip
       })
@@ -1543,6 +1677,7 @@ const Validator_Path = ({ value }) => {
 module.exports = {
   Feature_DSLEngine,
   Feature_StandardDSL,
+  Feature_Resolvers,
   Feature_EventDelegation,
   Feature_DefaultKeybindings,
   Feature_CollapsibleBox,

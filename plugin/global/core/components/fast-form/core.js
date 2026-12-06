@@ -178,22 +178,23 @@ class FastForm extends HTMLElement {
 
   traverseFields = (visitorFn, schema = this.options.schema, parentField = null) => {
     for (const box of schema) {
-      for (const field of box.fields || []) {
-        visitorFn(field, parentField, box)
+      const fields = box.fields || []
+      fields.forEach((field, index) => {
+        visitorFn(field, parentField, box, { index, parentFields: fields, schema })
         const nestedSchemas = this._getControlNestedSchemas(field)
-        nestedSchemas.forEach(schema => this.traverseFields(visitorFn, schema, field))
-      }
+        nestedSchemas.forEach(nested => this.traverseFields(visitorFn, nested, field))
+      })
     }
   }
 
   traverseBoxes = (visitorFn, schema = this.options.schema, parentBox = null) => {
-    for (const box of schema) {
-      visitorFn(box, parentBox)
+    schema.forEach((box, index) => {
+      visitorFn(box, parentBox, { index, schema })
       for (const field of box.fields || []) {
         const nestedSchemas = this._getControlNestedSchemas(field)
-        nestedSchemas.forEach(schema => this.traverseBoxes(visitorFn, schema, box))
+        nestedSchemas.forEach(nested => this.traverseBoxes(visitorFn, nested, box))
       }
-    }
+    })
   }
 
   getControlOptions = (field) => {

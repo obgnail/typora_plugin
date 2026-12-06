@@ -4991,3 +4991,219 @@ describe("FastForm Watchers Engine - Static Registration APIs", () => {
     assert.ok(warnings.every(w => w.includes("Overwriting")))
   })
 })
+
+describe("FastForm Feature_Resolvers", () => {
+  beforeEach(() => ff.clear())
+
+  const baseSchema = () => [{
+    title: "G",
+    fields: [
+      { type: "text", key: "name", label: "Name" },
+      { type: "switch", key: "enabled" },
+    ],
+  }]
+
+  it("should apply a shorthand function entry as a patch on the cloned schema", async () => {
+    const schema = baseSchema()
+    ff.render({
+      schema,
+      data: {},
+      resolvers: {
+        name: (ctx) => ctx.field.Disabled(true).Tooltip("gate hint"),
+      },
+    })
+    await flushMicrotasks()
+
+    const field = ff.getField("name")
+    assert.strictEqual(field.disabled, true, "Patch should write to the rendered field")
+    assert.strictEqual(field.tooltip[0].text, "gate hint")
+    assert.strictEqual(schema[0].fields[0].disabled, undefined, "Original schema object must not be mutated")
+  })
+
+  it("should support explicit { type: 'patch', invoke } entries", async () => {
+    ff.render({
+      schema: baseSchema(),
+      data: {},
+      resolvers: {
+        enabled: { type: "patch", invoke: (ctx) => ctx.field.Disabled(true) },
+      },
+    })
+    assert.strictEqual(ff.getField("enabled").disabled, true)
+  })
+
+  it("should expose setData/getData writing to this render's data only", async () => {
+    const data = { name: "stored" }
+    ff.render({
+      schema: baseSchema(),
+      data,
+      resolvers: {
+        name: (ctx) => {
+          assert.strictEqual(ctx.getData("name"), "stored")
+          ctx.setData("name", "display")
+        },
+      },
+    })
+    assert.strictEqual(ff.getData("name"), "display", "setData should affect the rendered data")
+    assert.strictEqual(data.name, "stored", "Consumer's data object must not be mutated")
+  })
+
+  it("should replace a field in place when 'with' resolves to a field builder", async () => {
+    ff.render({
+      schema: baseSchema(),
+      data: {},
+      resolvers: {
+        name: {
+          type: "replace",
+          with: (ctx) => ctx.dsl.Controls.Text("name").Label("Replaced"),
+        },
+      },
+    })
+    await flushMicrotasks()
+
+    const field = ff.getField("name")
+    assert.strictEqual(field.label, "Replaced")
+    assert.strictEqual(field.type, "text")
+  })
+
+  it("should replace the whole box when 'with' resolves to a box builder", async () => {
+    ff.render({
+      schema: baseSchema(),
+      data: {},
+      resolvers: {
+        name: {
+          type: "replace",
+          with: (ctx) => ctx.dsl.Group([ctx.dsl.Controls.Action("act")]),
+        },
+      },
+    })
+    await flushMicrotasks()
+
+    assert.strictEqual(ff.getField("name"), undefined, "Original field should be gone with its box")
+    assert.ok(ff.getField("act"), "New box's field should be rendered")
+  })
+
+  it("should keep the original field when a 'with' thunk returns null", async () => {
+    ff.render({
+      schema: baseSchema(),
+      data: {},
+      resolvers: {
+        name: { type: "replace", with: () => null },
+      },
+    })
+    assert.ok(ff.getField("name"), "null from thunk means 'no replacement this render'")
+  })
+
+  it("should throw when a resolver key matches no field.key", () => {
+    assert.throws(
+      () => ff.render({ schema: baseSchema(), data: {}, resolvers: { ghost: (ctx) => {} } }),
+      /does not match any field/,
+    )
+  })
+
+  it("should produce identical results across consecutive renders of the same cached schema", async () => {
+    const schema = baseSchema()
+    const options = {
+      schema,
+      data: {},
+      resolvers: { name: (ctx) => ctx.field.Disabled(true) },
+    }
+    ff.render(options)
+    const first = ff.getField("name").disabled
+    ff.clear()
+    ff.render(options)
+    const second = ff.getField("name").disabled
+
+    assert.strictEqual(first, true)
+    assert.strictEqual(second, true, "Second render must see a pristine schema, not last render's mutations")
+    assert.strictEqual(schema[0].fields[0].disabled, undefined)
+  })
+
+  it("should address fields inside nested schemas (tabs) by flat key", async () => {
+    ff.render({
+      schema: [{
+        fields: [{
+          type: "tabs",
+          key: "t",
+          tabs: [{ label: "T1", value: "1", schema: [{ fields: [{ type: "text", key: "inner" }] }] }],
+        }],
+      }],
+      data: {},
+      resolvers: { inner: (ctx) => ctx.field.Disabled(true) },
+    })
+    assert.strictEqual(ff.getField("inner").disabled, true)
+  })
+
+  it("should delegate $sub entries into field.subFormOptions.resolvers", async () => {
+    const schema = [{
+      fields: [{
+        type: "table",
+        key: "T",
+        nestedBoxes: [{ fields: [{ type: "select", key: "shell", options: [] }] }],
+      }],
+    }]
+    ff.render({
+      schema,
+      data: {},
+      resolvers: {
+        T: { $sub: { shell: (ctx) => ctx.field.Options(["a", "b"]) } },
+      },
+    })
+
+    const field = ff.getField("T")
+    assert.deepStrictEqual(
+      field.subFormOptions.resolvers,
+      { shell: field.subFormOptions.resolvers.shell },
+      "Entries should be delegated, not applied to the parent form",
+    )
+    assert.strictEqual(typeof field.subFormOptions.resolvers.shell, "function")
+    assert.strictEqual(schema[0].fields[0].subFormOptions, undefined, "Original schema must not be mutated")
+  })
+
+  it("should allow $sub alongside a patch on the same entry", async () => {
+    ff.render({
+      schema: [{
+        fields: [{ type: "table", key: "T", nestedBoxes: [{ fields: [{ type: "text", key: "x" }] }] }],
+      }],
+      data: {},
+      resolvers: {
+        T: {
+          type: "patch",
+          invoke: (ctx) => ctx.field.Disabled(true),
+          $sub: { x: (ctx) => ctx.field.Disabled(true) },
+        },
+      },
+    })
+    const field = ff.getField("T")
+    assert.strictEqual(field.disabled, true, "Parent patch should still apply")
+    assert.ok(field.subFormOptions.resolvers.x, "$sub delegation should coexist with patch")
+  })
+
+  it("should throw when a later key belongs to an already-replaced box", () => {
+    assert.throws(() => {
+      ff.render({
+        schema: baseSchema(),
+        data: {},
+        resolvers: {
+          name: { type: "replace", with: (ctx) => ctx.dsl.Group([ctx.dsl.Controls.Text("z")]) },
+          enabled: (ctx) => ctx.field.Disabled(true),  // same box as 'name'
+        },
+      })
+    }, /already replaced/)
+  })
+
+  it("should reject a 'with' value that is not a DSL builder", () => {
+    assert.throws(() => {
+      ff.render({
+        schema: baseSchema(),
+        data: {},
+        resolvers: { name: { type: "replace", with: { type: "text", key: "name" } } },
+      })
+    }, /must be a DSL builder/)
+  })
+
+  it("should pass through options untouched when resolvers is empty or absent", async () => {
+    ff.render({ schema: baseSchema(), data: {}, resolvers: {} })
+    await flushMicrotasks()
+    assert.ok(ff.getField("name"), "Empty resolvers must not break rendering")
+  })
+})

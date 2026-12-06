@@ -5,7 +5,7 @@ const { nestedPropertyHelpers } = require("./mocks/utils.mock.js")
 let SETTINGS
 let SCHEMAS
 
-let RULES, ACTIONS, PREPROCESSORS, WATCHERS
+let RULES, ACTIONS, RESOLVERS, WATCHERS
 
 const ALLOWED_UNUSED_KEYS = {
   settings: ["$tooltip.lowVersion"],
@@ -121,7 +121,7 @@ before(async () => {
   const mockPlugin = require("./mocks/plugin.mock.js")
   RULES = require("../../plugin/preferences/rules.js")
   ACTIONS = require("../../plugin/preferences/actions.js")(mockPlugin)
-  PREPROCESSORS = require("../../plugin/preferences/preprocessors.js")(mockPlugin)
+  RESOLVERS = require("../../plugin/preferences/resolvers.js")(mockPlugin)
   WATCHERS = require("../../plugin/preferences/watchers.js")(mockPlugin)
 })
 
@@ -323,19 +323,20 @@ describe("Table row rules ($row) Field Synchronization", () => {
   })
 })
 
-describe("Schema preprocessors and Settings Key Synchronization", () => {
-  it("should have synchronized schema preprocessors with settings", () => {
-    delete PREPROCESSORS?.global?.pluginVersion
-    Object.entries(PREPROCESSORS).forEach(([fixedName, preprocessors]) => {
+describe("Schema resolvers key existence", () => {
+  it("every resolver key should match a field.key in the corresponding schema", () => {
+    Object.entries(RESOLVERS).forEach(([fixedName, entries]) => {
+      const schema = SCHEMAS[fixedName]
       assert.ok(
-        Object.hasOwn(SETTINGS, fixedName),
-        `[Schema preprocessors -> Settings] Schema preprocessors key "${fixedName}" was NOT found in the corresponding settings object.`,
+        schema,
+        `[Resolvers] Resolver table "${fixedName}" has no corresponding schema.`,
       )
-
-      Object.keys(preprocessors).forEach(key => {
+      const schemaKeys = new Set()
+      traverseTree(schema, null, field => field.key && schemaKeys.add(field.key))
+      Object.keys(entries).forEach(key => {
         assert.ok(
-          nestedPropertyHelpers.has(SETTINGS, `${fixedName}.${key}`),
-          `[Schema preprocessors -> Settings] Schema preprocessors key "${fixedName}.${key}" was NOT found in the corresponding settings object.`,
+          schemaKeys.has(key),
+          `[Resolvers] Resolver key "${fixedName}.${key}" does not match any field.key in schemas.js.`,
         )
       })
     })

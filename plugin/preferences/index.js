@@ -47,7 +47,7 @@ class PreferencesPlugin extends BasePlugin {
     this.RULES = require("./rules.js")
     this.WATCHERS = require("./watchers.js")(this)
     this.ACTIONS = require("./actions.js")(this)
-    this.PREPROCESSORS = require("./preprocessors.js")(this)
+    this.RESOLVERS = require("./resolvers.js")(this)
     this.SCHEMAS = require("./schemas.js")(this.entities.form.dsl, this.i18n.allData)
     this.META = { $isBetaTypora: () => this.utils.isBetaVersion }
   }
@@ -180,12 +180,12 @@ class PreferencesPlugin extends BasePlugin {
     const schema = this._getSchema(fixedName)
     if (!schema) return
 
-    const data = await this._preprocess(fixedName)
     return this.applyOptions({
       schema,
-      data,
+      data: await this._getSettings(fixedName),
       actions: this.ACTIONS,
       meta: this.META,
+      resolvers: this.RESOLVERS[fixedName],
       rules: this.RULES[fixedName] ?? {},
       watchers: this.WATCHERS[fixedName] ?? {},
       controlOptions: { object: { format: this.config.OBJECT_SETTINGS_FORMAT } },
@@ -194,18 +194,6 @@ class PreferencesPlugin extends BasePlugin {
       boxDependencyUnmetAction: "readonly",
       historyEnabled: true,
     }, fixedName)
-  }
-
-  _preprocess = async (fixedName) => {
-    const data = await this._getSettings(fixedName)
-    const pp = this.PREPROCESSORS[fixedName]
-    const promises = this._getSchema(fixedName).flatMap(box => {
-      return box.fields
-        .filter(field => field.key && pp?.[field.key])
-        .map(field => pp[field.key](field, data, box))
-    })
-    await Promise.all(promises)
-    return data
   }
 
   _normalizeFixedName = (fixedName) => {

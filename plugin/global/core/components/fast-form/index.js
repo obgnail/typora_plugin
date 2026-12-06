@@ -4,6 +4,7 @@ const { Feature_Watchers } = require("./watchers")
 const {
   Feature_DSLEngine,
   Feature_StandardDSL,
+  Feature_Resolvers,
   Feature_EventDelegation,
   Feature_DefaultKeybindings,
   Feature_CollapsibleBox,
@@ -56,6 +57,7 @@ FastForm.registerFeature("boxDependencies", Feature_BoxDependencies)
 FastForm.registerFeature("cascades", Feature_Cascades)
 FastForm.registerFeature("dslEngine", Feature_DSLEngine)
 FastForm.registerFeature("standardDSL", Feature_StandardDSL)
+FastForm.registerFeature("resolvers", Feature_Resolvers)
 FastForm.registerFeature("history", Feature_History)
 FastForm.registerFeature("liveCommit", Feature_LiveCommit)
 FastForm.registerFeature("tableRowRules", Feature_TableRowRules)
