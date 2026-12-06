@@ -43,6 +43,7 @@ module.exports = ({ utils, i18n }) => {
     all["---"] = "--- DIVIDER ---"
     return all
   }
+  const toToolObj = arr => Object.fromEntries(arr.map(t => [t.name, t.hint || t.name]))
 
   return {
     global: {
@@ -75,6 +76,14 @@ module.exports = ({ utils, i18n }) => {
     },
     export_enhance: {
       ENABLE: disableSwitchIf(() => !utils.exportHelper.isAsync),
+    },
+    text_stylize: {
+      TOOLS: (ctx) => ctx.field.Options({ ...ctx.field.options, ...toToolObj(ctx.getData("CUSTOM_TOOLS")) }),
+      ACTION_HOTKEYS: {
+        $sub: (parentCtx) => ({
+          action: (ctx) => ctx.field.Options({ ...ctx.field.options, ...toToolObj(parentCtx.getData("CUSTOM_TOOLS")) }),
+        }),
+      },
     },
     html_editor: {
       ENABLE: disableSwitchIf(() => !Object.hasOwn(File, "readContentFrom")),

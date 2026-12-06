@@ -1,28 +1,30 @@
 const self = (rules) => ({ $self: rules })
 const each = (rules) => ({ $each: rules })
 const row = (rules) => ({ $row: rules })
-
 const and = (...rules) => Object.assign(...rules)
+
+const notEqual = (n) => ({ name: "notEqual", args: n })
+const pattern = (p) => ({ name: "pattern", args: p })
+
+const minItems = (min) => ({ name: "minItems", args: min })
+const maxItems = (max) => ({ name: "maxItems", args: max })
+const minLength = (min) => ({ name: "minLength", args: min })
+const maxLength = (max) => ({ name: "maxLength", args: max })
 
 const url = "url"
 const regex = "regex"
 const path = "path"
 const required = "required"
 const array = "array"
-const notZero = { name: "notEqual", args: 0 }
-const hotkey = { name: "pattern", args: /^((ctrl|shift|alt)\+)*[\w`]+$/i }
-const codeMirrorKey = { name: "pattern", args: /^((Ctrl|Alt|Shift|Cmd|Mod)-)*[\w\[\]';,.\/\\`=-]+$/ }
-const fileExt = { name: "pattern", args: /^([a-zA-Z0-9]+)?$/ }
-const codingLang = { name: "pattern", args: /^[a-zA-Z0-9#+.\-]+$/ }
-const hexColor = { name: "pattern", args: /^#([a-f0-9]{8}|[a-f0-9]{6}|[a-f0-9]{4}|[a-f0-9]{3})$/i }
-const variable = { name: "pattern", args: /^[a-zA-Z_][a-zA-Z0-9_]*$/i }
-const lettersAndNumbers = { name: "pattern", args: /^[a-zA-Z0-9]+$/ }
-const gestures = { name: "pattern", args: /^[↖↗↘↙←↑→↓]+$/u }
-
-const minItems = (min) => ({ name: "minItems", args: min })
-const maxItems = (max) => ({ name: "maxItems", args: max })
-const minLength = (min) => ({ name: "minLength", args: min })
-const maxLength = (max) => ({ name: "maxLength", args: max })
+const notZero = notEqual(0)
+const hotkey = pattern(/^((ctrl|shift|alt)\+)*[\w`]+$/i)
+const codeMirrorKey = pattern(/^((Ctrl|Alt|Shift|Cmd|Mod)-)*[\w\[\]';,.\/\\`=-]+$/)
+const fileExt = pattern(/^([a-zA-Z0-9]+)?$/)
+const codingLang = pattern(/^[a-zA-Z0-9#+.\-]+$/)
+const hexColor = pattern(/^#([a-f0-9]{8}|[a-f0-9]{6}|[a-f0-9]{4}|[a-f0-9]{3})$/i)
+const variable = pattern(/^[a-zA-Z_][a-zA-Z0-9_]*$/i)
+const lettersAndNumbers = pattern(/^[a-zA-Z0-9]+$/)
+const gestures = pattern(/^[↖↗↘↙←↑→↓]+$/u)
 
 const hotkeys = each([required, hotkey])
 
@@ -62,7 +64,7 @@ module.exports = {
       key: [required, variable],
     }),
     BUILTIN: row({
-      name: required,
+      name: [required, lettersAndNumbers],
       cmd: required,
     }),
   },
@@ -138,6 +140,11 @@ module.exports = {
     "DEFAULT_COLORS.BORDER": [required, hexColor],
     PANEL_WIDTH: required,
     COLOR_TABLE: each([required, array]),
+    CUSTOM_TOOLS: row({
+      name: [required, variable],
+      icon: required,
+      invoke: required,
+    }),
     ACTION_HOTKEYS: row({
       hotkey: [required, hotkey],
     }),

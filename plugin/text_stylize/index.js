@@ -1,5 +1,6 @@
 const createStylizer = require("./stylizer.js")
 const defineTools = require("./tools.js")
+const loadCustomTools = require("./custom_tools.js")
 const Toolbox = require("./toolbox.js")
 const Palette = require("./palette.js")
 
@@ -8,7 +9,7 @@ const BLANK = "blank"
 class TextStylizePlugin extends BasePlugin {
   toolbox = new Toolbox({
     stylizer: createStylizer(this.utils),
-    tools: defineTools(this.config),
+    tools: { ...defineTools(this.config), ...loadCustomTools(this.config.CUSTOM_TOOLS, this.utils) },
   })
 
   style = () => true
@@ -19,7 +20,7 @@ class TextStylizePlugin extends BasePlugin {
     const els = names.map(name =>
       name === BLANK
         ? `<div data-tool="${name}" style="visibility: hidden"></div>`
-        : `<div data-tool="${name}" ty-hint="${hints[name]}">${this.toolbox.get(name).icon}</div>`,
+        : `<div data-tool="${name}" ty-hint="${this.toolbox.get(name).hint ?? hints[name]}">${this.toolbox.get(name).icon}</div>`,
     )
     return `
       <fast-window id="plugin-text-stylize" hidden window-resize="none" window-title="${this.pluginName}" window-buttons="close|fa-times" width="${this.config.PANEL_WIDTH}">

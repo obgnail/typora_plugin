@@ -1763,6 +1763,22 @@ TOOLS = [
   "foregroundColor", "backgroundColor", "borderColor", "blank", "setBrush", "useBrush", "erase",
 ]
 
+# ----------- [ Custom Tools ] -----------
+# User-defined toolbar tools. Each entry is an inline table:
+#   name   : Unique among all tools
+#   hint   : (Optional) tooltip text; falls back to name
+#   icon   : SVG string
+#   invoke : JS function. `stylizer` exposes: set/toggle/toggleToken/remove/mutate/replace/edit/read
+# Then add the name to TOOLS and/or ACTION_HOTKEYS.
+CUSTOM_TOOLS = [
+  {
+    name = "highlight",
+    hint = "Highlight",
+    icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#1f1f1f"><path d="M5.65,8L3.5,5.9L4.9,4.45L7.05,6.6L5.65,8ZM11,5V2h2V5H11Zm7.4,3L16.95,6.6L19.1,4.5l1.4,1.4L18.4,8ZM9,22V17L6,14V9H18v5l-3,3v5H9Zm2-2h2V16.18l3-3V11H8v2.17l3,3V20Zm1-4.5Z"/></svg>',
+    invoke = "stylizer => stylizer.toggle({ background: '#FFFF00' })"
+  },
+]
+
 # Initial style stored in the format brush, as a CSS declaration string (e.g., "color:#FF0000; text-decoration:line-through;")
 DEFAULT_FORMAT_BRUSH = ""
 

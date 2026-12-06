@@ -726,14 +726,18 @@ const schema_export_enhance = () => [
 const schema_text_stylize = () => [
   FRAG.Base(true),
   Text("PANEL_WIDTH"),
+  Table("CUSTOM_TOOLS")
+    .Headers(["name", "hint"])
+    .NestedBoxes([
+      Group(
+        Text("name"),
+        Text("hint"),
+      ),
+      Textarea("icon"),
+      Textarea("invoke"),
+    ])
+    .DefaultValues({ name: "", hint: "", icon: "", invoke: "" }),
   Transfer("TOOLS").Options(OPTS.textStylizeTools).MinItems(1),
-  Group("buttonDefaultOptions",
-    Color("DEFAULT_COLORS.FOREGROUND"),
-    Color("DEFAULT_COLORS.BACKGROUND"),
-    Color("DEFAULT_COLORS.BORDER"),
-    Text("DEFAULT_FORMAT_BRUSH").Placeholder("brush"),
-  ),
-  Palette("COLOR_TABLE").Dimensions(2).AllowJagged(false),
   Table("ACTION_HOTKEYS")
     .Headers(["hotkey", "action"])
     .NestedBoxes([
@@ -743,6 +747,13 @@ const schema_text_stylize = () => [
       ),
     ])
     .DefaultValues({ hotkey: "", action: "weight" }),
+  Group("buttonDefaultOptions",
+    Color("DEFAULT_COLORS.FOREGROUND"),
+    Color("DEFAULT_COLORS.BACKGROUND"),
+    Color("DEFAULT_COLORS.BORDER"),
+    Text("DEFAULT_FORMAT_BRUSH").Placeholder("brush"),
+  ),
+  Palette("COLOR_TABLE").Dimensions(2).AllowJagged(false),
   FRAG.SettingHandler(),
 ]
 

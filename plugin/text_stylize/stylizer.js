@@ -390,10 +390,18 @@ const applyStyle = (utils, ops = {}) => {
   return setMultilineStyle(utils, ranges, fullOps)
 }
 
-const createStylizer = utils => ({
-  edit: ops => applyStyle(utils, ops),
-  replace: style => applyStyle(utils, { replace: typeof style === "string" ? STYLE.parse(style) : style }),
-  read: () => applyStyle(utils).at(-1)?.styleObj,
-})
+const createStylizer = utils => {
+  const edit = ops => applyStyle(utils, ops)
+  return {
+    toggle: values => edit({ toggle: values }),
+    toggleToken: values => edit({ toggleToken: values }),
+    set: values => edit({ set: values }),
+    remove: keys => edit({ remove: keys }),
+    mutate: fn => edit({ mutate: fn }),
+    replace: style => edit({ replace: typeof style === "string" ? STYLE.parse(style) : style }),
+    read: () => edit({}).at(-1)?.styleObj,
+    edit,  // low-level escape hatch; prefer the named methods above
+  }
+}
 
 module.exports = createStylizer
