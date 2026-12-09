@@ -389,9 +389,11 @@
     "$label.BUILTIN.disable": "Disable",
     "$label.BUILTIN.shell": "Shell",
     "$label.BUILTIN.display": "Output Display",
+    "$label.BUILTIN.timeout": "Timeout",
     "$label.BUILTIN.cmd": "Command",
     "$label.PRE_SCRIPT": "Pre-Execution Script",
     "$label.POST_SCRIPT": "Post-Execution Script",
+    "$label.DEFAULT_SHELL": "Default Shell",
     "$label.MAX_HISTORY_ENTRIES": "Max History Entries",
     "$title.cmdDisplay": "Output Display",
     "$option.display.inherit": "Follow Global Setting",
@@ -401,7 +403,8 @@
     "$option.display.silent": "Execute Silently",
     "$option.COMMIT_RUN_DISPLAY.echo": "Echo Output Immediately",
     "$option.COMMIT_RUN_DISPLAY.always": "Show Output After Execution",
-    "$tooltip.inspectBuiltinEnvVars": "Builtin Environment Variables"
+    "$tooltip.inspectBuiltinEnvVars": "Builtin Environment Variables",
+    "$tooltip.builtinTimeout": "-1 inherits global setting, 0 for no limit"
   },
   "md_padding": {
     "pluginName": "Chinese-English Text Spacer",

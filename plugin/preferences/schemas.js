@@ -226,7 +226,12 @@ const schema_search_multi = () => [
 
 const schema_commander = () => [
   FRAG.Base(true),
-  Switch("BACKSPACE_TO_HIDE"),
+  Group(
+    Switch("BACKSPACE_TO_HIDE"),
+    Select("DEFAULT_SHELL"),
+    Integer("TIMEOUT").Min(0).Unit(UNITS.millisecond).Tooltip("zeroForNoLimit"),
+    Integer("MAX_HISTORY_ENTRIES").Min(1),
+  ),
   Group("cmdDisplay",
     Select("QUICK_RUN_DISPLAY").Options(["echo", "always", "error", "silent"]).OptionScope("display"),
     Select("COMMIT_RUN_DISPLAY").Options(["echo", "always"]),
@@ -256,6 +261,7 @@ const schema_commander = () => [
         Text("name"),
         Select("shell"),
         Select("display").Options(["inherit", "echo", "always", "error", "silent"]).OptionScope("display"),
+        Integer("timeout").Min(-1).Unit(UNITS.millisecond).Tooltip("builtinTimeout"),
       ),
       Textarea("cmd").Rows(5),
     ])
@@ -264,14 +270,11 @@ const schema_commander = () => [
       name: "",
       shell: "cmd/bash",
       display: "inherit",
+      timeout: -1,
       cmd: "",
     }),
   Code("PRE_SCRIPT").Tooltip("expertsOnly"),
   Code("POST_SCRIPT").Tooltip("expertsOnly"),
-  Group("advanced",
-    Integer("TIMEOUT").Min(0).Unit(UNITS.millisecond).Tooltip("zeroForNoLimit"),
-    Integer("MAX_HISTORY_ENTRIES").Min(1),
-  ),
   FRAG.SettingHandler(),
 ]
 

@@ -152,7 +152,7 @@ COPY_PATH_HOTKEY = []
 #   sortTabs       : Sort tabs
 CONTEXT_MENU = ["closeTab", "closeOtherTabs", "closeLeftTabs", "closeRightTabs", "sortTabs", "copyPath", "showInFinder", "openInNewWindow"]
 
-# ----------- [ experimental ] -----------
+# ----------- [ Experimental ] -----------
 # Allow only one Typora instance. Files opened in a second instance are merged into the running instance and the new instance exits
 ENFORCE_SINGLETON = false
 
@@ -261,9 +261,13 @@ ENABLE = true
 NAME = ""
 HOTKEY = ""
 
-# ----------- [ Window Interaction ] -----------
+# ----------- [ Window ] -----------
 # Hide window when pressing Backspace on an empty input
 BACKSPACE_TO_HIDE = false
+
+# Default shell selected when the panel opens
+#   Available: cmd/bash, powershell, pwsh, gitbash, wsl, sh, zsh, fish, nushell, python, nodejs, r, julia
+DEFAULT_SHELL = "cmd/bash"
 
 # ----------- [ Command Display ] -----------
 # Output behavior for shortcut-triggered commands
@@ -277,6 +281,13 @@ QUICK_RUN_DISPLAY = "error"
 #   always: Show the output panel after completion
 #   echo  : Stream output live
 COMMIT_RUN_DISPLAY = "echo"
+
+# ----------- [ Command Params ] -----------
+# Maximum command execution time (ms). 0 = no limit
+TIMEOUT = 0
+
+# Maximum number of entries kept in command history
+MAX_HISTORY_ENTRIES = 20
 
 # ----------- [ Environment Variables ] -----------
 # Extra environment variables injected into every spawned process
@@ -294,9 +305,10 @@ EXTRA_ENV_VARS = [
 # Predefined commands shown in the plugin menu
 #   disable: Disable this command
 #   name   : Unique name
-#   shell  : Target shell (cmd/bash, powershell, gitbash, wsl, sh, zsh, nushell, python, nodejs, r, julia)
-#   display: (Optional) Output display mode. always / error / silent / echo / inherit (default, follow QUICK_RUN_DISPLAY)
-#   hotkey : (Optional) Hotkey that runs this command directly
+#   shell  : Target shell. Same options as DEFAULT_SHELL
+#   display: (Optional) Output display mode. Same options as QUICK_RUN_DISPLAY, plus `inherit` (default)
+#   timeout: (Optional) Timeout in ms runs this command. Omit to inherit TIMEOUT; 0 = no limit
+#   hotkey : (Optional) Hotkey that runs this command
 #   cmd    : Command string
 # Built-in environment variables:
 #   f: Absolute path of the current file
@@ -308,19 +320,13 @@ BUILTIN = [
   { disable = false, name = "Terminal", shell = "cmd/bash", cmd = "wt" },
 ]
 
+# ----------- [ Hooks ] -----------
 # JavaScript hook invoked before the command runs
 # Return a string to replace the command, false to veto execution, anything else to keep the original command
 PRE_SCRIPT = "({ shell, command }) => command"
 
 # JavaScript hook invoked after the command runs
 POST_SCRIPT = "({ command, code, error }) => void 0"
-
-# Maximum number of entries kept in command history
-MAX_HISTORY_ENTRIES = 20
-
-# ----------- [ Advanced ] -----------
-# Maximum command execution time (ms). 0 = no limit
-TIMEOUT = 0
 
 
 [command_palette]
@@ -329,7 +335,7 @@ ENABLE = true
 NAME = ""
 HOTKEY = "ctrl+shift+p"
 
-# ----------- [ Window Interaction ] -----------
+# ----------- [ Interaction ] -----------
 # Hide window when pressing Backspace on an empty input
 BACKSPACE_TO_HIDE = true
 
@@ -338,7 +344,7 @@ BACKSPACE_TO_HIDE = true
 #   clear_first: Clear the query first; press Esc again to close
 ESCAPE_MODE = "close"
 
-# ----------- [ Search Strategy ] -----------
+# ----------- [ Search ] -----------
 # Text pre-filled in the input when the palette opens
 DEFAULT_INPUT = ">"
 
@@ -1192,7 +1198,7 @@ SHOW_BUTTON_HINT = true
 # Show buttons only while the mouse is over the code block (a folded block keeps its buttons visible)
 AUTO_HIDE = false
 
-# ----------- [ Copy / Indent / Fold ] -----------
+# ----------- [ Copy & Indent & Fold ] -----------
 # Enable the [Copy] button. Requires ENABLE_BUTTON = true
 # If false, TRIM_WHITESPACE_ON_COPY, LINE_BREAKS_ON_COPY, COPY_AS_MARKDOWN have no effect
 ENABLE_COPY = true
@@ -1992,7 +1998,7 @@ DEFAULT_COLOR = {
   x2 = "#f7768e",
 }
 
-# ----------- [ Presets Gestures ] -----------
+# ----------- [ Preset Gestures ] -----------
 # Gesture registry. Each entry:
 #   enable  : Enable this gesture
 #   button  : Trigger button; must be one of TRIGGER_BUTTONS (middle/right/x1/x2)

@@ -62,6 +62,7 @@ module.exports = ({ utils, i18n }) => {
       },
     },
     commander: {
+      DEFAULT_SHELL: (ctx) => ctx.field.Options(shellOptions()),
       BUILTIN: { $sub: { shell: (ctx) => ctx.field.Options(shellOptions()) } },
     },
     read_only: {

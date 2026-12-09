@@ -1,15 +1,15 @@
 const { createProcessManager, SHELL_REGISTRY } = require("./engine.js")
 
-const createShellManager = (registry, formatter) => {
+const createShellManager = (registry, preferred, formatter) => {
   const shells = Object.entries(registry)
   const executors = Object.fromEntries(shells.map(([id, s]) => [id, s.executor]))
   const hasShell = (id) => Object.hasOwn(executors, id)
-  const getDefaultValue = () => shells[0]?.[0]
+  const getDefaultShell = () => hasShell(preferred) ? preferred : shells[0]?.[0]
   return {
     hasShell,
     getExecutor: (id) => executors[id],
-    getDefaultValue,
-    resolveShell: (id) => hasShell(id) ? id : getDefaultValue(),
+    getDefaultShell,
+    resolveShell: (id) => hasShell(id) ? id : getDefaultShell(),
     buildDropdownOptions: () => shells.map(([id, s]) => ({ value: id, label: formatter(s) })),
   }
 }
@@ -56,13 +56,19 @@ const customEnvDefs = (defs) => Object.fromEntries(
     .map(def => [def.key, { desc: def.desc || def.key, get: () => String(def.value) }]),
 )
 
-const DISPLAY_TYPES = { ALWAYS: "always", ERROR: "error", SILENT: "silent", ECHO: "echo" }
-const INHERIT_DISPLAY = "inherit"
+const Display = Object.freeze({
+  INHERIT: "inherit",
+  TYPES: Object.freeze({ ALWAYS: "always", ERROR: "error", SILENT: "silent", ECHO: "echo" }),
+  isValid: (display) => Object.values(Display.TYPES).includes(display),
+  resolve: (display, fallback) => Display.isValid(display) ? display : fallback,
+})
+
+const normalizeTimeout = (timeout) => Number.isInteger(timeout) && timeout >= 0 ? timeout : null
 
 const createBuiltinManager = (rawBuiltins, shellManager, formatter) => {
   const validItems = (rawBuiltins || [])
     .filter(e => !e.disable && shellManager.hasShell(e.shell))
-    .map(e => ({ ...e, display: Object.values(DISPLAY_TYPES).includes(e.display) ? e.display : INHERIT_DISPLAY }))
+    .map(e => ({ ...e, display: Display.resolve(e.display, Display.INHERIT), timeout: normalizeTimeout(e.timeout) }))
   return {
     getItems: () => validItems,
     findByName: (name) => validItems.find(c => c.name === name),
@@ -76,11 +82,16 @@ const createBuiltinManager = (rawBuiltins, shellManager, formatter) => {
 }
 
 const userScript = (evalFn, code, fallback) => {
-  const fn = evalFn(code)
-  const f = (typeof fn === "function") ? fn : fallback
+  let fn
+  try {
+    fn = evalFn(code)
+  } catch (e) {
+    console.error("Script eval failed:", e)
+  }
+  if (typeof fn !== "function") fn = fallback
   return arg => {
     try {
-      return f(arg)
+      return fn(arg)
     } catch (e) {
       console.error("Script failed:", e)
       return fallback(arg)
@@ -92,6 +103,7 @@ class CommanderPlugin extends BasePlugin {
   processManager = createProcessManager()
   shellManager = createShellManager(
     SHELL_REGISTRY,
+    this.config.DEFAULT_SHELL,
     item => item.label,
   )
   historyManager = createHistoryManager(
@@ -115,7 +127,6 @@ class CommanderPlugin extends BasePlugin {
     item => `[${item.shell}] ${item.name}`,
   )
   ACT_VALUE_PREFIX = "invoke_builtin@"
-  DISPLAY_TYPES = DISPLAY_TYPES
   staticActions = [
     { act_name: this.i18n.t("act.toggle_panel"), act_value: "toggle_panel", act_hotkey: this.config.HOTKEY },
     ...this.builtinManager.getItems()
@@ -154,8 +165,8 @@ class CommanderPlugin extends BasePlugin {
   hotkey = () => {
     const defaultHotkey = { hotkey: this.config.HOTKEY, callback: this.call }
     const customHotkeys = this.builtinManager.getItems()
-      .filter(({ hotkey, cmd }) => hotkey && cmd)
-      .map(({ shell, cmd, hotkey, display }) => ({ hotkey, callback: () => this.quickExecute(shell, cmd, display) }))
+      .filter(item => item.hotkey && item.cmd)
+      .map(item => ({ hotkey: item.hotkey, callback: () => this.quickExecute(item) }))
     return [defaultHotkey, ...customHotkeys]
   }
 
@@ -172,7 +183,7 @@ class CommanderPlugin extends BasePlugin {
       pre: document.querySelector(".plugin-commander-output pre"),
     }
 
-    const defaultShell = this.shellManager.getDefaultValue()
+    const defaultShell = this.shellManager.getDefaultShell()
     this.entities.badgeShell.setOptions(this.shellManager.buildDropdownOptions()).setValue(defaultShell)
     this.entities.badgeBuiltin.setOptions(this.builtinManager.buildDropdownOptions())
     this._updateEnvOptions(defaultShell)
@@ -280,7 +291,7 @@ class CommanderPlugin extends BasePlugin {
   }
 
   _prepareExecutionUI = (shell, cmd, displayType) => {
-    const { ECHO, ALWAYS } = this.DISPLAY_TYPES
+    const { ECHO, ALWAYS } = Display.TYPES
     this._setCmdValue(cmd, false)
     this.entities.badgeShell.setValue(shell)
     this.entities.pre.textContent = ""
@@ -289,14 +300,14 @@ class CommanderPlugin extends BasePlugin {
     this._setRunningState(true)
   }
 
-  _buildExecutionOptions = (displayType) => {
-    const { ECHO, ALWAYS, ERROR } = this.DISPLAY_TYPES
-    const isEchoOrAlways = displayType === ECHO || displayType === ALWAYS
-    const isError = displayType === ERROR
+  _buildExecutionOptions = (spec) => {
+    const { ECHO, ALWAYS, ERROR } = Display.TYPES
+    const isEchoOrAlways = spec.display === ECHO || spec.display === ALWAYS
+    const isError = spec.display === ERROR
     const pre = this.entities.pre
     return {
-      cwd: this.utils.getCurrentDirPath(),
-      timeout: this.config.TIMEOUT,
+      cwd: spec.cwd ?? this.utils.getCurrentDirPath(),
+      timeout: spec.timeout ?? this.config.TIMEOUT,
       envVars: (norm) => this.envManager.buildEnvVars(norm),
       hooks: {
         onStdout: isEchoOrAlways
@@ -317,18 +328,24 @@ class CommanderPlugin extends BasePlugin {
     }
   }
 
-  runCommand = (shell, cmd, displayType) => {
-    const executor = this.shellManager.getExecutor(shell)
-    if (!executor) throw new Error(`No such shell: ${shell}`)
-    cmd = this._applyPreScript(shell, cmd)
+  // spec: { shell, cmd, display, cwd?, timeout? }
+  runCommand = (spec) => {
+    const executor = this.shellManager.getExecutor(spec.shell)
+    if (!executor) throw new Error(`No such shell: ${spec.shell}`)
+    const cmd = this._applyPreScript(spec.shell, spec.cmd)
     if (!cmd) return
-    this._recordHistory(shell, cmd)
-    this._prepareExecutionUI(shell, cmd, displayType)
-    this.processManager.run(executor, cmd, this._buildExecutionOptions(displayType))
+    this._recordHistory(spec.shell, cmd)
+    this._prepareExecutionUI(spec.shell, cmd, spec.display)
+    this.processManager.run(executor, cmd, this._buildExecutionOptions(spec))
   }
 
-  quickExecute = (shell, cmd, displayType) => this.runCommand(shell, cmd, Object.values(this.DISPLAY_TYPES).includes(displayType) ? displayType : this.config.QUICK_RUN_DISPLAY)
-  commitExecute = (shell = this.entities.badgeShell.getValue(), cmd = this.entities.cmd.value) => cmd.trim() && this.runCommand(shell, cmd, this.config.COMMIT_RUN_DISPLAY)
+  quickExecute = (spec) => this.runCommand({ ...spec, display: Display.resolve(spec.display, this.config.QUICK_RUN_DISPLAY) })
+
+  commitExecute = () => {
+    const cmd = this.entities.cmd.value
+    if (!cmd.trim()) return
+    this.runCommand({ shell: this.entities.badgeShell.getValue(), cmd, display: this.config.COMMIT_RUN_DISPLAY })
+  }
 
   hidePanel = () => this.entities.panel.hide()
   showPanel = () => this.entities.panel.show()
@@ -342,7 +359,7 @@ class CommanderPlugin extends BasePlugin {
     if (action.startsWith(this.ACT_VALUE_PREFIX)) {
       const name = action.slice(this.ACT_VALUE_PREFIX.length)
       const item = this.builtinManager.findByName(name)
-      if (item) this.quickExecute(item.shell, item.cmd, item.display)
+      if (item) this.quickExecute(item)
     }
   }
 }

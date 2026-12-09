@@ -389,9 +389,11 @@
     "$label.BUILTIN.disable": "禁用",
     "$label.BUILTIN.shell": "Shell",
     "$label.BUILTIN.display": "输出显示",
+    "$label.BUILTIN.timeout": "超时",
     "$label.BUILTIN.cmd": "命令",
     "$label.PRE_SCRIPT": "前置脚本",
     "$label.POST_SCRIPT": "后置脚本",
+    "$label.DEFAULT_SHELL": "默认 Shell",
     "$label.MAX_HISTORY_ENTRIES": "最大历史记录数",
     "$title.cmdDisplay": "输出显示",
     "$option.display.inherit": "跟随全局设置",
@@ -401,7 +403,8 @@
     "$option.display.silent": "静默执行，不显示任何输出",
     "$option.COMMIT_RUN_DISPLAY.echo": "立即回显输出",
     "$option.COMMIT_RUN_DISPLAY.always": "执行结束后显示输出",
-    "$tooltip.inspectBuiltinEnvVars": "内置环境变量"
+    "$tooltip.inspectBuiltinEnvVars": "内置环境变量",
+    "$tooltip.builtinTimeout": "-1 跟随全局设置，0 不限制"
   },
   "md_padding": {
     "pluginName": "中英文混排优化",
