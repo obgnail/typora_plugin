@@ -30,7 +30,6 @@ const openTOCSettings = async ({ config, utils, i18n, fixedName }) => {
     },
     rules: {
       NODE_TEXT_TEMPLATE: "required",
-      "DOWNLOAD_OPTIONS.FOLDER": "path",
       "DOWNLOAD_OPTIONS.FILENAME": "required",
     },
     hooks: { onCommit: markEdited },
@@ -122,7 +121,7 @@ const getSchema = ({ config, utils, i18n }) => {
         schema: [Group(
           C.Switch("DOWNLOAD_OPTIONS.SHOW_PATH_INQUIRY_DIALOG"),
           C.Switch("DOWNLOAD_OPTIONS.SHOW_IN_FINDER"),
-          C.Text("DOWNLOAD_OPTIONS.FOLDER").Tooltip(T("tempDir")).Placeholder(utils.tempFolder),
+          C.Path("DOWNLOAD_OPTIONS.FOLDER").Pick("directory").Tooltip(T("tempDir")).Placeholder(utils.tempFolder),
           C.Text("DOWNLOAD_OPTIONS.FILENAME"),
           C.Float("DOWNLOAD_OPTIONS.IMAGE_SCALE").Min(0.1).Step(0.1),
           C.Integer("DOWNLOAD_OPTIONS.PADDING_HORIZONTAL").Min(1).Step(1).Unit(pixelUnit),

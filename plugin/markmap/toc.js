@@ -1,7 +1,5 @@
 const PanelController = require("./panel.js")
 
-const CID_SYM = Symbol("NodeCid")
-
 class TOCMarkmap {
   mm = null
   _ctx = null
@@ -111,23 +109,18 @@ class TOCMarkmap {
 
   _onSvgClick = () => {
     this.entities.svg.addEventListener("click", ev => {
-      // `.__data__` is the d3 hierarchy node; `.data` is the decorated tree node (see topology note below).
-      const cid = ev.target.closest(".markmap-node")?.__data__?.data?.[CID_SYM]
+      const cid = getCid(ev.target)
       if (!cid) return
       if (ev.target.closest("circle")) {
         if (this.config.AUTO_FIT_WHEN_FOLD) this.fit()
         return
       }
       if (this.config.CTRL_CLICK_TO_FOCUS && this.utils.metaKeyPressed(ev)) {
-        return this.focusCtl.toggle(cid)
+        this.focusCtl.toggle(cid)
+        return
       }
       if (this.config.CLICK_TO_POSITION) {
-        const { height, top } = this.entities.content.getBoundingClientRect()
-        this.utils.scrollTo(cid, {
-          height: height * this.config.POSITIONING_VIEWPORT_HEIGHT + top,
-          showHiddenEls: true,
-          moveCursor: true,
-        })
+        this._positionTo(cid)
       }
     })
   }
@@ -182,6 +175,12 @@ class TOCMarkmap {
       const availableItems = this.utils.pick(this.i18n.entries(Object.keys(this.actions), "$option.TITLE_BAR_BUTTONS."), activeKeys)
       return Object.entries(availableItems).map(([key, label]) => ({ label, action: () => this.doAction(key) }))
     })
+  }
+
+  _positionTo = cid => {
+    const { height, top } = this.entities.content.getBoundingClientRect()
+    const targetHeight = height * this.config.POSITIONING_VIEWPORT_HEIGHT + top
+    this.utils.scrollTo(cid, { height: targetHeight, showHiddenEls: true, moveCursor: true })
   }
 
   callback = async () => {
@@ -297,6 +296,8 @@ function zipAligned(arr1, arr2) {
   return Array.from({ length: n }, (_, i) => [arr1[offset1 + i], arr2[offset2 + i]])
 }
 
+const CID_SYM = Symbol("NodeCid")
+
 /**
  * Node topology across the d3 boundary:
  *
@@ -316,6 +317,10 @@ function annotate(mmRoot, tocRoot) {
   for (const [mmNode, tocNode] of zipAligned(mmNodes, tocNodes)) {
     mmNode[CID_SYM] = tocNode.cid
   }
+}
+
+function getCid(el) {
+  return el?.closest(".markmap-node")?.__data__?.data?.[CID_SYM]
 }
 
 function createFocusCtl({ getRoot, render, onActiveChange }) {
