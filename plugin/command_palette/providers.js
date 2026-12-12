@@ -129,6 +129,27 @@ const buildProviders = (utils, context) => [
     },
   },
   {
+    prefix: "=",
+    name: "Calc",
+    description: "Calculate expression",
+    dynamic: true,
+    fetch: (query) => {
+      if (!query) {
+        return [{ title: "Type an expression, e.g. =1+2*3", action: () => void 0 }]
+      }
+      const invalid = { title: `Invalid expression: ${query}`, action: () => void 0 }
+      let result
+      try {
+        result = utils.safeEval(query.replace(/\^/g, "**"))
+      } catch {
+        return [invalid]
+      }
+      if (typeof result !== "number" || !isFinite(result)) return [invalid]
+      const text = String(parseFloat(result.toPrecision(12)))
+      return [{ title: `${query} = ${text}`, hint: "Enter to copy", action: () => File.editor.UserOp.setClipboard(null, null, text) }]
+    },
+  },
+  {
     prefix: "theme",
     name: "Theme",
     description: "Set theme",
@@ -149,7 +170,7 @@ const buildProviders = (utils, context) => [
         title: p.description,
         hint: p.prefix,
         action: () => {
-          context.setQuery(p.prefix + (/\w+$/.test(p.prefix) ? " " : ""))
+          context.applyQuery(p.prefix + (/\w+$/.test(p.prefix) ? " " : ""))
           return false
         },
       }))

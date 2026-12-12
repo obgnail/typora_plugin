@@ -233,7 +233,7 @@ class CommandPalettePlugin extends BasePlugin {
     const providers = buildProviders(this.utils, {
       getProviders: () => providers,
       getAnchor: () => this.sessionContext.getAnchor(),
-      setQuery: input => this.setQuery(input),
+      applyQuery: input => this.applyQuery(input),
     })
     this.service = new Service(providers, { matcher: MATCHERS[this.config.MATCH_STRATEGY] ?? MATCHERS.plain })
     this.state = new State()
@@ -284,7 +284,7 @@ class CommandPalettePlugin extends BasePlugin {
   show = async (input) => {
     this.sessionContext.capture()
     this.utils.show(this.entities.overlay)
-    return this.setQuery(input ?? ((this.config.RESTORE_LAST_QUERY && this.entities.input.value) || this.config.DEFAULT_INPUT))
+    return this.applyQuery(input ?? ((this.config.RESTORE_LAST_QUERY && this.entities.input.value) || this.config.DEFAULT_INPUT))
   }
 
   cancel = () => {
@@ -296,7 +296,7 @@ class CommandPalettePlugin extends BasePlugin {
     if (await this._trySync()) await this._execute()
   }
 
-  setQuery = async (query) => {
+  applyQuery = async (query) => {
     this.entities.input.value = query
     this.entities.input.focus()
     return this._search(query)
@@ -341,7 +341,7 @@ class CommandPalettePlugin extends BasePlugin {
 
   _escape = () => {
     const canClear = this.config.ESCAPE_MODE === ESCAPE_MODE.CLEAR_FIRST && this.entities.input.value
-    if (canClear) this.setQuery("")
+    if (canClear) this.applyQuery("")
     else this.cancel()
   }
 

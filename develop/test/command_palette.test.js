@@ -564,13 +564,13 @@ describe("CommandPalettePlugin - show/hide/call/_search", () => {
     assert.strictEqual(instance.entities.input.value, "#")
   })
 
-  it("setQuery() updates the view value, focuses input, and calls _search()", async () => {
+  it("applyQuery() updates the view value, focuses input, and calls _search()", async () => {
     instance = makeInstance()
     instance.init()
     instance.process()
     let focused = false
     instance.entities.input.focus = () => focused = true
-    await instance.setQuery("abc")
+    await instance.applyQuery("abc")
     assert.strictEqual(instance.entities.input.value, "abc")
     assert.strictEqual(focused, true)
     assert.strictEqual(instance.state.input, "abc")
@@ -580,7 +580,7 @@ describe("CommandPalettePlugin - show/hide/call/_search", () => {
     instance = makeInstance()
     instance.init()
     instance.process()
-    await instance.setQuery("hello")
+    await instance.applyQuery("hello")
     const sessionBefore = instance.state.sessionId
     instance._close()
     assert.strictEqual(instance.state.input, "")
@@ -1063,10 +1063,10 @@ describe("buildProviders", () => {
     assert.strictEqual(toggleCalls, 0)
   })
 
-  it("Help provider returns the fixed help list; each action() calls context.setQuery(prefix) and returns false", async () => {
+  it("Help provider returns the fixed help list; each action() calls context.applyQuery(prefix) and returns false", async () => {
     let setInputArg = null
     const utils = makeUtilsMock()
-    const providers = buildProviders(utils, { setQuery: v => setInputArg = v, getProviders: () => providers })
+    const providers = buildProviders(utils, { applyQuery: v => setInputArg = v, getProviders: () => providers })
     const items = await getProvider(providers, "Help").fetch()
     assert.ok(items.length >= 5)
     const result = items[2].action()
