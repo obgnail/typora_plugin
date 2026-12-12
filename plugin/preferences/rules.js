@@ -135,9 +135,13 @@ module.exports = {
     }),
   },
   text_stylize: {
-    "DEFAULT_COLORS.FOREGROUND": [required, hexColor],
-    "DEFAULT_COLORS.BACKGROUND": [required, hexColor],
-    "DEFAULT_COLORS.BORDER": [required, hexColor],
+    "TOOL_PARAMS.TITLE_FONT_SIZE": required,
+    "TOOL_PARAMS.FONT_FAMILY": required,
+    "TOOL_PARAMS.EMPHASIS_STYLE": required,
+    "TOOL_PARAMS.BLUR_RADIUS": required,
+    "TOOL_PARAMS.FOREGROUND_COLOR": [required, hexColor],
+    "TOOL_PARAMS.BACKGROUND_COLOR": [required, hexColor],
+    "TOOL_PARAMS.BORDER_COLOR": [required, hexColor],
     PANEL_WIDTH: required,
     COLOR_TABLE: each([required, array]),
     CUSTOM_TOOLS: row({

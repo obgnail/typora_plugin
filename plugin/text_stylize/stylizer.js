@@ -64,7 +64,10 @@ const STYLE = {
   parse: styleStr => {
     const map = {}
     for (const s of styleStr.split(";")) {
-      const [attr, value] = s.trim().split(":")
+      const idx = s.indexOf(":")
+      if (idx === -1) continue
+      const attr = s.slice(0, idx).trim()
+      const value = s.slice(idx + 1).trim()
       if (attr && value) {
         map[attr] = value
       }
@@ -186,7 +189,7 @@ const collectNodesInSelection = range => {
     { acceptNode: () => NodeFilter.FILTER_ACCEPT },
   )
   while (walker.currentNode !== range.startContainer) {
-    walker.nextNode()
+    if (!walker.nextNode()) return []
   }
 
   const nodes = []
@@ -194,7 +197,7 @@ const collectNodesInSelection = range => {
     const current = walker.currentNode
     nodes.push(current)
     if (current === range.endContainer) break
-    walker.nextNode()
+    if (!walker.nextNode()) break
   }
   return nodes
 }

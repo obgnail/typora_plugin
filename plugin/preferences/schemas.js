@@ -15,7 +15,7 @@ const I18N_PROP = Symbol("schema:i18n-prop")
 
 const UNITS = {
   byte: "byte", centimeter: "centimeter", degree: "degree", em: "em", inch: "inch", item: "item",
-  line: "line", millisecond: "millisecond", percent: "percent", pixel: "pixel", second: "second",
+  line: "line", millisecond: "millisecond", percent: "percent", pixel: "pixel", pt: "pt", second: "second",
 }
 
 const OPTS = {
@@ -750,11 +750,17 @@ const schema_text_stylize = () => [
       ),
     ])
     .DefaultValues({ hotkey: "", action: "weight" }),
-  Group("buttonDefaultOptions",
-    Color("DEFAULT_COLORS.FOREGROUND"),
-    Color("DEFAULT_COLORS.BACKGROUND"),
-    Color("DEFAULT_COLORS.BORDER"),
-    Text("DEFAULT_FORMAT_BRUSH").Placeholder("brush"),
+  Group("toolParams",
+    Float("TOOL_PARAMS.FONT_SIZE_STEP").Min(0.01).Unit(UNITS.em),
+    Float("TOOL_PARAMS.LETTER_SPACING_STEP").Min(0.1).Unit(UNITS.pt),
+    Text("TOOL_PARAMS.TITLE_FONT_SIZE"),
+    Text("TOOL_PARAMS.FONT_FAMILY"),
+    Text("TOOL_PARAMS.EMPHASIS_STYLE"),
+    Text("TOOL_PARAMS.BLUR_RADIUS"),
+    Color("TOOL_PARAMS.FOREGROUND_COLOR"),
+    Color("TOOL_PARAMS.BACKGROUND_COLOR"),
+    Color("TOOL_PARAMS.BORDER_COLOR"),
+    Text("TOOL_PARAMS.FORMAT_BRUSH").Placeholder("brush"),
   ),
   Palette("COLOR_TABLE").Dimensions(2).AllowJagged(false),
   FRAG.SettingHandler(),

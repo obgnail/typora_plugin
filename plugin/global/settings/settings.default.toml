@@ -1785,9 +1785,6 @@ CUSTOM_TOOLS = [
   },
 ]
 
-# Initial style stored in the format brush, as a CSS declaration string (e.g., "color:#FF0000; text-decoration:line-through;")
-DEFAULT_FORMAT_BRUSH = ""
-
 # ----------- [ Hotkeys ] -----------
 # Bind hotkeys directly to toolbar actions
 #   hotkey: Hotkey string (empty to disable)
@@ -1798,6 +1795,31 @@ DEFAULT_FORMAT_BRUSH = ""
 #     { hotkey = "ctrl+shift+e", action = "backgroundColor" },
 #   ]
 ACTION_HOTKEYS = []
+
+# ----------- [ Tool Params ] -----------
+# Parameters and initial values for built-in tools
+#   FONT_SIZE_STEP     : Step for increaseSize/decreaseSize, in em
+#   LETTER_SPACING_STEP: Step for increaseLetterSpacing/decreaseLetterSpacing, in pt
+#   TITLE_FONT_SIZE    : font-size applied by the "title" tool
+#   FONT_FAMILY        : font-family applied by the "family" tool
+#   EMPHASIS_STYLE     : text-emphasis value applied by the "emphasis" tool
+#   BLUR_RADIUS        : Blur radius applied by the "blur" tool. Any CSS length
+#   FOREGROUND_COLOR   : Initial color of the "foregroundColor" tool
+#   BACKGROUND_COLOR   : Initial color of the "backgroundColor" tool
+#   BORDER_COLOR       : Initial color of the "borderColor" tool
+#   FORMAT_BRUSH       : Initial style stored in the format brush, as a CSS declaration string (e.g., "color:#FF0000; text-decoration:line-through;")
+TOOL_PARAMS = {
+  FONT_SIZE_STEP = 0.1,
+  LETTER_SPACING_STEP = 1,
+  TITLE_FONT_SIZE = "2em",
+  FONT_FAMILY = "serif",
+  EMPHASIS_STYLE = "filled red",
+  BLUR_RADIUS = "0.5em",
+  FOREGROUND_COLOR = "#330000",
+  BACKGROUND_COLOR = "#CCCC00",
+  BORDER_COLOR = "#330000",
+  FORMAT_BRUSH = "",
+}
 
 # ----------- [ Palette ] -----------
 # Color palette grid (hex codes), shown when hovering a color tool
@@ -1812,13 +1834,6 @@ COLOR_TABLE = [
   ["#FF9999", "#FFCC99", "#FFFF99", "#CCFF99", "#99FF99", "#99FFCC", "#99FFFF", "#99CCFF", "#9999FF", "#CC99FF", "#FF99FF", "#FF99CC", "#E0E0E0"],
   ["#FFCCCC", "#FFE5CC", "#FFFFCC", "#E5FFCC", "#CCFFCC", "#CCFFE5", "#CCFFFF", "#CCE5FF", "#CCCCFF", "#E5CCFF", "#FFCCFF", "#FFCCE5", "#FFFFFF"],
 ]
-
-# Initial colors for the color tools
-DEFAULT_COLORS = {
-  FOREGROUND = "#330000",
-  BACKGROUND = "#CCCC00",
-  BORDER = "#330000",
-}
 
 
 [cipher]

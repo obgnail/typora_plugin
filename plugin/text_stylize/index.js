@@ -9,7 +9,7 @@ const BLANK = "blank"
 class TextStylizePlugin extends BasePlugin {
   toolbox = new Toolbox({
     stylizer: createStylizer(this.utils),
-    tools: { ...defineTools(this.config), ...loadCustomTools(this.config.CUSTOM_TOOLS, this.utils) },
+    tools: { ...defineTools(this.config.TOOL_PARAMS), ...loadCustomTools(this.config.CUSTOM_TOOLS, this.utils) },
   })
 
   style = () => true
