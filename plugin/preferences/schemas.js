@@ -790,6 +790,7 @@ const schema_resource_manager = () => [
   Array_("IGNORE_FOLDERS"),
   Group("advanced",
     Select("RESOURCE_GRAMMARS").Options(["markdown", "html"]).MinItems(1),
+    Segment("EXTRACTOR").Options(["markdownit", "regex", "hybrid"]),
     Segment("TRAVERSE_STRATEGY").Options(["bfs", "dfs"]),
     Switch("FOLLOW_SYMBOLIC_LINKS"),
     Integer("TIMEOUT").Unit(UNITS.millisecond).Min(1),

@@ -2454,6 +2454,12 @@ PANEL_HEIGHT_PERCENT = 70
 #   html    : Standard `<img src="...">` tag syntax
 RESOURCE_GRAMMARS = ["markdown", "html"]
 
+# Strategy used to extract resource references from documents
+#   markdownit: Parse with markdown-it AST (skips code blocks, comments, front matter)
+#   regex     : Regex over raw text (matches everywhere)
+#   hybrid    : Union of both strategies (most conservative; fewest "unused" reports)
+EXTRACTOR = "regex"
+
 # File extensions treated as resources on disk and in references
 RESOURCE_EXT = [".jpg", ".jpeg", ".png", ".gif", ".svg", ".tiff", ".ico", ".webp", ".webm", ".bmp", ".mp3", ".mp4", ".ogg", ".image", ".jfif", ".gif!large", ".gif!small"]
 

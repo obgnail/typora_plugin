@@ -1,17 +1,14 @@
+const buildExtractors = require("./extractor")
+
 const buildResourceScanner = ({ utils, config, i18n }) => {
   const { Package, isLocalImage } = utils
 
-  // This regular expression is from `File.editor.brush.inline.rules.image`
-  // Typora simplifies the image syntax from a context-free grammar to a regular grammar
-  const MD_IMG_REGEX = /(\!\[((?:\[[^\]]*\]|[^\[\]])*)\]\()(<?((?:\([^)]*\)|[^()])*?)>?[ \t]*((['"])((?:.|\n)*?)\6[ \t]*)?)(\)(?:\s*{([^{}\(\)]*)})?)/g
-  const HTML_IMG_REGEX = /<img\s+[^>\n]*?src=(["'])([^"'\n]+)\1[^>\n]*>/gi
-  const extractImages = (text) => {
-    const findHtml = config.RESOURCE_GRAMMARS.includes("html")
-    const findMd = config.RESOURCE_GRAMMARS.includes("markdown")
-    const htmlImages = findHtml ? [...text.matchAll(HTML_IMG_REGEX)].map(m => m[2]) : []
-    const mdImages = findMd ? [...text.matchAll(MD_IMG_REGEX)].map(m => m[4]) : []
-    return [...htmlImages, ...mdImages]
-  }
+  const extractors = buildExtractors({
+    utils,
+    findHtml: config.RESOURCE_GRAMMARS.includes("html"),
+    findMd: config.RESOURCE_GRAMMARS.includes("markdown"),
+  })
+  const extractImages = extractors[config.EXTRACTOR] ?? extractors.markdownit
 
   const normalizeImagePath = (img) =>
     decodeURIComponent(img.replace(/^\s*<\s*|\s*>\s*$/g, ""))
