@@ -1,10 +1,7 @@
 class PreferencesPlugin extends BasePlugin {
   searcher = getSearcher({ utils: this.utils, i18n: this.i18n, getSchema: s => this._getSchema(s) })
   menuStorage = this.utils.getStorage(`${this.fixedName}.menu`)
-  applyOptions = (() => {
-    const hook = this.utils.safeEval(this.config.FORM_RENDERING_HOOK)
-    return (typeof hook === "function") ? hook : this.utils.identity
-  })()
+  applyOptions = buildApplyOptions(this.config.FORM_RENDERING_HOOK, this.utils)
 
   hotkey = () => [{ hotkey: this.config.HOTKEY, callback: this.call }]
 
@@ -24,7 +21,7 @@ class PreferencesPlugin extends BasePlugin {
               <div class="plugin-preferences-close ion-close-round"></div>
             </div>
             <div class="plugin-preferences-main">
-              <fast-form class="plugin-preferences-form" data-plugin="global"></fast-form>
+              <fast-form class="plugin-preferences-form"></fast-form>
             </div>
           </div>
         </div>
@@ -68,7 +65,7 @@ class PreferencesPlugin extends BasePlugin {
       const item = ev.target.closest(this.searcher.SELECTOR.ITEM)
       if (!item) return
       const chip = ev.target.closest(this.searcher.SELECTOR.CHIP)
-      await this.navigateTo({ plugin: item.dataset.plugin, key: chip?.dataset.key })
+      await this.navigateTo(item.dataset.plugin, chip?.dataset.key)
     })
     this.entities.form.addEventListener("form-crud", async ev => {
       const { key, value } = ev.detail
@@ -102,11 +99,8 @@ class PreferencesPlugin extends BasePlugin {
     document.activeElement.blur()
     this.utils.show(this.entities.mask)
     this.clearSearch()
-    await this.navigateTo({
-      plugin: this._normalizeFixedName(fixedName ?? this.menuStorage.get()),
-      key: revealKey,
-    })
-    requestAnimationFrame(this._scrollMenuIntoView)
+    await this.navigateTo(fixedName ?? this.menuStorage.get(), revealKey)
+    requestAnimationFrame(() => this._scrollMenuIntoView())
   }
 
   close = () => {
@@ -119,16 +113,13 @@ class PreferencesPlugin extends BasePlugin {
     }
   }
 
-  navigateTo = async ({ plugin, key } = {}) => {
-    if (plugin !== this._getCurrentPlugin()) {
-      if (!await this._renderPlugin(plugin)) return
+  navigateTo = async (plugin, key) => {
+    plugin = this._normalizeFixedName(plugin)
+    if (plugin === this._getCurrentPlugin()) {
+      this._syncFormView(plugin, key)
+      return true
     }
-    const revealed = this._applyQueryToForm(this.entities.searchInput.value.trim())
-    if (key) {
-      this._revealFields(key)
-    } else if (revealed === 0) {
-      this._scrollMainToTop()
-    }
+    return this._showPlugin(plugin, key)
   }
 
   clearSearch = () => {
@@ -138,7 +129,7 @@ class PreferencesPlugin extends BasePlugin {
 
   applySearch = (query) => {
     this.searcher.applyToMenu(query, this.entities.menu, this.entities.searchCount)
-    return this._applyQueryToForm(query)
+    return this._applyQueryToForm(this._getCurrentPlugin(), query)
   }
 
   getCurrent = async () => {
@@ -150,21 +141,11 @@ class PreferencesPlugin extends BasePlugin {
   rerender = async (renewFn) => {
     const fixedName = this._getCurrentPlugin()
     await renewFn(fixedName)
-    await this.navigateTo({ plugin: fixedName })
+    await this._showPlugin(fixedName)
     this._setDialogState(true)
   }
 
-  _applyQueryToForm = (query) => {
-    this.entities.form.getApi("highlight")?.highlight(query)
-    return this._revealFields(...this.searcher.keysOf(this._getCurrentPlugin(), query))
-  }
-
-  _revealFields = (...keys) => {
-    $(this.entities.main).stop()
-    return this.entities.form.getApi("reveal")?.reveal(keys) ?? 0
-  }
-
-  _renderPlugin = async (fixedName) => {
+  _showPlugin = async (fixedName, key) => {
     const options = await this._getFormOptions(fixedName)
     if (!options) return false
 
@@ -173,7 +154,27 @@ class PreferencesPlugin extends BasePlugin {
     this.entities.title.textContent = this._getPluginName(fixedName)
     this.entities.menu.querySelectorAll(this.searcher.SELECTOR.ITEM).forEach(e => e.classList.toggle("active", e.dataset.plugin === fixedName))
     this.menuStorage.set(fixedName)
+    this._syncFormView(fixedName, key)
     return true
+  }
+
+  _syncFormView = (fixedName, key) => {
+    const revealed = this._applyQueryToForm(fixedName, this.entities.searchInput.value.trim())
+    if (key) {
+      this._revealFields(key)
+    } else if (revealed === 0) {
+      this._scrollMainToTop()
+    }
+  }
+
+  _applyQueryToForm = (fixedName, query) => {
+    this.entities.form.getApi("highlight")?.highlight(query)
+    return this._revealFields(...this.searcher.keysOf(fixedName, query))
+  }
+
+  _revealFields = (...keys) => {
+    $(this.entities.main).stop()
+    return this.entities.form.getApi("reveal")?.reveal(keys) ?? 0
   }
 
   _getFormOptions = async (fixedName) => {
@@ -217,7 +218,7 @@ class PreferencesPlugin extends BasePlugin {
   _hasDialogChanged = () => this.entities.dialog.hasAttribute("has-changed")
   _getCurrentPlugin = () => this.entities.form.dataset.plugin
   _scrollMainToTop = () => $(this.entities.main).animate({ scrollTop: 0 }, 300)
-  _scrollMenuIntoView = () => this.entities.menu.querySelector(`${this.searcher.SELECTOR.ITEM}.active`)?.scrollIntoView({ block: "center" })
+  _scrollMenuIntoView = (block = "center") => this.entities.menu.querySelector(`${this.searcher.SELECTOR.ITEM}.active`)?.scrollIntoView({ block })
 }
 
 function getSearcher({ utils, i18n, getSchema }) {
@@ -250,7 +251,7 @@ function getSearcher({ utils, i18n, getSchema }) {
     if (!query) return { nameHit: false, fixedNameHit: false, matchedKeys: [] }
 
     const isHit = cnt => typeof cnt === "string" && cnt.toLowerCase().includes(query)
-    const matchedKeys = getSchema(fixedName).flatMap(box => {
+    const matchedKeys = (getSchema(fixedName) ?? []).flatMap(box => {
       const boxHit = MATCHERS.BOX.some(get => isHit(get(box)))
       return (box.fields ?? [])
         .filter(field => field.key && !UNSEARCHABLE_TYPES.has(field.type) && (boxHit || MATCHERS.FIELD.some(get => isHit(get(field)))))
@@ -300,6 +301,33 @@ function getSearcher({ utils, i18n, getSchema }) {
   const keysOf = (fixedName, query) => match({ fixedName, query }).matchedKeys
 
   return { menuItemHTML, applyToMenu, keysOf, SELECTOR }
+}
+
+const buildApplyOptions = (raw, { safeEval, identity }) => {
+  if (!raw || !raw.trim()) return identity
+
+  let hook
+  try {
+    hook = safeEval(raw)
+  } catch (e) {
+    console.error(`Failed to parse FORM_RENDERING_HOOK:`, e)
+    return identity
+  }
+  if (typeof hook !== "function") {
+    console.warn(`FORM_RENDERING_HOOK is not a function, ignored`)
+    return identity
+  }
+
+  return (options, fixedName) => {
+    try {
+      const result = hook(options, fixedName)
+      if (result && typeof result === "object" && result.schema) return result
+      console.warn(`FORM_RENDERING_HOOK returned invalid options for "${fixedName}", using original`)
+    } catch (e) {
+      console.error(`FORM_RENDERING_HOOK threw for "${fixedName}":`, e)
+    }
+    return options
+  }
 }
 
 module.exports = {
