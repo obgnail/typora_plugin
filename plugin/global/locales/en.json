@@ -1163,6 +1163,7 @@
   },
   "ripgrep": {
     "pluginName": "Ripgrep Search",
+    "$label.DEFAULT_ARGS": "Default Arguments",
     "$label.BACKSPACE_TO_HIDE": "Hide Window on Backspace When Empty"
   },
   "static_markers": {

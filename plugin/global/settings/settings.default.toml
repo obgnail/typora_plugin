@@ -2684,6 +2684,11 @@ HOTKEY = ""
 # Hide window when pressing Backspace on an empty input
 BACKSPACE_TO_HIDE = true
 
+# ----------- [ Search ] -----------
+# Default args prepended to every search
+# User input comes after, so later args can override these
+DEFAULT_ARGS = "--max-filesize=2M --color=never"
+
 
 [cursor_history]
 # ----------- [ Basic ] -----------

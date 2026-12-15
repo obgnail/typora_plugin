@@ -1163,6 +1163,7 @@
   },
   "ripgrep": {
     "pluginName": "Ripgrep",
+    "$label.DEFAULT_ARGS": "默认参数",
     "$label.BACKSPACE_TO_HIDE": "清空并按退格键隐藏窗口"
   },
   "static_markers": {

@@ -1,63 +1,20 @@
-const parseCommandLineArgs = args => {
-  const result = []
-  let currentArg = ""
-  let inQuote = false
-  let escapeNextChar = false
-
-  for (let i = 0; i < args.length; i++) {
-    const char = args[i]
-
-    if (escapeNextChar) {
-      currentArg += char
-      escapeNextChar = false
-    } else if (char === "\\") {
-      escapeNextChar = true
-    } else if (char === " ") {
-      if (inQuote) {
-        currentArg += char
-      } else if (currentArg) {
-        result.push(currentArg)
-        currentArg = ""
-      }
-    } else if (char === `"`) {
-      if (inQuote) {
-        if (args[i - 1] !== "\\") {
-          inQuote = false
-        }
-      } else {
-        inQuote = true
-      }
-    } else {
-      currentArg += char
-    }
-  }
-
-  if (currentArg) {
-    result.push(currentArg)
-  }
-
-  // Split options with values
-  const parsedResult = []
-  for (const arg of result) {
-    const equalIndex = arg.indexOf("=")
-    if (equalIndex !== -1) {
-      parsedResult.push(arg.substring(0, equalIndex))
-      parsedResult.push(arg.substring(equalIndex + 1))
-    } else {
-      parsedResult.push(arg)
-    }
-  }
-
-  return parsedResult
-}
-
 const createSoloProcess = () => {
   let current = null
 
-  const kill = () => current?.kill()
-  const run = (command, args, options, hooks) => {
+  const kill = () => {
+    if (!current) return
+    const child = current
+    current = null
+    if (process.platform === "win32") {
+      require("child_process").exec(`taskkill /pid ${child.pid} /T /F`)
+    } else {
+      child.kill()
+    }
+  }
+
+  const run = (command, options, hooks) => {
     kill()
-    const child = require("child_process").spawn(command, parseCommandLineArgs(args), options)
+    const child = require("child_process").spawn(command, { ...options, shell: true })
     current = child
     const alive = () => current === child
     child.stdout.setEncoding("utf8")
@@ -66,8 +23,10 @@ const createSoloProcess = () => {
     child.stderr.on("data", data => alive() && hooks.onErr(data))
     child.on("error", err => alive() && hooks.onErr(err.toString() + "\n"))
     child.on("close", (code, signal) => {
-      if (alive()) current = null
-      hooks.onClose(code, signal)
+      if (alive()) {
+        current = null
+        hooks.onClose(code, signal)
+      }
     })
   }
 
@@ -135,8 +94,10 @@ class RipgrepPlugin extends BasePlugin {
 
   _ripgrep = (rawInput, { onData, onErr, onClose }) => {
     const rgPath = reqnode("vscode-ripgrep").rgPath.replace("node_modules.asar", "node_modules")
-    const options = { cwd: File.getMountFolder(), stdio: ["ignore", "pipe", "pipe"], env: { rg: rgPath } }
-    this._rg.run(rgPath, rawInput, options, { onData, onErr, onClose })
+    const options = { cwd: File.getMountFolder(), stdio: ["ignore", "pipe", "pipe"] }
+    const defaultArgs = this.config.DEFAULT_ARGS.trim()
+    const command = defaultArgs ? `"${rgPath}" ${defaultArgs} ${rawInput}` : `"${rgPath}" ${rawInput}`
+    this._rg.run(command, options, { onData, onErr, onClose })
   }
 
   _resetOutput = () => {

@@ -1136,7 +1136,10 @@ const schema_article_uploader = () => [
 
 const schema_ripgrep = () => [
   FRAG.Base(true),
-  Switch("BACKSPACE_TO_HIDE"),
+  Group(
+    Switch("BACKSPACE_TO_HIDE"),
+    Text("DEFAULT_ARGS"),
+  ),
   FRAG.SettingHandler(),
 ]
 
