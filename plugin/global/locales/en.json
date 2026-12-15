@@ -1433,6 +1433,7 @@
     "createCopyIfEmpty": "Leave blank to create a duplicate",
     "$label.AUTO_OPEN": "Auto-Open After Creation",
     "$label.TEMPLATE_FOLDERS": "Template Folders",
+    "$label.SCAN_MAX_DEPTH": "Template Scan Depth",
     "$label.TEMPLATE_VARIABLES": "Custom Variables",
     "$label.TEMPLATE_VARIABLES.enable": "Enable",
     "$label.TEMPLATE_VARIABLES.name": "Variable Name",
@@ -1440,6 +1441,7 @@
     "$label.TEMPLATE": "Custom Templates",
     "$label.TEMPLATE.name": "Name",
     "$label.TEMPLATE.text": "Template Content",
+    "$title.templateFolders": "Template Folders",
     "$tooltip.inspectBuiltinTemplateVars": "Builtin Variables"
   },
   "right_outline": {

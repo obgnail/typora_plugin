@@ -2556,10 +2556,6 @@ TEMPLATE_VARIABLES = [
   { enable = false, name = "author", callback = "() => 'obgnail'" },
 ]
 
-# ----------- [ External Templates ] -----------
-# Folders scanned (up to 3 levels deep) for .md files to import as templates; the file name becomes the template name
-TEMPLATE_FOLDERS = []
-
 # ----------- [ Template Variables Documentation ] -----------
 # Variables are invoked like JavaScript functions, with two differences:
 #   1. They must be wrapped in double braces: myFn(arg1, arg2) -> {{ myFn(arg1, arg2) }}
@@ -2569,40 +2565,18 @@ TEMPLATE_FOLDERS = []
 # Built-in template registry
 #   name: Name shown in the template picker
 #   text: File content written to the new file
-[[templater.TEMPLATE]]
-name = "Standard"
-text = """---
-title: {{title}}
-date: {{date}}
-tags:
----
+TEMPLATE = [
+  { name = "Standard", text = "---\ntitle: {{title}}\ndate: {{date}}\ntags:\n---\n\n" },
+  { name = "Diary", text = "---\ntitle: {{title}}\ndate: {{date}} {{weekday}}\n---\n\n" },
+  { name = "Article", text = "---\ncreated: {{datetime}}\naliases: {{title}}\ndescription:\ntags:\n---\n## Keywords\n\n\n\n## Overview and Background\n\n\n\n" },
+]
 
-"""
-[[templater.TEMPLATE]]
-name = "Diary"
-text = """---
-title: {{title}}
-date: {{date}} {{weekday}}
----
+# ----------- [ External Templates ] -----------
+# Folders scanned for .md files to import as templates; the file name becomes the template name
+TEMPLATE_FOLDERS = []
 
-"""
-[[templater.TEMPLATE]]
-name = "Article"
-text = """---
-created: {{datetime}}
-aliases: {{title}}
-description:
-tags:
----
-## Keywords
-
-
-
-## Overview and Background
-
-
-
-"""
+# Max directory depth when scanning TEMPLATE_FOLDERS. -1 = no limit
+SCAN_MAX_DEPTH = 3
 
 
 [editor_width_slider]

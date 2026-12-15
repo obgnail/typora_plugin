@@ -1089,7 +1089,10 @@ const schema_templater = () => [
       Textarea("text").Rows(10),
     ])
     .DefaultValues({ name: "", text: "" }),
-  Array_("TEMPLATE_FOLDERS"),
+  Group("templateFolders",
+    Array_("TEMPLATE_FOLDERS"),
+    Integer("SCAN_MAX_DEPTH").AllowMinusOne(),
+  ),
   FRAG.SettingHandler(),
 ]
 

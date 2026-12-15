@@ -1433,6 +1433,7 @@
     "createCopyIfEmpty": "为空则创建副本",
     "$label.AUTO_OPEN": "文件创建后自动打开",
     "$label.TEMPLATE_FOLDERS": "模板文件目录",
+    "$label.SCAN_MAX_DEPTH": "模板目录扫描深度",
     "$label.TEMPLATE_VARIABLES": "自定义模板变量",
     "$label.TEMPLATE_VARIABLES.enable": "启用",
     "$label.TEMPLATE_VARIABLES.name": "变量名",
@@ -1440,6 +1441,7 @@
     "$label.TEMPLATE": "自定义模板",
     "$label.TEMPLATE.name": "名称",
     "$label.TEMPLATE.text": "模板",
+    "$title.templateFolders": "模板文件目录",
     "$tooltip.inspectBuiltinTemplateVars": "内置模板变量"
   },
   "right_outline": {

@@ -297,6 +297,7 @@ module.exports = {
       name: required,
     }),
     TEMPLATE_FOLDERS: each([required, path]),
+    SCAN_MAX_DEPTH: notZero,
   },
   image_viewer: {
     THUMBNAIL_HEIGHT: required,
