@@ -1164,6 +1164,10 @@
   "ripgrep": {
     "pluginName": "Ripgrep Search",
     "$label.DEFAULT_ARGS": "Default Arguments",
+    "$label.RESTORE_LAST_QUERY": "Restore Last Query",
+    "$label.ESCAPE_MODE": "Escape Key Behavior",
+    "$option.ESCAPE_MODE.close": "Close Immediately",
+    "$option.ESCAPE_MODE.graceful": "Stop Search First",
     "$label.BACKSPACE_TO_HIDE": "Hide Window on Backspace When Empty"
   },
   "static_markers": {

@@ -12,6 +12,8 @@ const createSoloProcess = () => {
     }
   }
 
+  const running = () => current !== null
+
   const run = (command, options, hooks) => {
     kill()
     const child = require("child_process").spawn(command, { ...options, shell: true })
@@ -30,7 +32,7 @@ const createSoloProcess = () => {
     })
   }
 
-  return { run, kill }
+  return { run, kill, running }
 }
 
 class RipgrepPlugin extends BasePlugin {
@@ -66,19 +68,32 @@ class RipgrepPlugin extends BasePlugin {
     })
     this.entities.form.addEventListener("keydown", ev => {
       const toHide = ev.key === "Escape" || (ev.key === "Backspace" && this.config.BACKSPACE_TO_HIDE && !this.entities.input.value)
-      if (toHide) this.call()
+      if (toHide) this._dismiss()
     })
   }
 
-  call = () => {
-    const { panel, input } = this.entities
-    this.utils.toggleInvisible(panel)
-    if (this.utils.isShown(panel)) {
-      input.select()
+  call = () => this.utils.isShown(this.entities.panel) ? this._hide() : this._show()
+
+  _show = () => {
+    this.utils.show(this.entities.panel)
+    if (!this.config.RESTORE_LAST_QUERY) this.entities.input.value = ""
+    this.entities.input.select()
+  }
+
+  _hide = () => {
+    this.utils.hide(this.entities.panel)
+    this._stopSearch()
+  }
+
+  _dismiss = () => {
+    if (this.config.ESCAPE_MODE === "graceful" && this._rg.running()) {
+      this._stopSearch()
     } else {
-      this._rg.kill()
+      this._hide()
     }
   }
+
+  _stopSearch = () => this._rg.kill()
 
   /** @example: ripgrep("--max-filesize 2M -g *.md XXX", (code, signal) => console.log("finish code:", code)) */
   ripgrep = (rawInput = this.entities.input.value, onClose = this.utils.noop) => {

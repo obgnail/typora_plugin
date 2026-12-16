@@ -2658,6 +2658,14 @@ HOTKEY = ""
 # Hide window when pressing Backspace on an empty input
 BACKSPACE_TO_HIDE = true
 
+# Behavior when pressing Esc
+#   close   : Close the panel immediately
+#   graceful: Stop the running search first; press Esc again to close
+ESCAPE_MODE = "close"
+
+# Restore the last input when reopening the panel
+RESTORE_LAST_QUERY = true
+
 # ----------- [ Search ] -----------
 # Default args prepended to every search
 # User input comes after, so later args can override these

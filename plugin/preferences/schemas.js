@@ -1141,6 +1141,8 @@ const schema_ripgrep = () => [
   FRAG.Base(true),
   Group(
     Switch("BACKSPACE_TO_HIDE"),
+    Switch("RESTORE_LAST_QUERY"),
+    Segment("ESCAPE_MODE").Options(["close", "graceful"]),
     Text("DEFAULT_ARGS"),
   ),
   FRAG.SettingHandler(),
@@ -1205,11 +1207,11 @@ const schema_sidebar_enhance = () => [
 
 const schema_cursor_history = () => [
   FRAG.Base(),
+  Integer("MAX_HISTORY_ENTRIES").Min(1).Step(1),
   Group("hotkey",
     Hotkey("HOTKEY_GO_FORWARD"),
     Hotkey("HOTKEY_GO_BACK"),
   ),
-  Integer("MAX_HISTORY_ENTRIES").Min(1).Step(1),
   FRAG.SettingHandler(),
 ]
 

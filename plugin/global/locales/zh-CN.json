@@ -1164,6 +1164,10 @@
   "ripgrep": {
     "pluginName": "Ripgrep",
     "$label.DEFAULT_ARGS": "默认参数",
+    "$label.RESTORE_LAST_QUERY": "恢复上次输入",
+    "$label.ESCAPE_MODE": "Esc 键行为",
+    "$option.ESCAPE_MODE.close": "直接关闭",
+    "$option.ESCAPE_MODE.graceful": "先停止搜索",
     "$label.BACKSPACE_TO_HIDE": "清空并按退格键隐藏窗口"
   },
   "static_markers": {
