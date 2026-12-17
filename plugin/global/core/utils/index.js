@@ -9,6 +9,7 @@ const container = require("../container")
 const MIXINS = {
   settings: require("./settings"),
   logger: require("./logger"),
+  inserter: require("./inserter"),
   migrate: require("./migrate"),
   hotkeyHub: require("./hotkeyHub"),
   eventHub: require("./eventHub"),
@@ -1041,10 +1042,9 @@ class utils {
     }
   }
 
-  static scrollSourceView = lineToGo => {
+  static scrollSourceView = (line = 1, ch = 1) => {
     const cm = File.editor.sourceView.cm
-    lineToGo = Math.min(Math.max(1, lineToGo), cm.lastLine() + 1)
-    const cursor = { line: lineToGo - 1, ch: 0 }
+    const cursor = { line: Math.min(Math.max(1, line), cm.lastLine() + 1) - 1, ch: Math.max(1, ch) - 1 }
     cm.scrollIntoView(cursor)
     cm.setCursor(cursor)
   }
