@@ -68,11 +68,11 @@
 | [chart](#chart)                 | 集成 Chart.js      |          |
 | [drawIO](#drawIO)               | 集成 DrawIO        |          |
 | [abc](#abc)                     | 集成 abc.js        |          |
-| [calendar](#calendar)           | 集成 tui.calendar  |          |
 | [wavedrom](#wavedrom)           | 集成 Wavedrom      |          |
 | [marp](#marp)                   | 集成 Marp          |          |
 | [plantUML](#plantUML)           | 集成 PlantUML      |          |
 | [infographic](#infographic)     | 集成 Infographic   |          |
+| [graphviz](#graphviz)           | 集成 Graphviz      |          |
 | [function_plot](#function_plot) | 集成 Function Plot |          |
 | [callouts](#callouts)           | 集成 Callouts      |          |
 | [kanban](#kanban)               | 看板组件           |          |
@@ -92,11 +92,11 @@
 | [static_markers](#static_markers)   | Markdown 标记常显                          |          |
 | [sidebar_enhance](#sidebar_enhance) | 显示其他扩展名文件、记忆折叠状态、拖拽排序 |          |
 
-| 插件：高级功能                        | 功能                  | 默认启用 |
-| :------------------------------------ | :-------------------- | :------- |
-| [hotkeys](#hotkeys)                   | 快捷键注册中心        |          |
-| [action_buttons](#action_buttons)     | 悬浮功能按钮注入      |          |
-| [remote_control](#remote_control)     | JSON-RPC 外部控制接口 | ×        |
+| 插件：高级功能                    | 功能                  | 默认启用 |
+| :-------------------------------- | :-------------------- | :------- |
+| [hotkeys](#hotkeys)               | 快捷键注册中心        |          |
+| [action_buttons](#action_buttons) | 悬浮功能按钮注入      |          |
+| [remote_control](#remote_control) | JSON-RPC 外部控制接口 | ×        |
 
 > 欢迎提交 [Issue](https://github.com/obgnail/typora_plugin/issues/new) 报告异常或探讨需求，欢迎发起 Pull Request。若本项目为您的工作流程带来提升，欢迎点亮 Star ⭐ 支持。
 
@@ -366,13 +366,13 @@ Markdown 规范分析器。检测偏离最佳实践规范的语法并提供自�
 </tr>
 <tr>
 <td width="33.33%" align="center"><a id="function_plot"><b>Function Plot</b></a><br><img src="./assets/function_plot.png" width="100%"></td>
+<td width="33.33%" align="center"><a id="graphviz"><b>Graphviz</b></a><br><img src="./assets/graphviz.png" width="100%"></td>
 <td width="33.33%" align="center"><a id="wavedrom"><b>WaveDrom</b></a><br><img src="./assets/wavedrom.png" width="100%"></td>
-<td width="33.33%" align="center"><a id="abc"><b>ABC</b></a><br><img src="./assets/abcjs.png" width="100%"></td>
 </tr>
 <tr>
+<td width="33.33%" align="center"><a id="abc"><b>ABC</b></a><br><img src="./assets/abcjs.png" width="100%"></td>
 <td width="33.33%" align="center"><a id="infographic"><b>Infographic</b></a><br><img src="./assets/infographic.png" width="100%"></td>
 <td width="33.33%" align="center"><a id="marp"><b>Marp</b></a><br><img src="./assets/marp.png" width="100%"></td>
-<td width="33.33%" align="center"><a id="calendar"><b>Calendar</b></a><br><img src="./assets/calendar.png" width="100%"></td>
 </tr>
 <tr>
 <td width="33.33%" align="center"><a id="timeline"><b>Timeline</b></a><br><img src="./assets/timeline.png" width="100%"></td>
@@ -473,7 +473,8 @@ Markdown 规范分析器。检测偏离最佳实践规范的语法并提供自�
 - **GPL 协议**: [PlantUML](https://plantuml.com/) | [Refractify Myopic Defocus](https://chromewebstore.google.com/detail/refractify-myopic-defocus/dpnfdlnkgojjihdmgmacnmheflkojijm?hl=en)
 - **BSD 协议**: [Vega-Lite](https://github.com/vega/vega-lite)
 - **Apache 协议**: [ECharts](https://echarts.apache.org/zh/index.html) | [draw.io](https://github.com/jgraph/drawio)
-- **MIT 协议**: [markmap](https://markmap.js.org/) | [Chart.js](https://www.chartjs.org/) | [abcjs](https://github.com/paulrosen/abcjs) | [tui.calendar](https://github.com/nhn/tui.calendar) | [Marp](https://marp.app/) | [WaveDrom](https://wavedrom.com/) | [DataTables](https://github.com/DataTables/DataTables) | [markdownlint](https://github.com/DavidAnson/markdownlint) | [Function Plot](https://github.com/mauriciopoppe/function-plot) | [Infographic](https://github.com/antvis/infographic)
+- **MIT 协议**: [markmap](https://markmap.js.org/) | [Chart.js](https://www.chartjs.org/) | [abcjs](https://github.com/paulrosen/abcjs) | [Marp](https://marp.app/) | [WaveDrom](https://wavedrom.com/) | [DataTables](https://github.com/DataTables/DataTables) | [markdownlint](https://github.com/DavidAnson/markdownlint) | [Function Plot](https://github.com/mauriciopoppe/function-plot) | [Infographic](https://github.com/antvis/infographic)
+- **EPL 协议**: [Graphviz](https://graphviz.org/)
 - **无显式协议/公共领域**: [typora-tabbar-plugin](https://github.com/gatziourasd/typora-tabbar-plugin) | [typora-side-by-side](https://github.com/gruvw/typora-side-by-side) | [md-padding](https://github.com/harttle/md-padding)
 
 ## 结语

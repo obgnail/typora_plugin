@@ -153,14 +153,6 @@ const PLUGIN_VENDORS_CONFIG = {
     entryInBuild: "markdownlint-rule-helpers.cjs",
     outFilePath: "plugin/markdownlint/markdownlint-rule-helpers.min.js",
   }),
-  "calendar": pluginVendor.bundle({
-    entryInBuild: "calendar.cjs",
-    outFilePath: "plugin/calendar/toastui-calendar.min.js",
-    copyNpm: {
-      pkgName: "@toast-ui/calendar",
-      assets: { "toastui-calendar.min.css": "dist/toastui-calendar.min.css" },
-    },
-  }),
   "abc": pluginVendor.download({ files: { "plugin/abc/abcjs-basic-min.js": "https://raw.githubusercontent.com/paulrosen/abcjs/refs/heads/main/dist/abcjs-basic-min.js" } }),
   "chart": pluginVendor.download({ files: { "plugin/chart/chart.min.js": "https://cdn.jsdelivr.net/npm/chart.js" } }),
   "echarts": pluginVendor.download({ files: { "plugin/echarts/echarts.min.js": "https://raw.githubusercontent.com/apache/echarts/refs/heads/master/dist/echarts.min.js" } }),

@@ -2336,7 +2336,6 @@ LIST = [
   "plantUML",
   "abc",
   "infographic",
-  "calendar",
   "marp",
   "---",
   "kanban",
@@ -3194,18 +3193,21 @@ TEMPLATE = """
 // @backgroundColor  transparent
 // ==/BlockCodeConfig==
 
-digraph Pipeline {
+digraph StateMachine {
   rankdir=LR;
   bgcolor="transparent";
-  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#f8fafc", color="#cbd5e1"];
-  edge [color="#3b82f6", penwidth=1.5];
+  node [shape=circle, style=filled, fontname="Helvetica", fontsize=10, width=0.9, fixedsize=true];
+  edge [fontname="Helvetica", fontsize=9, color="#475569"];
 
-  Source [label="Source Code\\n(.ts)"];
-  Parse [label="AST Parser"];
-  Optimize [label="Optimizer", fillcolor="#eff6ff", color="#60a5fa"];
-  Bundle [label="Output Bundle\\n(.min.js)", fillcolor="#f0fdf4", color="#4ade80"];
+  Idle [fillcolor="#f1f5f9", color="#94a3b8"];
+  Running [fillcolor="#dbeafe", color="#3b82f6"];
+  Success [shape=doublecircle, fillcolor="#dcfce7", color="#22c55e"];
+  Failed [fillcolor="#fee2e2", color="#ef4444"];
 
-  Source -> Parse -> Optimize -> Bundle;
+  Idle -> Running [label="start"];
+  Running -> Success [label="resolve"];
+  Running -> Failed [label="error"];
+  Failed -> Running [label="retry", style=dashed];
 }"""
 
 
@@ -3256,20 +3258,22 @@ RESOURCE_URI = {
 TEMPLATE = '''
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "description": "A simple bar chart with embedded data.",
-  "width": "500",
-  "height": "300",
+  "title": "Throughput Comparison (Requests/sec)",
+  "width": 500,
+  "height": 300,
   "data": {
     "values": [
-      {"a": "A", "b": 28}, {"a": "B", "b": 55}, {"a": "C", "b": 43},
-      {"a": "D", "b": 91}, {"a": "E", "b": 81}, {"a": "F", "b": 53},
-      {"a": "G", "b": 19}, {"a": "H", "b": 87}, {"a": "I", "b": 52}
+      {"workers": 1, "ver": "v1.0", "rps": 120}, {"workers": 1, "ver": "v2.0", "rps": 180},
+      {"workers": 2, "ver": "v1.0", "rps": 210}, {"workers": 2, "ver": "v2.0", "rps": 350},
+      {"workers": 4, "ver": "v1.0", "rps": 340}, {"workers": 4, "ver": "v2.0", "rps": 680},
+      {"workers": 8, "ver": "v1.0", "rps": 410}, {"workers": 8, "ver": "v2.0", "rps": 1250}
     ]
   },
-  "mark": "bar",
+  "mark": {"type": "line", "point": true, "interpolate": "monotone", "strokeWidth": 2.5},
   "encoding": {
-    "x": {"field": "a", "type": "nominal", "axis": {"labelAngle": 0} },
-    "y": {"field": "b", "type": "quantitative" }
+    "x": {"field": "workers", "type": "ordinal", "title": "Worker Threads", "axis": {"labelAngle": 0}},
+    "y": {"field": "rps", "type": "quantitative", "title": "Requests / sec"},
+    "color": {"field": "ver", "type": "nominal", "scale": {"range": ["#94a3b8", "#10b981"]}}
   }
 }'''
 
@@ -3300,13 +3304,15 @@ TEMPLATE = """
 // NOTE:     Code within this block will be evaluated. Exercise caution
 
 options = {
-  data: [{ fn: "x^-1" }, { fn: "x" }, { fn: "x^2" }],
-  grid: false,
-  xAxis: { domain: [-6, 6] },
-  yAxis: { domain: [-4, 4] },
-  disableZoom: true,
-  width: 800,
-  height: 500,
+  title: 'Damped Harmonic Oscillation',
+  grid: true,
+  xAxis: { label: 'Time (t)', domain: [0, 10] },
+  yAxis: { label: 'Amplitude', domain: [-1.2, 1.2] },
+  data: [
+    { fn: 'exp(-0.3 * x) * cos(3 * x)', color: '#2563eb' },
+    { fn: 'exp(-0.3 * x)', color: '#94a3b8', graphType: 'polyline' },
+    { fn: '-exp(-0.3 * x)', color: '#94a3b8', graphType: 'polyline' }
+  ]
 }"""
 
 
@@ -3372,55 +3378,6 @@ TEMPLATE = """
     { name: "clk4", wave: "xlh.L.Hx" },
   ]
 }"""
-
-
-[calendar]
-# ----------- [ Basic ] -----------
-ENABLE = true
-NAME = ""
-HOTKEY = ""
-
-# ----------- [ Language & Mode ] -----------
-# Language used to render Calendar code block
-LANGUAGE = "calendar"
-
-# Prevents accidental mouse touches on the rendered panel
-INTERACTIVE_MODE = true
-
-# ----------- [ Graphic Display ] -----------
-# Default calendar container height; overridable per block via @height
-DEFAULT_FENCE_HEIGHT = "800px"
-
-# Default calendar container background; overridable via @backgroundColor
-DEFAULT_FENCE_BACKGROUND_COLOR = "transparent"
-
-# ----------- [ Template ] -----------
-# Content inserted when creating a Calendar block
-TEMPLATE = """
-// ==BlockCodeConfig==
-// @width            auto
-// @height           800px
-// @backgroundColor  transparent
-// ==/BlockCodeConfig==
-
-// Built-in variables:
-//   calendar: calendar instance
-//   Calendar: Calendar class
-//   option:   calendar option object
-//   this:     calendar plugin instance
-// Examples: https://nhn.github.io/tui.calendar/latest/tutorial-06-daily-view
-// API:      https://github.com/nhn/tui.calendar/blob/main/docs/en/apis/options.md
-// NOTE:     Code within this block will be evaluated. Exercise caution
-
-const today = new Date()
-const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000)
-const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1)
-
-option = { defaultView: "week" }
-calendar.createEvents([
-  { id: "event1", calendarId: "cal2", title: "meeting", start: yesterday, end: today },
-  { id: "event2", calendarId: "cal1", title: "appointment", start: yesterday, end: nextMonth },
-])"""
 
 
 [abc]

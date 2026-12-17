@@ -1376,14 +1376,6 @@ const schema_function_plot = () => [
   FRAG.SettingHandler(),
 ]
 
-const schema_calendar = () => [
-  FRAG.Base(true),
-  FRAG.LangMode(),
-  FRAG.ChartStyle(),
-  FRAG.Template(),
-  FRAG.SettingHandler(),
-]
-
 const schema_abc = () => [
   FRAG.Base(true),
   FRAG.LangMode(),
@@ -1728,7 +1720,6 @@ const RAW_SCHEMAS = {
   vega_lite: schema_vega_lite,
   wavedrom: schema_wavedrom,
   function_plot: schema_function_plot,
-  calendar: schema_calendar,
   abc: schema_abc,
   drawIO: schema_drawIO,
   infographic: schema_infographic,

@@ -1330,9 +1330,6 @@
   "function_plot": {
     "pluginName": "Function Plot"
   },
-  "calendar": {
-    "pluginName": "Calendar"
-  },
   "abc": {
     "pluginName": "ABC",
     "$label.RENDER_OPTIONS": "渲染选项",

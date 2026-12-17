@@ -245,7 +245,6 @@ module.exports = {
     SKIN_FOLDER: required,
   },
   function_plot: chartStyles,
-  calendar: chartStyles,
   abc: chartStyles,
   drawIO: {
     ...chartStyles,

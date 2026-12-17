@@ -67,11 +67,11 @@ English | [简体中文](https://github.com/obgnail/typora_plugin/blob/master/RE
 | [vega_lite](#vega_lite)         | Integrates Vega-Lite     |         |
 | [drawIO](#drawIO)               | Integrates DrawIO        |         |
 | [abc](#abc)                     | Integrates abc.js        |         |
-| [calendar](#calendar)           | Integrates tui.calendar  |         |
 | [wavedrom](#wavedrom)           | Integrates WaveDrom      |         |
 | [marp](#marp)                   | Integrates Marp          |         |
 | [plantUML](#plantUML)           | Integrates PlantUML      |         |
 | [infographic](#infographic)     | Integrates Infographic   |         |
+| [graphviz](#graphviz)           | Integrates Graphviz      |         |
 | [function_plot](#function_plot) | Integrates Function Plot |         |
 | [callouts](#callouts)           | Integrates Callouts      |         |
 | [kanban](#kanban)               | Kanban component         |         |
@@ -91,11 +91,11 @@ English | [简体中文](https://github.com/obgnail/typora_plugin/blob/master/RE
 | [static_markers](#static_markers)   | Persistent Markdown Syntax Markers                        |         |
 | [sidebar_enhance](#sidebar_enhance) | Drag Sorting, Non-MD Files, Fold States                   |         |
 
-| Plugin: Advanced                      | Feature                                   | Default |
-| :------------------------------------ | :---------------------------------------- | :------ |
-| [hotkeys](#hotkeys)                   | Declarative Hotkey Registration Center    |         |
-| [action_buttons](#action_buttons)     | Floating Action Buttons Injection         |         |
-| [remote_control](#remote_control)     | JSON-RPC External Automation Interface    | ×       |
+| Plugin: Advanced                  | Feature                                | Default |
+| :-------------------------------- | :------------------------------------- | :------ |
+| [hotkeys](#hotkeys)               | Declarative Hotkey Registration Center |         |
+| [action_buttons](#action_buttons) | Floating Action Buttons Injection      |         |
+| [remote_control](#remote_control) | JSON-RPC External Automation Interface | ×       |
 
 > Welcome to submit an [Issue](https://github.com/obgnail/typora_plugin/issues/new) to report bugs or discuss features, and Pull Requests are always welcome. If this project enhances your workflow, please consider leaving a Star ⭐.
 
@@ -365,13 +365,13 @@ Provides a document security module based on standard cryptographic algorithms, 
 </tr>
 <tr>
 <td width="33.33%" align="center"><a id="function_plot"><b>Function Plot</b></a><br><img src="./assets/function_plot.png" width="100%"></td>
+<td width="33.33%" align="center"><a id="graphviz"><b>Graphviz</b></a><br><img src="./assets/graphviz.png" width="100%"></td>
 <td width="33.33%" align="center"><a id="wavedrom"><b>WaveDrom</b></a><br><img src="./assets/wavedrom.png" width="100%"></td>
-<td width="33.33%" align="center"><a id="abc"><b>ABC</b></a><br><img src="./assets/abcjs.png" width="100%"></td>
 </tr>
 <tr>
+<td width="33.33%" align="center"><a id="abc"><b>ABC</b></a><br><img src="./assets/abcjs.png" width="100%"></td>
 <td width="33.33%" align="center"><a id="infographic"><b>Infographic</b></a><br><img src="./assets/infographic.png" width="100%"></td>
 <td width="33.33%" align="center"><a id="marp"><b>Marp</b></a><br><img src="./assets/marp.png" width="100%"></td>
-<td width="33.33%" align="center"><a id="calendar"><b>Calendar</b></a><br><img src="./assets/calendar.png" width="100%"></td>
 </tr>
 <tr>
 <td width="33.33%" align="center"><a id="timeline"><b>Timeline</b></a><br><img src="./assets/timeline.png" width="100%"></td>
@@ -382,7 +382,7 @@ Provides a document security module based on standard cryptographic algorithms, 
 
 <table width="100%">
 <tr>
-<td width="50%" align="center"><a id="markmap(TOC)"><b>Markmap (TOC)</b></a><br><img src="./assets/markmap.gif" width="100%"></td>
+<td width="50%" align="center"><a id="markmap (TOC)"><b>Markmap (TOC)</b></a><br><img src="./assets/markmap.gif" width="100%"></td>
 <td width="50%" align="center"><a id="callouts"><b>Callouts</b></a><br><img src="./assets/callouts.png" width="100%"></td>
 </tr>
 </table>
@@ -471,7 +471,8 @@ For specific interface definitions and technical specifications, please refer to
 - **GPL Licensed**: [PlantUML](https://plantuml.com/) | [Refractify Myopic Defocus](https://chromewebstore.google.com/detail/refractify-myopic-defocus/dpnfdlnkgojjihdmgmacnmheflkojijm?hl=en)
 - **BSD Licensed**: [Vega-Lite](https://github.com/vega/vega-lite)
 - **Apache Licensed**: [ECharts](https://echarts.apache.org/zh/index.html) | [draw.io](https://github.com/jgraph/drawio)
-- **MIT Licensed**: [markmap](https://markmap.js.org/) | [Chart.js](https://www.chartjs.org/) | [abcjs](https://github.com/paulrosen/abcjs) | [tui.calendar](https://github.com/nhn/tui.calendar) | [Marp](https://marp.app/) | [WaveDrom](https://wavedrom.com/) | [DataTables](https://github.com/DataTables/DataTables) | [markdownlint](https://github.com/DavidAnson/markdownlint) | [Function Plot](https://github.com/mauriciopoppe/function-plot) | [Infographic](https://github.com/antvis/infographic)
+- **MIT Licensed**: [markmap](https://markmap.js.org/) | [Chart.js](https://www.chartjs.org/) | [abcjs](https://github.com/paulrosen/abcjs) | [Marp](https://marp.app/) | [WaveDrom](https://wavedrom.com/) | [DataTables](https://github.com/DataTables/DataTables) | [markdownlint](https://github.com/DavidAnson/markdownlint) | [Function Plot](https://github.com/mauriciopoppe/function-plot) | [Infographic](https://github.com/antvis/infographic)
+- **EPL Licensed**: [Graphviz](https://graphviz.org/)
 - **Unlicensed / Public Domain**: [typora-tabbar-plugin](https://github.com/gatziourasd/typora-tabbar-plugin) | [typora-side-by-side](https://github.com/gruvw/typora-side-by-side) | [md-padding](https://github.com/harttle/md-padding)
 
 ## Conclusion
