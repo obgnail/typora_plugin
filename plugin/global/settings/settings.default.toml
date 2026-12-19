@@ -402,6 +402,9 @@ HEADER_GROUP_DEPTH = {
 AUTO_COLLAPSE_DEPTH = 6
 
 # ----------- [ Interaction ] -----------
+# Highlight the outline node corresponding to the scroll position
+FOLLOW_SCROLL = true
+
 # Allow drag-and-drop on outline entries to rearrange the document structure
 SORTABLE = true
 

@@ -233,9 +233,11 @@ class RightOutlinePlugin extends BasePlugin {
     eventHub.on(eventHub.eventType.outlineUpdated, () => this.refreshPanel())
     eventHub.on(eventHub.eventType.toggleSettingPage, hide => hide && this.isPanelShown() && this.hidePanel())
     eventHub.on(eventHub.eventType.fileEdited, this.utils.debounce(this.refreshPanel, 300))
-    this.utils.decorator.afterCall(() => File?.editor?.library?.outline, "highlightVisibleHeader", () => {
-      if (this.isPanelShown() && this._getCurrentType() === "header") this.scrollSyncer.highlight()
-    })
+    if (this.config.FOLLOW_SCROLL) {
+      this.utils.decorator.afterCall(() => File?.editor?.library?.outline, "highlightVisibleHeader", () => {
+        if (this.isPanelShown() && this._getCurrentType() === "header") this.scrollSyncer.highlight()
+      })
+    }
     const resetPosition = () => {
       const { right: contentRight } = this.entities.content.getBoundingClientRect()
       const { right: panelRight } = this.entities.panel.getBoundingClientRect()
@@ -437,7 +439,7 @@ class RightOutlinePlugin extends BasePlugin {
       this.entities.list.innerHTML = this.renderer.getRootHTML(root, this.config.SORTABLE && type === "header")
       this.scrollSyncer.clearCache()
     }
-    if (type === "header") {
+    if (type === "header" && this.config.FOLLOW_SCROLL) {
       this.scrollSyncer.highlight()
     }
   }

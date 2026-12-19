@@ -1453,6 +1453,7 @@
     "$label.DEFAULT_SHOW_OUTLINE": "預設啟用",
     "$label.REMOVE_HEADER_STYLES": "移除標題樣式",
     "$label.SORTABLE": "拖動大綱標題，調整文章結構",
+    "$label.FOLLOW_SCROLL": "大綱高亮跟隨捲動",
     "$label.RIGHT_CLICK_OUTLINE_BUTTON_TO_TOGGLE": "快捷方式：右鍵點擊側邊欄大綱按鈕",
     "$label.DEFAULT_WIDTH_PERCENT": "預設寬度",
     "$label.AUTO_COLLAPSE_DEPTH": "自動摺疊層級",

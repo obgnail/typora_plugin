@@ -948,6 +948,7 @@ const schema_right_outline = () => [
   Group(
     Switch("DEFAULT_SHOW_OUTLINE"),
     Switch("REMOVE_HEADER_STYLES"),
+    Switch("FOLLOW_SCROLL"),
     Switch("SORTABLE"),
     Switch("RIGHT_CLICK_OUTLINE_BUTTON_TO_TOGGLE"),
     Range("DEFAULT_WIDTH_PERCENT").Percent(),

@@ -1453,6 +1453,7 @@
     "$label.DEFAULT_SHOW_OUTLINE": "默认开启",
     "$label.REMOVE_HEADER_STYLES": "移除标题样式",
     "$label.SORTABLE": "拖动大纲标题，调整文章结构",
+    "$label.FOLLOW_SCROLL": "大纲高亮跟随滚动",
     "$label.RIGHT_CLICK_OUTLINE_BUTTON_TO_TOGGLE": "快捷方式：右击侧边栏大纲按钮",
     "$label.DEFAULT_WIDTH_PERCENT": "默认宽度",
     "$label.AUTO_COLLAPSE_DEPTH": "自动折叠层级",

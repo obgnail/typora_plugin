@@ -1453,6 +1453,7 @@
     "$label.DEFAULT_SHOW_OUTLINE": "Enable by Default",
     "$label.REMOVE_HEADER_STYLES": "Remove Heading Styles",
     "$label.SORTABLE": "Drag-and-Drop Sorting",
+    "$label.FOLLOW_SCROLL": "Highlight follows scroll",
     "$label.RIGHT_CLICK_OUTLINE_BUTTON_TO_TOGGLE": "Shortcut: Right-Click Typora's Outline Button",
     "$label.DEFAULT_WIDTH_PERCENT": "Default Width",
     "$label.AUTO_COLLAPSE_DEPTH": "Auto-Collapse Depth",
