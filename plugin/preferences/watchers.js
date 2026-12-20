@@ -73,14 +73,6 @@ module.exports = (plugin) => {
         if (isMet) utils.notification.show(`Plugin Enabled!\nPlease ensure server localhost:${context.getValue("SERVER_PORT")} is available.`)
       },
     }],
-    article_uploader: [{
-      name: "showArticleUploaderHint",
-      when: { $and: [{ ENABLE: true }, { $meta: { $isMounting: false } }] },
-      affects: [],
-      effect: (isMet) => {
-        if (isMet) utils.notification.show(`Plugin Enabled!\nPlease ensure uploader has been installed.`)
-      },
-    }],
     sidebar_enhance: [{
       when: { $and: [{ CUSTOMIZE_SIDEBAR_ICONS: true }, { $meta: { $isMounting: false, $isBetaTypora: true } }] },
       affects: [],

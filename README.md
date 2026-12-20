@@ -96,7 +96,6 @@ English | [简体中文](https://github.com/obgnail/typora_plugin/blob/master/RE
 | [hotkeys](#hotkeys)                   | Declarative Hotkey Registration Center    |         |
 | [action_buttons](#action_buttons)     | Floating Action Buttons Injection         |         |
 | [remote_control](#remote_control)     | JSON-RPC External Automation Interface    | ×       |
-| [article_uploader](#article_uploader) | Cross-Platform Document Publishing Engine | ×       |
 
 > Welcome to submit an [Issue](https://github.com/obgnail/typora_plugin/issues/new) to report bugs or discuss features, and Pull Requests are always welcome. If this project enhances your workflow, please consider leaving a Star ⭐.
 
@@ -457,12 +456,6 @@ Adopts a declarative configuration logic homologous to `hotkeys`, supporting the
 Provides an external communication layer based on the `JSON-RPC` protocol, exposing core control privileges, including `typora-plugin`, as standard interfaces. This allows external third-party scripts or processes to programmatically control Typora.
 
 For specific interface definitions and technical specifications, please refer to the sub-document: [README.md](https://github.com/obgnail/typora_plugin/blob/master/plugin/remote_control/README.md).
-
-### article_uploader
-
-A cross-platform document publishing engine. Supports automated pushing of rendered Markdown documents from the current workspace to pre-configured third-party content platforms via trigger behaviors (e.g., hotkeys or UI interactions).
-
-For detailed platform support lists and configuration guidelines, please refer to the sub-document: [README.md](https://github.com/obgnail/typora_plugin/blob/master/plugin/article_uploader/README.md).
 
 ## Q&A
 

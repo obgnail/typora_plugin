@@ -97,7 +97,6 @@
 | [hotkeys](#hotkeys)                   | 快捷键注册中心        |          |
 | [action_buttons](#action_buttons)     | 悬浮功能按钮注入      |          |
 | [remote_control](#remote_control)     | JSON-RPC 外部控制接口 | ×        |
-| [article_uploader](#article_uploader) | 跨平台文档发布引擎    | ×        |
 
 > 欢迎提交 [Issue](https://github.com/obgnail/typora_plugin/issues/new) 报告异常或探讨需求，欢迎发起 Pull Request。若本项目为您的工作流程带来提升，欢迎点亮 Star ⭐ 支持。
 
@@ -459,12 +458,6 @@ Markdown 规范分析器。检测偏离最佳实践规范的语法并提供自�
 提供基于 `JSON-RPC` 协议的外部通信层，将包含 `typora-plugin` 在内的核心控制权暴露为标准接口，允许外部第三方脚本或进程以编程方式操控 Typora。
 
 具体接口定义与技术规约，请参阅子文档：[README.md](https://github.com/obgnail/typora_plugin/blob/master/plugin/remote_control/README.md)。
-
-### article_uploader
-
-跨平台文档发布引擎。支持通过触发行为（如快捷键或界面交互），将当前工作区渲染完毕的 Markdown 文档自动化推送至预先配置的各第三方内容平台。
-
-详细的平台支持列表与配置指南请参阅子文档：[README.md](https://github.com/obgnail/typora_plugin/blob/master/plugin/article_uploader/README.md)。
 
 ## Q&A
 

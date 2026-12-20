@@ -1104,41 +1104,6 @@ const schema_editor_width_slider = () => [
   FRAG.SettingHandler(),
 ]
 
-const schema_article_uploader = () => [
-  Group(
-    Switch("ENABLE").ActionTooltip("viewArticleUploaderReadme", "fa fa-flask"),
-    Text("NAME").Placeholder("defaultIfEmpty"),
-  ),
-  Switch("HIDE"),
-  Group("upload",
-    Switch("upload.reconfirm"),
-    Switch("upload.selenium.headless"),
-  ),
-  Group("wordPress",
-    Switch("upload.wordpress.enabled"),
-    Text("upload.wordpress.hostname").ShowIf(When.true("upload.wordpress.enabled")),
-    Text("upload.wordpress.loginUrl").ShowIf(When.true("upload.wordpress.enabled")),
-    Text("upload.wordpress.username").ShowIf(When.true("upload.wordpress.enabled")),
-    Password("upload.wordpress.password").ShowIf(When.true("upload.wordpress.enabled")),
-  ),
-  Group("cnblog",
-    Switch("upload.cnblog.enabled"),
-    Text("upload.cnblog.username").ShowIf(When.true("upload.cnblog.enabled")),
-    Password("upload.cnblog.password").ShowIf(When.true("upload.cnblog.enabled")),
-  ),
-  Group("csdn",
-    Switch("upload.csdn.enabled"),
-    Text("upload.csdn.cookie").ShowIf(When.true("upload.csdn.enabled")),
-  ),
-  Group("hotkey",
-    Hotkey("UPLOAD_ALL_HOTKEY").ShowIf(When.or(When.true("upload.cnblog.enabled"), When.true("upload.wordpress.enabled"), When.true("upload.csdn.enabled"))),
-    Hotkey("UPLOAD_CNBLOG_HOTKEY").ShowIf(When.true("upload.cnblog.enabled")),
-    Hotkey("UPLOAD_WORDPRESS_HOTKEY").ShowIf(When.true("upload.wordpress.enabled")),
-    Hotkey("UPLOAD_CSDN_HOTKEY").ShowIf(When.true("upload.csdn.enabled")),
-  ),
-  FRAG.SettingHandler(),
-]
-
 const schema_ripgrep = () => [
   FRAG.Base(true),
   Group(
@@ -1730,7 +1695,6 @@ const RAW_SCHEMAS = {
   bookmark: schema_bookmark,
   templater: schema_templater,
   editor_width_slider: schema_editor_width_slider,
-  article_uploader: schema_article_uploader,
   ripgrep: schema_ripgrep,
   sidebar_enhance: schema_sidebar_enhance,
   cursor_history: schema_cursor_history,

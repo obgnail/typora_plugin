@@ -206,15 +206,6 @@ module.exports = {
   editor_width_slider: {
     WIDTH_RATIO: notZero,
   },
-  article_uploader: {
-    "upload.wordpress.hostname": required,
-    "upload.wordpress.loginUrl": [required, url],
-    "upload.wordpress.username": required,
-    "upload.wordpress.password": required,
-    "upload.cnblog.username": required,
-    "upload.cnblog.password": required,
-    "upload.csdn.cookie": required,
-  },
   updater: {
     UPDATE_LOOP_INTERVAL: notZero,
     START_UPDATE_INTERVAL: notZero,

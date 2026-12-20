@@ -2596,64 +2596,6 @@ HOTKEY = ""
 WIDTH_RATIO = -1
 
 
-[article_uploader]
-# ----------- [ Basic ] -----------
-ENABLE = false
-NAME = ""
-
-# ----------- [ Menu Hide ] -----------
-# Hide upload options from the standard Right-Click Menu
-HIDE = false
-
-# ----------- [ Hotkeys ] -----------
-# Hotkey mappings for platform uploads
-UPLOAD_ALL_HOTKEY = ""
-UPLOAD_WORDPRESS_HOTKEY = ""
-UPLOAD_CNBLOG_HOTKEY = ""
-UPLOAD_CSDN_HOTKEY = ""
-
-# ----------- [ Platform Service ] -----------
-[article_uploader.upload]
-# Show a confirmation dialog before uploading
-reconfirm = true
-
-# Selenium browser automation options (used by WordPress and CnBlog)
-#   headless: Run the browser without a visible window
-selenium = { headless = true }
-
-# WordPress credentials
-#   enabled : Enable this platform
-#   hostname: Site URL
-#   loginUrl: Admin login page URL
-#   username: Account username
-#   password: Account password
-wordpress = {
-  enabled = true,
-  hostname = "https://blog.bugdesigner.cn",
-  loginUrl = "https://blog.bugdesigner.cn/superman/",
-  username = "demo",
-  password = "demo1",
-}
-
-# CnBlog credentials
-#   enabled : Enable this platform
-#   username: Account username
-#   password: Account password
-cnblog = {
-  enabled = true,
-  username = "demo2",
-  password = "demo2",
-}
-
-# CSDN credentials
-#   enabled: Enable this platform
-#   cookie : Authentication cookie copied manually from the browser; must be re-extracted when it expires
-csdn = {
-  enabled = true,
-  cookie = "log_Id_pv=27; log_Id_view=857; dc_tos=se1n4s; log_Id_click=37......",
-}
-
-
 [ripgrep]
 # ----------- [ Basic ] -----------
 ENABLE = false

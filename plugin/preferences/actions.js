@@ -29,7 +29,6 @@ module.exports = (plugin) => {
     chooseEchartsRenderer: openUrl(`https://echarts.apache.org/handbook/${i18n.locale === "zh-CN" ? "zh" : "en"}/best-practices/canvas-vs-svg/`),
     downloadWaveDromSkins: openUrl("https://github.com/wavedrom/wavedrom/tree/trunk/skins"),
     viewMarpOptions: openUrl("https://github.com/marp-team/marp-core?tab=readme-ov-file#constructor-options"),
-    viewArticleUploaderReadme: openPath("./plugin/article_uploader/README.md"),
     viewRemoteControlReadme: openPath("./plugin/remote_control/README.md"),
     developPlugins: openPath("./plugin/DEVELOP_PLUGINS.md"),
     openLocaleFolder: openPath("./plugin/global/locales/en.json"),
