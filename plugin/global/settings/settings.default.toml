@@ -167,6 +167,9 @@ HOTKEY = "ctrl+alt+f"
 # Hide window when pressing Backspace on an empty input
 BACKSPACE_TO_HIDE = false
 
+# Restore the last input when reopening the panel. Session only, not persisted
+RESTORE_LAST_QUERY = true
+
 # ----------- [ Search ] -----------
 # Initial state of case-sensitive matching
 # This is only the default; the case toggle button in the window changes it at runtime

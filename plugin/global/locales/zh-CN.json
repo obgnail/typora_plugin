@@ -358,6 +358,7 @@
     "$option.TRAVERSE_STRATEGY.bfs": "广度优先",
     "$option.TRAVERSE_STRATEGY.dfs": "深度优先",
     "$label.BACKSPACE_TO_HIDE": "清空并按退格键隐藏窗口",
+    "$label.RESTORE_LAST_QUERY": "恢复上次输入",
     "$label.ALLOW_EXT": "文件扩展名",
     "$label.IGNORE_FOLDERS": "忽略目录名",
     "$label.HIGHLIGHT_COLORS": "高亮色",
@@ -1808,6 +1809,7 @@
     "$option.rowActions.jumpToLine": "定位",
     "$option.rowActions.fixSingle": "修复",
     "$title.indicator": "状态指示器",
+    "$title.ruleConfig": "检测规则",
     "$tooltip.viewMarkdownlintRules": "规则文档"
   },
   "action_buttons": {

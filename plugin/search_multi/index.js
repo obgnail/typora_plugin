@@ -381,6 +381,11 @@ class SearchMultiPlugin extends BasePlugin {
     this.entities.panel.hide()
     this.highlighter.clearSearch()
     this.cancelSearch()
+    if (!this.config.RESTORE_LAST_QUERY) {
+      this.entities.input.value = ""
+      this.fsm.reset()
+      this._updateExplain(false)
+    }
   }
 
   show = () => {

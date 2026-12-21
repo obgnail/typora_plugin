@@ -193,6 +193,7 @@ const schema_search_multi = () => [
   Group("search",
     Switch("CASE_SENSITIVE"),
     Switch("BACKSPACE_TO_HIDE"),
+    Switch("RESTORE_LAST_QUERY"),
     Select("DEFAULT_SCOPE").Options(["default", "path", "content", "file"]),
     Select("EXPLAIN_TRIGGER").Options(["focus", "hover"]),
     Array_("ALLOW_EXT"),
@@ -1584,7 +1585,7 @@ const schema_markdownlint = () => [
     Select("LEFT_CLICK_ROW_ACTION").Options(OPTS.markdownlintRowActions).OptionScope("rowActions"),
     Hotkey("HOTKEY_FIX_LINT"),
   ),
-  Group(
+  Group("ruleConfig",
     Array_("CUSTOM_RULE_FILES").Tooltip("expertsOnly"),
     Action("invokeMarkdownlintSettings").ActionTooltip("viewMarkdownlintRules"),
   ),

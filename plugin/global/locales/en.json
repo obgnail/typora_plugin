@@ -358,6 +358,7 @@
     "$option.TRAVERSE_STRATEGY.bfs": "Breadth-First",
     "$option.TRAVERSE_STRATEGY.dfs": "Depth-First",
     "$label.BACKSPACE_TO_HIDE": "Hide Window on Backspace When Empty",
+    "$label.RESTORE_LAST_QUERY": "Restore last query",
     "$label.ALLOW_EXT": "Allowed Extensions",
     "$label.IGNORE_FOLDERS": "Ignore Folders",
     "$label.HIGHLIGHT_COLORS": "Highlight Colors",
@@ -1808,6 +1809,7 @@
     "$option.rowActions.jumpToLine": "Locate",
     "$option.rowActions.fixSingle": "Fix",
     "$title.indicator": "Status Indicator",
+    "$title.ruleConfig": "Linter Rules",
     "$tooltip.viewMarkdownlintRules": "View Markdownlint Docs"
   },
   "action_buttons": {
