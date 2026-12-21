@@ -101,7 +101,10 @@ module.exports = (plugin) => {
     },
     openSettingsDefaultTomlExternally: async () => utils.openPath(utils.settings.defaultTomlPath),
     openSettingsUserTomlExternally: async () => utils.openPath(await utils.settings.getUserTomlPath()),
-    invokeMarkdownlintSettings: async () => utils.callPluginFn("markdownlint", "settings"),
+    invokeMarkdownlintSettings: async () => {
+      const { openRuleConfigEditor } = require("../markdownlint/rule-config-editor.js")
+      await openRuleConfigEditor({ utils, i18n })
+    },
     installPlantUMLServer: async () => {
       await utils.formDialog.modal({
         title: i18n._t("plantUML", "$tooltip.installPlantUMLServer"),

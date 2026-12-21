@@ -26,7 +26,7 @@ const ALLOWED_UNUSED_KEYS = {
   action_buttons: ["$label.buttons.evil"],
   slash_commands: ["$label.COMMANDS.callback"],
   sidebar_enhance: ["$tooltip.canCollapseOutlinePanel"],
-  markdownlint: ["$label.invokeMarkdownlintSettings"],
+  markdownlint: ["$label.RULE_CONFIG"],
 }
 
 const isIgnored = (fixedName, key) => (
@@ -243,7 +243,7 @@ describe("all i18n keys starting with $ should be used in schemas", async () => 
 describe("Action Consistency Check: Defined vs Used", () => {
   it("should have consistent actions between definitions and usage", () => {
     const definedActions = new Set(Object.keys(ACTIONS))
-    const ignoredActions = new Set(["invokeMarkdownlintSettings", "togglePreferencePanel"])
+    const ignoredActions = new Set(["togglePreferencePanel"])
     const usedActions = new Set()
 
     const collectFromTooltip = (tooltip) => {

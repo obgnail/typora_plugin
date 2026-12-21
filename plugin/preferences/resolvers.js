@@ -106,13 +106,5 @@ module.exports = ({ utils, i18n }) => {
       MENUS: { $sub: { LIST: (ctx) => ctx.field.Options(pluginListOptions()) } },
       SHOW_PLUGIN_HOTKEY: disableSwitchIf(() => !document.querySelector(".ty-menu-shortcut")),
     },
-    markdownlint: {
-      RULE_CONFIG: {
-        type: "replace",
-        with: (ctx) => utils.getPlugin("markdownlint")
-          ? ctx.dsl.Group([ctx.dsl.Controls.Action("invokeMarkdownlintSettings").Label(i18n._t("markdownlint", "$label.invokeMarkdownlintSettings")).Tooltip(ctx.box.tooltip)])
-          : null,
-      },
-    },
   }
 }

@@ -1,17 +1,5 @@
 const { createLinter } = require("./linter.js")
-const { DEFAULT_VALUES, ALIAS_MAP } = require("./rule-definitions.js")
-const { SCHEMA, FIELD_RULES, FIELD_PARSERS } = require("./config-schema.js")
-
-// Rule keys may be canonical names or aliases, case-insensitive (later wins on conflict).
-// Normalize them all to canonical names upfront to simplify downstream processing.
-const normalizeRuleName = (name) => {
-  name = /^md\d{3}$/i.test(name) ? name.toUpperCase() : name.toLowerCase()
-  return ALIAS_MAP[name] ?? name
-}
-
-const normalizeConfig = (config) => {
-  return Object.fromEntries(Object.entries(config).map(([name, option]) => [normalizeRuleName(name), option]))
-}
+const { openRuleConfigEditor, normalizeConfig } = require("./rule-config-editor.js")
 
 class MarkdownlintPlugin extends BasePlugin {
   TRANSLATIONS = this.i18n.entries(Object.keys(this.i18n.data).filter(e => e.startsWith("MD")))
@@ -38,11 +26,11 @@ class MarkdownlintPlugin extends BasePlugin {
       detailSingle: idx => getDetail([this.linter.getFixInfo(idx)]),
       fixSingle: idx => this.linter.fixByIndex(idx),
       toggleSourceMode: () => File.toggleSourceMode(),
-      settings: () => this.settings(),
-      jumpToLine: lineToGo => {
-        if (!lineToGo) return
+      settings: () => openRuleConfigEditor({ utils: this.utils, i18n: this.i18n, onApply: this._applyRuleConfig }),
+      jumpToLine: line => {
+        if (!line) return
         if (!File.editor.sourceView.inSourceMode) File.toggleSourceMode()
-        this.utils.scrollSourceView(lineToGo)
+        this.utils.scrollSourceView(line)
       },
     }
   })()
@@ -139,61 +127,9 @@ class MarkdownlintPlugin extends BasePlugin {
     this.linter.check()
   }
 
-  settings = async () => {
-    const getData = () => {
-      const cfg = this.config.RULE_CONFIG
-      return {
-        ...DEFAULT_VALUES,
-        ...cfg,
-        default: true,  // Force `default` to true
-        extends: cfg.extends || "",  // `extends` type is null or string. Text fields do not support null, convert it to an empty string
-      }
-    }
-    const readJSON = ({ value }) => {
-      if (!value) return
-      value = this.utils.Package.Path.resolve(value)
-      const cnt = this.utils.Package.FsExtra.readJsonSync(value, { throws: false })
-      if (cnt == null) {
-        return new Error(`Read JSON file failed: ${value}`)
-      }
-    }
-    const getActions = () => ({
-      viewRules: () => this.utils.openUrl("https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md"),
-      restoreRules: this.utils.createConsecutiveAction({
-        threshold: 3,
-        timeWindow: 3000,
-        onConfirmed: async () => {
-          await this.utils.settings.handle(this.fixedName, pluginSettings => delete pluginSettings.RULE_CONFIG)
-          const settings = await this.utils.settings.read()
-          this.config = settings[this.fixedName]
-          this.utils.notification.show(this.i18n.t("success.restore"))
-          await this.utils.formDialog.refresh(op => op.data = getData())
-        },
-      }),
-    })
-
-    const { response, data } = await this.utils.formDialog.modal({
-      title: this.i18n.t("$option.actions.settings"),
-      schema: SCHEMA,
-      data: getData(),
-      actions: getActions(),
-      rules: { extends: ["path", readJSON], ...FIELD_RULES },
-      parsers: { extends: val => val.trim(), ...FIELD_PARSERS },
-    })
-    if (response === 1) {
-      if (data.extends === "") {
-        data.extends = null  // Convert an empty string back to null
-      }
-      const ruleConfig = this.utils.minimize(data, DEFAULT_VALUES)
-      await this._saveRuleConfig(ruleConfig)
-      this.linter.configure(ruleConfig, this.config.CUSTOM_RULE_FILES)
-      this.utils.notification.show(this.i18n.t("success.edit"))
-    }
-  }
-
-  _saveRuleConfig = async (ruleConfig) => {
-    await this.utils.settings.save(this.fixedName, { RULE_CONFIG: ruleConfig })
+  _applyRuleConfig = (ruleConfig) => {
     this.config.RULE_CONFIG = ruleConfig
+    this.linter.configure(ruleConfig, this.config.CUSTOM_RULE_FILES)
   }
 
   _initTableColumns = () => {

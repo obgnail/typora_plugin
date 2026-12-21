@@ -1584,8 +1584,10 @@ const schema_markdownlint = () => [
     Select("LEFT_CLICK_ROW_ACTION").Options(OPTS.markdownlintRowActions).OptionScope("rowActions"),
     Hotkey("HOTKEY_FIX_LINT"),
   ),
-  Array_("CUSTOM_RULE_FILES").Tooltip("expertsOnly"),
-  Dict("RULE_CONFIG").ActionTooltip("viewMarkdownlintRules"),
+  Group(
+    Array_("CUSTOM_RULE_FILES").Tooltip("expertsOnly"),
+    Action("invokeMarkdownlintSettings").ActionTooltip("viewMarkdownlintRules"),
+  ),
   FRAG.SettingHandler(),
 ]
 
