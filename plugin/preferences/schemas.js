@@ -1336,6 +1336,21 @@ const schema_chart = () => [
   FRAG.SettingHandler(),
 ]
 
+const schema_graphviz = () => [
+  FRAG.Base(true),
+  FRAG.LangMode(),
+  Group("diagramStyle",
+    Segment("CHART_ALIGN").Options(["left", "center", "right"]),
+    Text("DEFAULT_FENCE_HEIGHT"),
+    Text("DEFAULT_FENCE_BACKGROUND_COLOR"),
+  ),
+  Group("advanced",
+    Text("RESOURCE_URI"),
+  ),
+  FRAG.Template(),
+  FRAG.SettingHandler(),
+]
+
 const schema_wavedrom = () => [
   FRAG.Base(true),
   Group("languageMode",
@@ -1393,17 +1408,6 @@ const schema_drawIO = () => [
 ]
 
 const schema_infographic = () => [
-  FRAG.Base(true),
-  FRAG.LangMode(),
-  FRAG.ChartStyle(),
-  Group("advanced",
-    Text("RESOURCE_URI"),
-  ),
-  FRAG.Template(),
-  FRAG.SettingHandler(),
-]
-
-const schema_graphviz = () => [
   FRAG.Base(true),
   FRAG.LangMode(),
   FRAG.ChartStyle(),
@@ -1717,6 +1721,7 @@ const RAW_SCHEMAS = {
   timeline: schema_timeline,
   echarts: schema_echarts,
   chart: schema_chart,
+  graphviz: schema_graphviz,
   vega_lite: schema_vega_lite,
   wavedrom: schema_wavedrom,
   function_plot: schema_function_plot,
@@ -1724,7 +1729,6 @@ const RAW_SCHEMAS = {
   abc: schema_abc,
   drawIO: schema_drawIO,
   infographic: schema_infographic,
-  graphviz: schema_graphviz,
   plantUML: schema_plantUML,
   marp: schema_marp,
   callouts: schema_callouts,

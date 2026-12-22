@@ -24,7 +24,7 @@ class InfographicPlugin extends BasePlugin {
       destroyFunc: this.destroy,
       beforeExportToNative: null,
       beforeExportToHTML: null,
-      exportStyleGetter: null,
+      exportStyleGetter: () => parser.helpers.exportStyle.svg(this.config.LANGUAGE),
       versionGetter: this.getVersion,
     })
   }
