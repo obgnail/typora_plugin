@@ -27,7 +27,7 @@ const OPTS = {
 
 let Group, When
 let Switch, Text, Password, Color, Integer, Float, Icon, Range, Action, Static,
-  Hint, Divider, Hotkey, ModifierKey, Textarea, Code, Select, Segment, Radio,
+  Hint, Divider, Hotkey, Path, ModifierKey, Textarea, Code, Select, Segment, Radio,
   Checkbox, Transfer, ToggleSort, Dict, Palette, Table, Object_, Array_
 
 let DEPS, FRAG
@@ -63,7 +63,7 @@ const initDSL = (dsl) => {
 
   ;({
     Switch, Text, Password, Color, Integer, Float, Icon, Range, Action, Static,
-    Hint, Divider, Hotkey, ModifierKey, Textarea, Code, Select, Segment, Radio,
+    Hint, Divider, Hotkey, Path, ModifierKey, Textarea, Code, Select, Segment, Radio,
     Checkbox, Transfer, ToggleSort, Dict, Palette, Table, Object: Object_, Array: Array_,
   } = enhancedControls)
 
@@ -454,7 +454,7 @@ const schema_markmap = () => [
     Integer("DOWNLOAD_OPTIONS.PADDING_VERTICAL").Unit(UNITS.pixel).Min(1).Step(1),
     Float("DOWNLOAD_OPTIONS.IMAGE_SCALE").Min(0.1).Step(0.1),
     Text("DOWNLOAD_OPTIONS.FILENAME"),
-    Text("DOWNLOAD_OPTIONS.FOLDER").Tooltip("tempDir"),
+    Path("DOWNLOAD_OPTIONS.FOLDER").Pick("directory").Tooltip("tempDir"),
     Color("DOWNLOAD_OPTIONS.BACKGROUND_COLOR").Tooltip("jpgFormatOnly"),
     Color("DOWNLOAD_OPTIONS.TEXT_COLOR"),
     Color("DOWNLOAD_OPTIONS.OPEN_CIRCLE_COLOR"),
@@ -1362,7 +1362,7 @@ const schema_wavedrom = () => [
     Segment("CHART_ALIGN").Options(["left", "center", "right"]),
     Text("DEFAULT_FENCE_HEIGHT"),
     Text("DEFAULT_FENCE_BACKGROUND_COLOR"),
-    Text("SKIN_FOLDER").ActionTooltip("downloadWaveDromSkins", "fa fa-download"),
+    Path("SKIN_FOLDER").RelativeTo("$pluginDir").Pick("directory").ActionTooltip("downloadWaveDromSkins", "fa fa-download"),
   ),
   FRAG.Template(),
   FRAG.SettingHandler(),
@@ -1547,6 +1547,8 @@ const schema_markdownlint = () => [
     Select("COLUMNS").Options(["idx", "line", "rule", "desc", "ops"]).MinItems(1),
     Select("ROW_OPERATIONS").Options(OPTS.markdownlintRowActions).OptionScope("rowActions").MinItems(1).ShowIf(When.contains("COLUMNS", "ops")),
     Select("RESULT_ORDER_BY").Options(["index", "lineNumber", "ruleName", "ruleDesc"]),
+    Text("PANEL_WIDTH"),
+    Text("TABLE_MAX_HEIGHT"),
   ),
   Group("indicator",
     Switch("USE_INDICATOR_BUTTON"),
@@ -1567,7 +1569,7 @@ const schema_markdownlint = () => [
   ),
   Group("ruleConfig",
     Array_("CUSTOM_RULE_FILES").Tooltip("expertsOnly"),
-    Action("invokeMarkdownlintSettings").ActionTooltip("viewMarkdownlintRules"),
+    Action("invokeMarkdownlintSettings"),
   ),
   FRAG.SettingHandler(),
 ]

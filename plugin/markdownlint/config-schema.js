@@ -1,5 +1,5 @@
 const i18n = require("../global/core/i18n.js")
-const { _t, Switch, Text, Action, UntitledBox, TitledBox } = require("./schema-builders.js")
+const { _t, Switch, Path, Action, UntitledBox, TitledBox } = require("./schema-builders.js")
 const { RULES, GROUPS, GROUP_NAMES, RULE_SCHEMA, DEFAULT_VALUES } = require("./rule-definitions.js")
 
 const RULE_DEPENDENCIES = Object.fromEntries(
@@ -36,7 +36,7 @@ const configurableRule = (name, fieldFns) => {
 
 const globalConfigs = [
   Switch("default", { disabled: true }),
-  Text("extends"),
+  Path("extends", { pick: "file" }),
 ]
 
 const specificRules = Object.entries(RULE_SCHEMA).map(([name, fields]) => fields == null ? unconfigurableRule(name) : configurableRule(name, fields))
@@ -44,7 +44,7 @@ const specificRules = Object.entries(RULE_SCHEMA).map(([name, fields]) => fields
 const ruleGroups = GROUP_NAMES.map(group => Switch(group, { explain: GROUPS[group].join("、") }))
 
 const actions = [
-  Action("viewRules", _t("$tooltip.viewMarkdownlintRules")),
+  Action("viewRules", _t("tooltip.viewMarkdownlintRules")),
   Action("restoreRules", i18n.t("settings", "$label.restoreSettings")),
 ]
 

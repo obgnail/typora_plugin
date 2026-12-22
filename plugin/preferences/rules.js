@@ -74,7 +74,6 @@ module.exports = {
   },
   markmap: {
     CANDIDATE_COLOR_SCHEMES: each([required, array]),
-    "DOWNLOAD_OPTIONS.FOLDER": path,
     "DOWNLOAD_OPTIONS.FILENAME": required,
     "DOWNLOAD_OPTIONS.BACKGROUND_COLOR": [required, hexColor],
     "DOWNLOAD_OPTIONS.TEXT_COLOR": [required, hexColor],
@@ -243,7 +242,7 @@ module.exports = {
   },
   wavedrom: {
     ...chartStyles,
-    SKIN_FOLDER: [required, path],
+    SKIN_FOLDER: required,
   },
   function_plot: chartStyles,
   calendar: chartStyles,
@@ -301,6 +300,8 @@ module.exports = {
     }),
   },
   markdownlint: {
+    PANEL_WIDTH: required,
+    TABLE_MAX_HEIGHT: required,
     BUTTON_WIDTH: required,
     BUTTON_HEIGHT: required,
     BUTTON_RIGHT: required,

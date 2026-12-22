@@ -161,8 +161,8 @@ const RULES = {
     default: { include_front_matter: false, lines_above: 1, lines_below: 1 },
     fields: [
       Switch_("include_front_matter"),
-      Text_("lines_above", { tooltip: _t("tooltip.numberOrArray"), parser: toIntOrIntArray, rules: intOrIntArray }),
-      Text_("lines_below", { tooltip: _t("tooltip.numberOrArray"), parser: toIntOrIntArray, rules: intOrIntArray }),
+      Text_("lines_above", { tooltip: _t("tooltip.IntOrIntArray"), parser: toIntOrIntArray, rules: intOrIntArray }),
+      Text_("lines_below", { tooltip: _t("tooltip.IntOrIntArray"), parser: toIntOrIntArray, rules: intOrIntArray }),
     ],
   },
   MD023: {

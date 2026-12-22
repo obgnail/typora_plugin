@@ -376,13 +376,13 @@ describe("config-schema.js top-level Box structure", () => {
     assert.strictEqual(configSchema[2].title, "title.ruleGroups", "Box[2] title must be the 'title.ruleGroups' i18n key")
   })
 
-  it("globalConfigs box contains exactly a disabled 'default' switch and an 'extends' text field", () => {
+  it("globalConfigs box contains exactly a disabled 'default' switch and an 'extends' path field", () => {
     const fields = loadSchema()[0].fields
     assert.deepStrictEqual(fields.map(f => f.key).sort(), ["default", "extends"])
     const byKey = Object.fromEntries(fields.map(f => [f.key, f]))
     assert.strictEqual(byKey.default.type, "switch", `"default" must render as a switch`)
     assert.strictEqual(byKey.default.disabled, true, `"default" switch must be disabled (it mirrors the markdownlint 'default' setting)`)
-    assert.strictEqual(byKey.extends.type, "text", `"extends" must render as a text field`)
+    assert.strictEqual(byKey.extends.type, "path", `"extends" must render as a text field`)
   })
 
   it("ruleGroups box contains exactly one switch per group, with explain listing member rules", () => {
@@ -495,7 +495,7 @@ describe("rule i18n coverage in locale files", () => {
       "label.extends",
       "title.specificRules",
       "title.ruleGroups",
-      "$tooltip.viewMarkdownlintRules",
+      "tooltip.viewMarkdownlintRules",
     ]
     for (const file of Object.values(I18N_FILES)) {
       for (const key of staticKeys) {

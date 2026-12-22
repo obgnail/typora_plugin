@@ -92,7 +92,7 @@ describe("rule-config-editor.js - openRuleConfigEditor", () => {
 
     assert.strictEqual(savedCalls.length, 1)
     assert.strictEqual(savedCalls[0][0], "markdownlint")
-    assert.strictEqual(savedCalls[0][1].RULE_CONFIG.extends, null)  // "" converted back to null
+    assert.strictEqual(savedCalls[0][1].RULE_CONFIG.extends, "")
     assert.deepStrictEqual(applied, [savedCalls[0][1].RULE_CONFIG])
   })
 

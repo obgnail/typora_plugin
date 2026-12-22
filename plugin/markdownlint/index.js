@@ -41,14 +41,14 @@ class MarkdownlintPlugin extends BasePlugin {
 
   style = () => `
 #plugin-markdownlint {
-  --markdownlint-width: 580px;
+  --markdownlint-width: ${this.config.PANEL_WIDTH};
   top: 8%;
   left: calc(100% - var(--markdownlint-width) - 30px);
   width: var(--markdownlint-width);
   z-index: 9993;
 }
 #plugin-markdownlint::part(content-area) { padding: 8px; }
-.plugin-markdownlint-table { --table-max-height: 300px; --cell-padding-y: 6px; }
+.plugin-markdownlint-table { --table-max-height: ${this.config.TABLE_MAX_HEIGHT}; --cell-padding-y: 6px; }
 #plugin-markdownlint-indicator {
   position: fixed;
   right: ${this.config.BUTTON_RIGHT};

@@ -454,6 +454,12 @@ RULE_CONFIG = {
 # Show rule descriptions in the configured LOCALE when a translation exists; untranslated rules keep their English text
 TRANSLATE = true
 
+# Panel width. Any CSS length
+PANEL_WIDTH = "580px"
+
+# Max height of the lint result table. Any CSS length
+TABLE_MAX_HEIGHT = "300px"
+
 # Buttons on the panel title bar
 #   settings        : Open rule settings dialog
 #   detailAll       : Show details for all errors

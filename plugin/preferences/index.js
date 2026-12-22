@@ -189,7 +189,7 @@ class PreferencesPlugin extends BasePlugin {
       resolvers: this.RESOLVERS[fixedName],
       rules: this.RULES[fixedName] ?? {},
       watchers: this.WATCHERS[fixedName] ?? {},
-      controlOptions: { object: { format: this.config.OBJECT_SETTINGS_FORMAT } },
+      controlOptions: { object: { format: this.config.OBJECT_SETTINGS_FORMAT }, path: { baseDirs: { $pluginDir: this.utils.getDirname() } } },
       collapsibleBox: this.config.COLLAPSIBLE_BOX,
       fieldDependencyUnmetAction: "readonly",
       boxDependencyUnmetAction: "readonly",

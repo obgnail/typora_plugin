@@ -1752,8 +1752,11 @@
     "option.MD103.style.consistent": "Consistent",
     "option.MD103.style.single": "Single Dollar ($)",
     "option.MD103.style.double": "Double Dollars ($$)",
-    "tooltip.numberOrArray": "Number or array. E.g., 1 or [2, 2, 2, 1, 1, 1]",
+    "tooltip.viewMarkdownlintRules": "View Markdownlint Docs",
+    "tooltip.IntOrIntArray": "Integer or array. E.g., 1 or [2, 2, 2, 1, 1, 1]",
     "$label.USE_INDICATOR_BUTTON": "Enable",
+    "$label.PANEL_WIDTH": "Panel Width",
+    "$label.TABLE_MAX_HEIGHT": "Table Max Height",
     "$label.BUTTON_WIDTH": "Width",
     "$label.BUTTON_HEIGHT": "Height",
     "$label.BUTTON_RIGHT": "Right Margin",
@@ -1793,8 +1796,7 @@
     "$option.rowActions.jumpToLine": "Locate",
     "$option.rowActions.fixSingle": "Fix",
     "$title.indicator": "Status Indicator",
-    "$title.ruleConfig": "Linter Rules",
-    "$tooltip.viewMarkdownlintRules": "View Markdownlint Docs"
+    "$title.ruleConfig": "Linter Rules"
   },
   "action_buttons": {
     "pluginName": "Floating Action Buttons",

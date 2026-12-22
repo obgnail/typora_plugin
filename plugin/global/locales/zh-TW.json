@@ -1752,8 +1752,11 @@
     "option.MD103.style.consistent": "保持一致",
     "option.MD103.style.single": "單個（$）",
     "option.MD103.style.double": "兩個（$$）",
-    "tooltip.numberOrArray": "數字或數字數組\n例如 1 或 [ 2, 2, 2, 1, 1, 1 ]",
+    "tooltip.viewMarkdownlintRules": "規則文檔",
+    "tooltip.IntOrIntArray": "數字或數字數組\n例如 1 或 [ 2, 2, 2, 1, 1, 1 ]",
     "$label.USE_INDICATOR_BUTTON": "啟用",
+    "$label.PANEL_WIDTH": "面板寬度",
+    "$label.TABLE_MAX_HEIGHT": "結果表最大高度",
     "$label.BUTTON_WIDTH": "寬度",
     "$label.BUTTON_HEIGHT": "高度",
     "$label.BUTTON_RIGHT": "到右邊框距離",
@@ -1793,8 +1796,7 @@
     "$option.rowActions.jumpToLine": "定位",
     "$option.rowActions.fixSingle": "修復",
     "$title.indicator": "狀態指示器",
-    "$title.ruleConfig": "檢測規則",
-    "$tooltip.viewMarkdownlintRules": "規則文檔"
+    "$title.ruleConfig": "檢測規則"
   },
   "action_buttons": {
     "pluginName": "懸浮動作按鈕",

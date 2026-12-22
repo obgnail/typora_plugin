@@ -21,12 +21,7 @@ const openRuleConfigEditor = async ({ utils, i18n, onApply }) => {
     const settings = await utils.settings.read()
     return normalizeConfig(settings[FIXED_NAME]?.RULE_CONFIG)
   }
-  const toFormData = (cfg) => ({
-    ...DEFAULT_VALUES,
-    ...cfg,
-    default: true,  // Force `default` to true
-    extends: cfg.extends || "",  // `extends` type is null or string. Text fields do not support null, convert it to an empty string
-  })
+  const toFormData = (cfg) => ({ ...DEFAULT_VALUES, ...cfg, default: true })  // Force `default` to true
   const readJSON = ({ value }) => {
     if (!value) return
     value = utils.Package.Path.resolve(value)
@@ -55,14 +50,11 @@ const openRuleConfigEditor = async ({ utils, i18n, onApply }) => {
     schema: SCHEMA,
     data: toFormData(await readRuleConfig()),
     actions,
-    rules: { extends: ["path", readJSON], ...FIELD_RULES },
+    rules: { extends: readJSON, ...FIELD_RULES },
     parsers: { extends: val => val.trim(), ...FIELD_PARSERS },
   })
   if (response !== 1) return
 
-  if (data.extends === "") {
-    data.extends = null  // Convert an empty string back to null
-  }
   const cfg = utils.minimize(data, DEFAULT_VALUES)
   await utils.settings.save(FIXED_NAME, { RULE_CONFIG: cfg })
   await onApply?.(cfg)

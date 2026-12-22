@@ -14,7 +14,6 @@ module.exports = (plugin) => {
     visitRepo: openUrl("https://github.com/obgnail/typora_plugin"),
     viewDeepWiki: openUrl("https://deepwiki.com/obgnail/typora_plugin"),
     viewGithubImageBed: openUrl("https://github.com/obgnail/typora_image_uploader"),
-    viewMarkdownlintRules: openUrl("https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md"),
     viewCodeMirrorKeymapsManual: openUrl("https://codemirror.net/5/doc/manual.html#keymaps"),
     viewVitePressLineHighlighting: openUrl(`https://vitepress.dev/${i18n.locale === "zh-CN" ? "zh/" : ""}guide/markdown#line-highlighting-in-code-blocks`),
     viewVuePressCodeTitle: openUrl("https://vuepress.vuejs.org/guide/markdown.html#code-title"),
