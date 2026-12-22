@@ -257,6 +257,10 @@ module.exports = {
     ...chartStyles,
     RESOURCE_URI: [required, url],
   },
+  graphviz: {
+    ...chartStyles,
+    RESOURCE_URI: [required, url],
+  },
   plantUML: {
     ...chartStyles,
     SERVER_URL: [required, url],

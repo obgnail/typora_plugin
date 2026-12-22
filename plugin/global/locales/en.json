@@ -1365,6 +1365,10 @@
     "pluginName": "Infographic",
     "$label.RESOURCE_URI": "CDN"
   },
+  "graphviz": {
+    "pluginName": "Graphviz",
+    "$label.RESOURCE_URI": "CDN"
+  },
   "vega_lite": {
     "pluginName": "Vega-Lite",
     "$label.RENDERER": "Renderer",

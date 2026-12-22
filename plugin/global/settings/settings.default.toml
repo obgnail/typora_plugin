@@ -2326,6 +2326,7 @@ LIST = [
   "plantUML",
   "abc",
   "infographic",
+  "graphviz",
   "calendar",
   "marp",
   "---",
@@ -3570,6 +3571,48 @@ infographic list-row-simple-horizontal-arrow
         desc In Progress
       - label Step 3
         desc Complete"""
+
+
+[graphviz]
+# ----------- [ Basic ] -----------
+ENABLE = true
+NAME = ""
+HOTKEY = ""
+
+# ----------- [ Language & Mode ] -----------
+# Language used to render Graphviz code block
+LANGUAGE = "graphviz"
+
+# Prevents accidental mouse touches on the rendered panel
+INTERACTIVE_MODE = true
+
+# Default chart container height; overridable per block via @height
+DEFAULT_FENCE_HEIGHT = "100%"
+
+# Default chart container background; overridable via @backgroundColor
+DEFAULT_FENCE_BACKGROUND_COLOR = "transparent"
+
+# ----------- [ Resources ] -----------
+# URL or local path of the AntV Graphviz script, loaded lazily on first use
+# To work offline: download the script and point this at the local file (e.g., D:\\tmp\\viz-global.min.js)
+RESOURCE_URI = "https://cdn.jsdelivr.net/npm/@viz-js/viz@latest/dist/viz-global.min.js"
+
+# ----------- [ Template ] -----------
+# Content inserted when creating a Graphviz block
+TEMPLATE = """
+// ==BlockCodeConfig==
+// @engine           dot
+// @yInvert          false
+// @width            auto
+// @height           100%
+// @backgroundColor  transparent
+// ==/BlockCodeConfig==
+
+digraph G {
+  rankdir=LR;
+  node [shape=box, style=rounded];
+  A -> B -> C;
+}"""
 
 
 [marp]
