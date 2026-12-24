@@ -1,246 +1,213 @@
-class ImageOperations {
-  constructor(imageEl, maskEl, config) {
-    this.image = imageEl
-    this.mask = maskEl
-    this.config = config
-    this.resetState()
+const createTransformer = (imageEl, getMaskElRect) => {
+  const state = { scale: 1, rotate: 0, flipX: 1, flipY: 1, translateX: 0, translateY: 0, skewX: 0, skewY: 0 }
+
+  imageEl.style.transform = `
+    translate(var(--v-trans-x), var(--v-trans-y))
+    scale(var(--v-flip-x), var(--v-flip-y))
+    scale(var(--v-scale))
+    rotate(var(--v-rotate))
+    skew(var(--v-skew-x), var(--v-skew-y))`.trim()
+
+  const apply = (toCenter = true) => {
+    const s = imageEl.style
+    s.setProperty("--v-scale", state.scale)
+    s.setProperty("--v-rotate", `${state.rotate}deg`)
+    s.setProperty("--v-flip-x", state.flipX)
+    s.setProperty("--v-flip-y", state.flipY)
+    s.setProperty("--v-trans-x", `${state.translateX}px`)
+    s.setProperty("--v-trans-y", `${state.translateY}px`)
+    s.setProperty("--v-skew-x", `${state.skewX}deg`)
+    s.setProperty("--v-skew-y", `${state.skewY}deg`)
+    if (toCenter) moveToCenter()
+  }
+  const moveToCenter = () => {
+    if (!imageEl) return
+    const { width: maskWidth, height: maskHeight } = getMaskElRect()
+    const { width: imageWidth, height: imageHeight } = imageEl
+    imageEl.style.left = `${(maskWidth - imageWidth) / 2}px`
+    imageEl.style.top = `${(maskHeight - imageHeight) / 2}px`
+  }
+  const reset = () => {
+    Object.assign(state, { scale: 1, rotate: 0, flipX: 1, flipY: 1, translateX: 0, translateY: 0, skewX: 0, skewY: 0 })
+    apply()
+  }
+  const zoom = delta => setZoom(state.scale + delta)
+  const setZoom = targetScale => {
+    state.scale = Math.max(0.1, targetScale)
+    apply()
+  }
+  const rotate = delta => {
+    state.rotate += delta
+    apply()
+  }
+  const flip = axis => {
+    if (axis === "X") state.flipX *= -1
+    if (axis === "Y") state.flipY *= -1
+    apply()
+  }
+  const skew = (axis, delta) => {
+    if (axis === "X") state.skewX += delta
+    if (axis === "Y") state.skewY += delta
+    apply()
+  }
+  const nudge = (axis, delta) => {
+    if (axis === "X") state.translateX += delta
+    if (axis === "Y") state.translateY += delta
+    apply(false)
+  }
+  const getTranslate = () => ({ x: state.translateX, y: state.translateY })
+  const setTranslate = (x, y) => {
+    state.translateX = x
+    state.translateY = y
+    apply(false)
   }
 
-  resetState = () => {
-    this.state = { scale: 1, rotate: 0, flipX: 1, flipY: 1, translateX: 0, translateY: 0, skewX: 0, skewY: 0 }
-    this.apply()
-  }
-  apply = (moveCenter = true) => {
-    const { style } = this.image
-    const s = this.state
-    style.setProperty("--v-scale", s.scale)
-    style.setProperty("--v-rotate", `${s.rotate}deg`)
-    style.setProperty("--v-flip-x", s.flipX)
-    style.setProperty("--v-flip-y", s.flipY)
-    style.setProperty("--v-trans-x", `${s.translateX}px`)
-    style.setProperty("--v-trans-y", `${s.translateY}px`)
-    style.setProperty("--v-skew-x", `${s.skewX}deg`)
-    style.setProperty("--v-skew-y", `${s.skewY}deg`)
-    style.transform = `
-      translate(var(--v-trans-x), var(--v-trans-y))
-      scale(var(--v-flip-x), var(--v-flip-y))
-      scale(var(--v-scale))
-      rotate(var(--v-rotate))
-      skew(var(--v-skew-x), var(--v-skew-y))`.trim()
-    if (moveCenter) this.moveImageCenter()
-  }
-  moveImageCenter = () => {
-    if (!this.mask || !this.image) return
-    const { width: maskWidth, height: maskHeight } = this.mask.getBoundingClientRect()
-    const { width: imageWidth, height: imageHeight } = this.image
-    this.image.style.left = `${(maskWidth - imageWidth) / 2}px`
-    this.image.style.top = `${(maskHeight - imageHeight) / 2}px`
-  }
-  zoom = (isOut, scaleStep = this.config.ZOOM_SCALE) => {
-    const delta = isOut ? -scaleStep : scaleStep
-    this.state.scale = Math.max(0.1, this.state.scale + delta)
-    this.apply()
-  }
-  setZoom = (targetScale) => {
-    this.state.scale = Math.max(0.1, targetScale)
-    this.apply()
-  }
-  rotate = (isRight, degStep = this.config.ROTATE_SCALE) => {
-    this.state.rotate += isRight ? degStep : -degStep
-    this.apply()
-  }
-  flip = (axis) => {
-    if (axis === "X") this.state.flipX *= -1
-    if (axis === "Y") this.state.flipY *= -1
-    this.apply()
-  }
-  skew = (isInc, axis, degStep = this.config.SKEW_SCALE) => {
-    const delta = isInc ? degStep : -degStep
-    if (axis === "X") this.state.skewX += delta
-    if (axis === "Y") this.state.skewY += delta
-    this.apply()
-  }
-  translate = (isLeftOrUp, axis, pxStep = this.config.TRANSLATE_SCALE) => {
-    const delta = isLeftOrUp ? -pxStep : pxStep
-    if (axis === "X") this.state.translateX += delta
-    if (axis === "Y") this.state.translateY += delta
-    this.apply(false)
-  }
+  reset()
+
+  return { apply, reset, zoom, setZoom, rotate, flip, skew, nudge, getTranslate, setTranslate }
 }
 
-class GalleryManager {
-  imageGetter = undefined
+const createGallery = (utils, { filter, strategies }) => {
+  let images = []
+  let idx = -1
 
-  constructor(utils, config) {
-    this.utils = utils
-    this.config = config
+  const STRATEGIES = {
+    firstImage: list => list[0],
+    inViewBoxImage: list => list.find(img => utils.isInViewBox(img)),
+    closestViewBoxImage: list => list
+      .reduce((closest, img) => {
+        const distance = Math.abs(img.getBoundingClientRect().top - window.innerHeight / 2)
+        return distance < closest.minDist ? { img, minDist: distance } : closest
+      }, { img: null, minDist: Number.MAX_VALUE })
+      .img,
   }
 
-  getImages = () => {
-    const images = [...this.utils.entities.querySelectorAllInWrite("img")]
-    return this.config.SKIP_BROKEN_IMAGES ? images.filter(this.utils.isImgEmbed) : images
-  }
-
-  initImageGetter = (targetImg) => {
-    if (this.imageGetter) return
-
-    const images = this.getImages()
-    this.imageGetter = this.createImageIterator(images)
-    if (images.length === 0) return
-
-    const target = (targetImg && images.includes(targetImg)) ? targetImg : this.getTargetImage(images)
-    if (!target) return
-
-    while (true) {
-      const { img, showIdx, total } = this.imageGetter(true)
-      if (!img) return
-      if (img === target) return this.imageGetter(false)
-      if (showIdx === total) return
-    }
-  }
-
-  createImageIterator = images => {
-    let idx = -1
-    const maxIdx = images.length - 1
-    return (next = true) => {
-      idx += next ? 1 : -1
-      if (idx > maxIdx) idx = 0
-      else if (idx < 0) idx = maxIdx
-
-      const img = images[idx]
-      return {
-        img,
-        idx,
-        showIdx: images.length === 0 ? 0 : idx + 1,
-        src: img?.getAttribute("src") ?? "",
-        alt: img?.getAttribute("alt") ?? "",
-        naturalWidth: img?.naturalWidth ?? 0,
-        naturalHeight: img?.naturalHeight ?? 0,
-        total: images.length,
-        all: images,
-      }
-    }
-  }
-
-  getTargetImage = images => {
-    const STRATEGIES = {
-      firstImage: imgs => imgs[0],
-      inViewBoxImage: imgs => imgs.find(img => this.utils.isInViewBox(img)),
-      closestViewBoxImage: imgs => imgs
-        .reduce((closest, img) => {
-          const distance = Math.abs(img.getBoundingClientRect().top - window.innerHeight / 2)
-          return distance < closest.minDist ? { img, minDist: distance } : closest
-        }, { img: null, minDist: Number.MAX_VALUE })
-        .img,
-    }
-
-    const strategies = [...this.config.FIRST_IMAGE_STRATEGIES, "closestViewBoxImage"]
+  const getTargetImage = images => {
     for (const name of strategies) {
       const img = STRATEGIES[name]?.(images)
       if (img) return img
     }
   }
 
-  findImage = (direction = "next", condition = () => true) => {
-    const isNext = direction === "next"
-    while (true) {
-      const curImg = this.imageGetter(isNext)
-      if (condition(curImg)) return curImg
+  const init = targetImg => {
+    images = [...utils.entities.querySelectorAllInWrite("img")].filter(filter)
+    const target = (targetImg && images.includes(targetImg)) ? targetImg : getTargetImage(images)
+    idx = images.indexOf(target)
+    return infoAt(idx)
+  }
+
+  const clear = () => {
+    images = []
+    idx = -1
+  }
+
+  const step = s => {
+    const len = images.length
+    return len === 0 ? infoAt(-1) : jumpTo((idx + s + len) % len)
+  }
+
+  const jumpTo = targetIdx => {
+    idx = Math.min(Math.max(targetIdx, 0), Math.max(images.length - 1, 0))
+    return infoAt(idx)
+  }
+
+  const infoAt = idx => {
+    const img = images[idx]
+    const total = images.length
+    return {
+      img,
+      idx,
+      showIdx: total === 0 ? 0 : idx + 1,
+      src: img?.getAttribute("src") ?? "",
+      alt: img?.getAttribute("alt") ?? "",
+      total,
+      images,
     }
   }
 
-  getImageByIndex = targetIdx => {
-    const safeIdx = Math.max(targetIdx, 0)
-    return this.findImage("next", img => img.total === 0 || img.idx === Math.min(safeIdx, img.total - 1))
-  }
+  return { init, clear, step, jumpTo, infoAt }
 }
 
-class CommandDispatcher {
-  playTimer = null
+const createCommands = (view, transformer, gallery, config) => {
+  let playTimer = null
+  const withDefault = (explicit, fallback, sign = 1) => sign * (explicit ?? fallback)
 
-  constructor(view, operations, gallery) {
-    this.view = view
-    this.operations = operations
-    this.commands = {
-      rotateLeft: scale => operations.rotate(false, scale),
-      rotateRight: scale => operations.rotate(true, scale),
-      zoomOut: scale => operations.zoom(true, scale),
-      zoomIn: scale => operations.zoom(false, scale),
-      hFlip: () => operations.flip("X"),
-      vFlip: () => operations.flip("Y"),
-      incHSkew: scale => operations.skew(true, "X", scale),
-      decHSkew: scale => operations.skew(false, "X", scale),
-      incVSkew: scale => operations.skew(true, "Y", scale),
-      decVSkew: scale => operations.skew(false, "Y", scale),
-      translateLeft: scale => operations.translate(true, "X", scale),
-      translateRight: scale => operations.translate(false, "X", scale),
-      translateUp: scale => operations.translate(true, "Y", scale),
-      translateDown: scale => operations.translate(false, "Y", scale),
-      originSize: () => this.setSize(true),
-      fitScreen: () => this.setSize(false),
-      autoSize: () => this.setSize(view.isOriginSize()),
-      restore: () => {
-        view.restoreSize()
-        operations.resetState()
-      },
-      nextImage: () => this.onImageChange(gallery.findImage("next")),
-      previousImage: () => this.onImageChange(gallery.findImage("previous")),
-      firstImage: () => this.onImageChange(gallery.getImageByIndex(-1)),
-      lastImage: () => this.onImageChange(gallery.getImageByIndex(Number.MAX_VALUE)),
-      jumpToIndex: idx => this.onImageChange(gallery.getImageByIndex(idx)),
-      play: stop => this.play(stop),
-      thumbnailNav: force => view.thumbnailNav(force),
-      location: () => view.location(),
-      download: () => view.download(),
-      scroll: () => view.scrollToTarget(),
-      waterfall: () => view.waterfall(),
-      close: () => view.close(),
-      info: () => view.showInfo(),
-      dummy: () => null,
-    }
+  const commands = {
+    rotateLeft: deg => transformer.rotate(withDefault(deg, config.ROTATE_SCALE, -1)),
+    rotateRight: deg => transformer.rotate(withDefault(deg, config.ROTATE_SCALE)),
+    zoomOut: scale => transformer.zoom(withDefault(scale, config.ZOOM_SCALE, -1)),
+    zoomIn: scale => transformer.zoom(withDefault(scale, config.ZOOM_SCALE)),
+    hFlip: () => transformer.flip("X"),
+    vFlip: () => transformer.flip("Y"),
+    incHSkew: deg => transformer.skew("X", withDefault(deg, config.SKEW_SCALE)),
+    decHSkew: deg => transformer.skew("X", withDefault(deg, config.SKEW_SCALE, -1)),
+    incVSkew: deg => transformer.skew("Y", withDefault(deg, config.SKEW_SCALE)),
+    decVSkew: deg => transformer.skew("Y", withDefault(deg, config.SKEW_SCALE, -1)),
+    translateLeft: px => transformer.nudge("X", withDefault(px, config.TRANSLATE_SCALE, -1)),
+    translateRight: px => transformer.nudge("X", withDefault(px, config.TRANSLATE_SCALE)),
+    translateUp: px => transformer.nudge("Y", withDefault(px, config.TRANSLATE_SCALE, -1)),
+    translateDown: px => transformer.nudge("Y", withDefault(px, config.TRANSLATE_SCALE)),
+    originSize: () => setSize(true),
+    fitScreen: () => setSize(false),
+    autoSize: () => setSize(!view.isOriginSize()),
+    restore: () => restore(),
+    nextImage: () => switchImage(gallery.step(1)),
+    previousImage: () => switchImage(gallery.step(-1)),
+    firstImage: () => switchImage(gallery.jumpTo(0)),
+    lastImage: () => switchImage(gallery.jumpTo(Infinity)),
+    jumpTo: idx => switchImage(gallery.jumpTo(idx)),
+    play: stop => play(stop),
+    thumbnailNav: force => view.thumbnailNav(force),
+    location: () => view.location(),
+    download: () => view.download(),
+    scroll: () => view.scrollToTarget(),
+    waterfall: () => view.waterfall(),
+    close: () => view.close(),
+    info: () => view.showInfo(),
+    dummy: () => null,
   }
 
-  execute = (actionName, arg) => {
-    const handler = this.getHandler(actionName)
-    if (typeof handler === "function") handler(arg)
+  const setSize = origin => {
+    view.changeSize(origin)
+    transformer.setZoom(1)
   }
-
-  getHandler = (actionName) => this.commands[actionName]
-
-  setSize = (isOrigin) => {
-    this.view.changeSize(isOrigin)
-    this.operations.setZoom(1)
+  const restore = () => {
+    view.restoreSize()
+    transformer.reset()
   }
-
-  onImageChange = (imgInfo) => {
-    if (!imgInfo) return
-    this.view.renderImage(imgInfo)
-    this.execute("restore")
+  const switchImage = info => {
+    if (!info) return
+    view.renderImage(info)
+    restore()
   }
-
-  play = (stop = false) => {
-    if (!stop && !this.playTimer) {
-      this.playTimer = setInterval(() => this.execute("nextImage"), this.view.config.AUTO_PLAY_INTERVAL * 1000)
-      this.view.setPlayButtonState(true)
+  const play = (stop = false) => {
+    if (!stop && !playTimer) {
+      playTimer = setInterval(() => commands.nextImage(), config.AUTO_PLAY_INTERVAL * 1000)
+      view.setPlayButtonState(true)
     } else {
-      clearInterval(this.playTimer)
-      this.playTimer = null
-      this.view.setPlayButtonState(false)
+      clearInterval(playTimer)
+      playTimer = null
+      view.setPlayButtonState(false)
     }
   }
+
+  return commands
 }
 
 class ImageViewerPlugin extends BasePlugin {
-  gallery = new GalleryManager(this.utils, this.config)
-  operations = null
-  dispatcher = null
+  gallery = createGallery(this.utils, {
+    filter: this.config.SKIP_BROKEN_IMAGES ? this.utils.isImgEmbed : () => true,
+    strategies: [...this.config.FIRST_IMAGE_STRATEGIES, "closestViewBoxImage"],
+  })
+  transformer = null
+  commands = null
   opMap = Object.fromEntries(Object.entries({
     dummy: "", info: "fa fa-info-circle", thumbnailNav: "fa fa-caret-square-o-down",
     waterfall: "fa fa-list", close: "fa fa-times", download: "fa fa-download",
     scroll: "fa fa-crosshairs", play: "fa fa-play", location: "fa fa-location-arrow",
     nextImage: "fa fa-angle-right", previousImage: "fa fa-angle-left",
     firstImage: "fa fa-fast-backward", lastImage: "fa fa-fast-forward",
-    zoomOut: "fa fa fa-search-minus", zoomIn: "fa fa fa-search-plus",
+    zoomOut: "fa fa-search-minus", zoomIn: "fa fa-search-plus",
     rotateLeft: "fa fa-rotate-left", rotateRight: "fa fa-rotate-right",
     hFlip: "fa fa-arrows-h", vFlip: "fa fa-arrows-v",
     translateLeft: "fa fa-arrow-left", translateRight: "fa fa-arrow-right",
@@ -301,21 +268,27 @@ class ImageViewerPlugin extends BasePlugin {
       msg: root.querySelector(".viewer-message"),
       ops: root.querySelector(".viewer-options"),
     }
-    this.operations = new ImageOperations(this.entities.image, this.entities.mask, this.config)
-    this.dispatcher = new CommandDispatcher(this, this.operations, this.gallery)
+    this.transformer = createTransformer(this.entities.image, () => this.entities.mask.getBoundingClientRect())
+    this.commands = createCommands(this, this.transformer, this.gallery, this.config)
   }
 
   process = () => {
-    this._handleImageInteraction()
+    this._dragImage()
 
     this.utils.eventHub.on(this.utils.eventHub.eventType.toggleSettingPage, hide => hide && this.close())
 
+    if (this.config.DOUBLE_CLICK_TO_OPEN) {
+      this.utils.entities.eWrite.addEventListener("dblclick", ev => {
+        const img = ev.target.closest("img")
+        if (img && this.utils.isHidden(this.entities.viewer)) this.show(img)
+      })
+    }
     if (this.config.CLICK_MASK_TO_EXIT) {
       this.entities.mask.addEventListener("click", this.call)
     }
     this.entities.viewer.addEventListener("click", ev => {
       const act = ev.target.closest(".viewer-item")?.getAttribute("action")
-      if (act) this.dispatcher.execute(act)
+      if (act) this.commands[act]?.()
     })
     this.entities.viewer.addEventListener("wheel", ev => {
       if (this.utils.isShown(this.entities.waterfall)) return
@@ -324,11 +297,11 @@ class ImageViewerPlugin extends BasePlugin {
     }, { passive: false })
     this.entities.ops.addEventListener("click", ev => {
       const op = ev.target.closest("[data-op]")?.dataset.op
-      if (op) this.dispatcher.execute(op, op.includes("rotate") ? 90 : undefined)
+      if (op) this.commands[op]?.(op.includes("rotate") ? 90 : undefined)
     })
     this.entities.nav.addEventListener("click", ev => {
       const idx = ev.target.closest(".viewer-thumbnail")?.dataset.idx
-      if (idx) this.dispatcher.execute("jumpToIndex", parseInt(idx, 10))
+      if (idx) this.commands.jumpTo(parseInt(idx, 10))
     })
     this.entities.nav.addEventListener("wheel", ev => {
       ev.currentTarget.scrollLeft += ev.deltaY * 0.5
@@ -336,18 +309,12 @@ class ImageViewerPlugin extends BasePlugin {
     }, { passive: true })
     this.entities.waterfall.addEventListener("click", ev => {
       const idx = ev.target.closest(".viewer-waterfall-item")?.dataset.idx
-      this.dispatcher.execute("waterfall")
-      if (idx) this.dispatcher.execute("jumpToIndex", parseInt(idx, 10))
+      this.commands.waterfall()
+      if (idx) this.commands.jumpTo(parseInt(idx, 10))
     })
-    if (this.config.DOUBLE_CLICK_TO_OPEN) {
-      this.utils.entities.eWrite.addEventListener("dblclick", ev => {
-        const img = ev.target.closest("img")
-        if (img && this.utils.isHidden(this.entities.viewer)) this.show(img)
-      })
-    }
   }
 
-  _handleImageInteraction = () => {
+  _dragImage = () => {
     const raf = this.utils.getRafManager()
 
     this.entities.image.addEventListener("mousedown", ev => {
@@ -357,10 +324,8 @@ class ImageViewerPlugin extends BasePlugin {
       ev.preventDefault()
 
       let isMoved = false
-      const startX = ev.clientX
-      const startY = ev.clientY
-      const initialTx = this.operations.state.translateX
-      const initialTy = this.operations.state.translateY
+      const { clientX: startX, clientY: startY } = ev
+      const { x: initialTx, y: initialTy } = this.transformer.getTranslate()
 
       this.entities.image.classList.add("dragging")
 
@@ -368,11 +333,7 @@ class ImageViewerPlugin extends BasePlugin {
         const deltaX = ev.clientX - startX
         const deltaY = ev.clientY - startY
         if (!isMoved && Math.max(Math.abs(deltaX), Math.abs(deltaY)) > 3) isMoved = true
-        raf.schedule(() => {
-          this.operations.state.translateX = initialTx + deltaX
-          this.operations.state.translateY = initialTy + deltaY
-          this.operations.apply(false)
-        })
+        raf.schedule(() => this.transformer.setTranslate(initialTx + deltaX, initialTy + deltaY))
       }
       const onMouseUp = () => {
         document.removeEventListener("mousemove", onMouseMove)
@@ -394,7 +355,7 @@ class ImageViewerPlugin extends BasePlugin {
     else if (ev.altKey) modifiers.push("ALT")
     modifiers.push(method, "FUNCTION")
     const configKey = modifiers.join("_")
-    return (this.config[configKey] || []).map(actionName => this.dispatcher.getHandler(actionName))
+    return (this.config[configKey] || []).map(actionName => this.commands[actionName])
   }
 
   changeSize = (isOrigin = true) => {
@@ -406,7 +367,7 @@ class ImageViewerPlugin extends BasePlugin {
     if (autoSizeIcon) autoSizeIcon.className = class_
   }
 
-  isOriginSize = () => this.entities.image.style.maxWidth !== "initial"
+  isOriginSize = () => this.entities.image.style.maxWidth === "initial"
 
   restoreSize = () => {
     this.entities.image.style.maxWidth = ""
@@ -419,7 +380,7 @@ class ImageViewerPlugin extends BasePlugin {
     this._updateThumbnailActive(imgInfo.showIdx)
   }
 
-  _updateMessageBar = ({ src, alt, naturalWidth, naturalHeight, showIdx, idx, total }) => {
+  _updateMessageBar = ({ img, src, alt, showIdx, idx, total }) => {
     this.entities.image.setAttribute("src", src)
     this.entities.image.setAttribute("data-idx", idx)
 
@@ -430,7 +391,7 @@ class ImageViewerPlugin extends BasePlugin {
 
     if (indexEl) indexEl.textContent = `[ ${showIdx} / ${total} ]`
     if (titleEl) titleEl.textContent = alt
-    if (sizeEl) sizeEl.textContent = `${naturalWidth} × ${naturalHeight}`
+    if (sizeEl) sizeEl.textContent = `${img?.naturalWidth ?? 0} × ${img?.naturalHeight ?? 0}`
   }
 
   _updateToolIcons = src => {
@@ -449,10 +410,9 @@ class ImageViewerPlugin extends BasePlugin {
     }
   }
 
-  initThumbnailNav = (current = {}) => {
-    const { idx: targetIdx, all = [] } = current
-    this.entities.nav.innerHTML = all
-      .map((img, idx) => `<img class="viewer-thumbnail ${idx === targetIdx ? "select" : ""}" src="${img.src}" alt="${img.alt}" data-idx="${idx}">`)
+  initThumbnailNav = (images, idx) => {
+    this.entities.nav.innerHTML = images
+      .map((img, i) => `<img class="viewer-thumbnail ${i === idx ? "select" : ""}" src="${img.src}" alt="${img.alt}" data-idx="${i}">`)
       .join("")
   }
 
@@ -554,9 +514,9 @@ class ImageViewerPlugin extends BasePlugin {
 
   scrollToTarget = () => {
     const idx = parseInt(this.entities.image.dataset.idx, 10)
-    const image = this.gallery.getImages()[idx]
+    const { img } = this.gallery.infoAt(idx)
     this.close()
-    this.utils.scrollTo(image, { height: 30 })
+    this.utils.scrollTo(img, { height: 30 })
   }
 
   handleHotkey = (isRemove = false) => {
@@ -564,8 +524,7 @@ class ImageViewerPlugin extends BasePlugin {
       if (isRemove) {
         this.utils.hotkeyHub.unregister(item.hotkey)
       } else {
-        const handler = this.dispatcher.getHandler(item.fn) || this.utils.noop
-        this.utils.hotkeyHub.registerSingle(item.hotkey, handler)
+        this.utils.hotkeyHub.registerSingle(item.hotkey, this.commands[item.fn] || this.utils.noop)
       }
     })
   }
@@ -574,16 +533,16 @@ class ImageViewerPlugin extends BasePlugin {
     document.activeElement.blur()
     this.handleHotkey(false)
     this.utils.show(this.entities.viewer)
-    const currentInfo = this.gallery.initImageGetter(targetImg)
-    this.initThumbnailNav(currentInfo)
-    this.dispatcher.execute("nextImage")
+    const { images, idx } = this.gallery.init(targetImg)
+    this.initThumbnailNav(images, idx)
+    this.commands.jumpTo(idx)
   }
 
   close = () => {
     this.handleHotkey(true)
-    this.dispatcher.execute("play", true)
+    this.commands.play(true)
     this.utils.hide(this.entities.viewer)
-    this.gallery.imageGetter = null
+    this.gallery.clear()
   }
 }
 
