@@ -406,6 +406,7 @@ const Feature_StandardDSL = {
       Color: defineField("color", INLINE_TEXT),
       Icon: defineField("icon", INLINE_TEXT),
       Hotkey: defineField("hotkey", { ...INLINE_INPUT, idlePlaceholder: INNER, listenPlaceholder: INNER }),
+      Path: defineField("path", { ...INLINE_TEXT, pick: INNER, mustExist: INNER, relativeTo: INNER }),
       ModifierKey: defineField("modifierKey", INLINE_INPUT),
       Range: defineField("range", INLINE_NUM),
       Number: defineField("number", { ...INLINE_NUM, ...PLACEHOLDER, liveCommit: INNER }),

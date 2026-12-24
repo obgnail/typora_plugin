@@ -2614,6 +2614,82 @@ describe("FastForm Controls - Array Interactions", () => {
   })
 })
 
+describe("FastForm Controls - Path", () => {
+  const BASE = require("path").resolve("/plugin/dir")
+  const renderPath = (field, data, controlOptions) => ff.render({
+    schema: [{ fields: [{ type: "path", ...field }] }],
+    data,
+    controlOptions: { path: { baseDirs: { $pluginDir: () => BASE }, ...controlOptions } },
+  })
+
+  beforeEach(() => ff.clear())
+
+  it("should display the raw stored value", async () => {
+    renderPath({ key: "p", relativeTo: "$pluginDir" }, { p: "a/b.js" })
+    await flushMicrotasks()
+    const input = ff.form.querySelector(`[data-control="p"] .path-input`)
+    assert.strictEqual(input.value, "a/b.js")
+  })
+
+  it("should reject absolute values in relative mode", () => {
+    const events = []
+    ff.addEventListener("form-crud", (ev) => events.push(ev))
+    renderPath({ key: "p", relativeTo: "$pluginDir" }, {})
+    assert.strictEqual(ff.validateAndCommit("p", "/etc/passwd"), false)
+    assert.strictEqual(events.length, 0)
+  })
+
+  it("should reject relative values in absolute mode", () => {
+    renderPath({ key: "p" }, {})
+    assert.strictEqual(ff.validateAndCommit("p", "a/b.js"), false)
+  })
+
+  it("should reject '..' escapes but not false-positive on '..foo'", () => {
+    renderPath({ key: "p", relativeTo: "$pluginDir", mustExist: false }, {})
+    assert.strictEqual(ff.validateAndCommit("p", "../escape.js"), false)
+    assert.strictEqual(ff.validateAndCommit("p", "..foo/ok.js"), true)
+  })
+
+  it("should fail closed when the $symbol is not bound", () => {
+    ff.render({
+      schema: [{ fields: [{ type: "path", key: "p", relativeTo: "$missing" }] }],
+      data: {},
+    })
+    assert.strictEqual(ff.validateAndCommit("p", "a/b.js"), false)
+  })
+
+  it("should relativize the browsed path against the base dir", async () => {
+    renderPath(
+      { key: "p", relativeTo: "$pluginDir", mustExist: false },
+      {},
+      { browse: async () => require("path").join(BASE, "sub", "x.js") },
+    )
+    await flushMicrotasks()
+    ff.form.querySelector(`[data-control="p"] .path-btn`).click()
+    await flushMicrotasks()
+    assert.strictEqual(ff.getData("p"), require("path").join("sub", "x.js"))
+  })
+
+  it("should reject a browsed path that does not exist when mustExist", async () => {
+    renderPath(
+      { key: "p", relativeTo: "$pluginDir" },
+      {},
+      { browse: async () => require("path").join(BASE, "ghost.js") },
+    )
+    await flushMicrotasks()
+    ff.form.querySelector(`[data-control="p"] .path-btn`).click()
+    await flushMicrotasks()
+    assert.strictEqual(ff.getData("p"), undefined)
+  })
+
+  it("should enforce mustExist by default and allow opt-out", () => {
+    renderPath({ key: "p" }, {})
+    assert.strictEqual(ff.validateAndCommit("p", "/definitely/not/exist.xyz"), false)
+    renderPath({ key: "p", mustExist: false }, {})
+    assert.strictEqual(ff.validateAndCommit("p", "/definitely/not/exist.xyz"), true)
+  })
+})
+
 describe("FastForm Controls - Object Formats", () => {
   beforeEach(() => ff.clear())
 

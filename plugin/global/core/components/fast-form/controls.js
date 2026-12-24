@@ -498,6 +498,123 @@ const Control_Hotkey = {
   },
 }
 
+const Control_Path = {
+  controlOptions: {
+    pick: "file",  // file | directory
+    mustExist: true,
+    relativeTo: undefined,  // "$name" (resolved via baseDirs) or a literal absolute path; absent = absolute-path semantics
+    baseDirs: undefined,  // { "$name": string | () => string }; function values can only come from form-level options
+    browse: utils.pickPath,  // injectable; function values can only come from form-level options
+  },
+  setup: ({ field, form }) => {
+    const options = form.getControlOptions(field)
+    Control_Path._assertRelativeTo(options.relativeTo)
+    const sem = Control_Path._semantics(options)
+    registerRules({ field, form }, { $self: [ctx => sem.checkShape(ctx.value), ctx => sem.checkExistence(ctx.value)] })
+  },
+  create: ({ field }) => {
+    const { key, placeholder } = getCommonHTMLAttrs(field)
+    const input = `<input class="path-input" type="text" ${key} ${placeholder}>`
+    const btn = `<div class="path-btn"><i class="fa fa-folder-open"></i></div>`
+    return `<div class="path-wrap"><div class="path-box">${input}${btn}</div><div class="path-resolved" hidden></div></div>`
+  },
+  update: ({ element, field, value, controlOptions }) => {
+    updateInputState(element.querySelector(".path-input"), field, value || "")
+    element.querySelector(".path-btn").classList.toggle("disabled", !!(field.disabled || field.readonly))
+    Control_Path._refreshHint(element, value, Control_Path._semantics(controlOptions))
+  },
+  bindEvents: ({ form }) => {
+    form.onEvent("change", ".path-input", function () {
+      form.validateAndCommit(this.dataset.key, this.value)
+    }).onEvent("input", ".path-input", function () {
+      const op = form.getControlOptionsFromKey(this.dataset.key)
+      Control_Path._refreshHint(this.closest(".path-wrap"), this.value, Control_Path._semantics(op))
+    }).onEvent("click", ".path-btn", async function () {
+      if (this.classList.contains("disabled")) return
+      const key = this.previousElementSibling.dataset.key
+      const op = form.getControlOptionsFromKey(key)
+      const sem = Control_Path._semantics(op)
+      try {
+        const picked = await op.browse({ directory: op.pick === "directory", defaultPath: sem.absolutize(form.getData(key)) ?? sem.base() })
+        if (picked == null) return
+        form.reactiveCommit(key, sem.relativize(picked))
+      } catch (err) {
+        utils.notification.show(err.message, "error")
+      }
+    })
+  },
+  _assertRelativeTo: (relativeTo) => {
+    const valid = relativeTo == null || relativeTo.startsWith("$") || utils.Package.Path.isAbsolute(relativeTo)
+    if (!valid) console.warn(`[fast-form] path.relativeTo must be "$name" or an absolute path, got "${relativeTo}"`)
+  },
+  _refreshHint: (wrap, v, sem) => {
+    const hint = wrap?.querySelector(".path-resolved")
+    if (!hint) return
+    const abs = sem.absolutize(v)
+    const show = abs != null && sem.relativeTo != null && !utils.Package.Path.isAbsolute(v)
+    hint.hidden = !show
+    hint.textContent = show ? abs : ""
+  },
+  _semantics: ({ relativeTo, baseDirs, mustExist }) => {
+    const Path = utils.Package.Path
+
+    const base = () => {
+      if (relativeTo == null) return
+      if (!relativeTo.startsWith("$")) return relativeTo
+      try {
+        const b = baseDirs?.[relativeTo]
+        return typeof b === "function" ? b() : b
+      } catch {
+      }
+    }
+
+    const absolutize = (v) => {
+      if (typeof v !== "string" || v === "") return
+      if (relativeTo == null) return v
+      const b = base()
+      return b == null ? undefined : Path.resolve(b, v)
+    }
+
+    const relativize = (abs) => {
+      if (relativeTo == null) return abs
+      const b = base()
+      return b == null ? abs : Path.relative(b, abs)
+    }
+
+    const checkShape = (v) => {
+      if (typeof v !== "string" || v === "") return
+      const isAbs = Path.isAbsolute(v)
+      if (relativeTo == null) {
+        return isAbs ? undefined : new Error(i18n.t("global", "error.pathNotAbsolute"))
+      }
+      if (isAbs) {
+        return new Error(i18n.t("global", "error.pathNotRelative"))
+      }
+      const b = base()
+      if (b == null) {
+        return new Error(i18n.t("global", "error.baseDirNotFound", { name: relativeTo }))
+      }
+      const rel = Path.relative(b, Path.resolve(b, v))
+      if (rel === ".." || rel.startsWith(".." + Path.sep) || Path.isAbsolute(rel)) {
+        return new Error(i18n.t("global", "error.pathEscapesBase"))
+      }
+    }
+
+    const checkExistence = (v) => {
+      if (!mustExist || checkShape(v)) return
+      const abs = absolutize(v)
+      if (abs == null) return
+      try {
+        utils.Package.FsExtra.accessSync(abs)
+      } catch {
+        return new Error(i18n.t("global", "error.pathNotExist"))
+      }
+    }
+
+    return { relativeTo, base, absolutize, relativize, checkShape, checkExistence }
+  },
+}
+
 const Control_Textarea = {
   controlOptions: {
     rows: 3,
@@ -1969,9 +2086,9 @@ module.exports = {
   Control_Switch, Control_Text, Control_Password, Control_Color,
   Control_Number, Control_Unit, Control_Icon, Control_Range,
   Control_Action, Control_Static, Control_Custom, Control_Hint,
-  Control_Divider, Control_Hotkey, Control_Textarea, Control_CodeEditor,
-  Control_Object, Control_Array, Control_Select, Control_Segment,
-  Control_ModifierKey, Control_Radio, Control_Checkbox, Control_ToggleSort,
-  Control_Transfer, Control_Dict, Control_Palette, Control_Table,
-  Control_Composite, Control_Tabs,
+  Control_Divider, Control_Hotkey, Control_Path, Control_Textarea,
+  Control_CodeEditor, Control_Object, Control_Array, Control_Select,
+  Control_Segment, Control_ModifierKey, Control_Radio, Control_Checkbox,
+  Control_ToggleSort, Control_Transfer, Control_Dict, Control_Palette,
+  Control_Table, Control_Composite, Control_Tabs,
 }

@@ -523,6 +523,7 @@ mark.feature-highlight {
 .control[data-type="password"] > .control-right,
 .control[data-type="number"] > .control-right,
 .control[data-type="hotkey"] > .control-right,
+.control[data-type="path"] > .control-right,
 .control[data-type="color"] > .control-right,
 .control[data-type="unit"] > .control-right,
 .control[data-type="icon"] > .control-right,
@@ -540,6 +541,7 @@ input[type="password"],
 textarea,
 .unit-wrap,
 .icon-wrap,
+.path-box,
 .color-wrap,
 .code-editor-wrap,
 .dict-input,
@@ -601,6 +603,7 @@ input[type="password"]:focus,
 textarea:focus,
 .unit-wrap:focus-within,
 .icon-wrap:focus-within,
+.path-box:focus-within,
 .color-wrap:focus-within,
 .code-editor-wrap:focus-within,
 .dict-input:focus,
@@ -622,6 +625,7 @@ textarea:hover,
 /* Eliminate internal borders for wrapper inputs */
 .unit-wrap .unit-input,
 .icon-wrap .icon-input,
+.path-box .path-input,
 .color-text-input {
   border: none !important;
   box-shadow: none !important;
@@ -966,6 +970,42 @@ textarea:hover,
   border-bottom-right-radius: calc(var(--ff-radius-base) - 1px);
   background-color: var(--ff-bg-surface-sunken);
   border-left: var(--ff-border-width) var(--ff-border-style) var(--ff-border-base);
+}
+
+/* Path */
+.path-wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.path-box {
+  align-items: center;
+}
+
+.path-btn {
+  display: flex;
+  align-items: center;
+  padding-right: var(--ff-input-padding-x);
+  color: var(--ff-text-secondary);
+  cursor: pointer;
+}
+
+.path-btn:hover {
+  color: var(--ff-text-primary);
+}
+
+.path-btn.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.path-resolved {
+  padding: 4px var(--ff-input-padding-x) 0;
+  font-size: var(--ff-font-size-xs);
+  color: var(--ff-text-tertiary);
+  word-break: break-all;
 }
 
 /* Range */

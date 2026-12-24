@@ -31,11 +31,11 @@ const {
   Control_Switch, Control_Text, Control_Password, Control_Color,
   Control_Number, Control_Unit, Control_Icon, Control_Range,
   Control_Action, Control_Static, Control_Custom, Control_Hint,
-  Control_Divider, Control_Hotkey, Control_Textarea, Control_CodeEditor,
-  Control_Object, Control_Array, Control_Select, Control_Segment,
-  Control_ModifierKey, Control_Radio, Control_Checkbox, Control_ToggleSort,
-  Control_Transfer, Control_Dict, Control_Palette, Control_Table,
-  Control_Composite, Control_Tabs,
+  Control_Divider, Control_Hotkey, Control_Path, Control_Textarea,
+  Control_CodeEditor, Control_Object, Control_Array, Control_Select,
+  Control_Segment, Control_ModifierKey, Control_Radio, Control_Checkbox,
+  Control_ToggleSort, Control_Transfer, Control_Dict, Control_Palette,
+  Control_Table, Control_Composite, Control_Tabs,
 } = require("./controls")
 
 // --- Layouts ---
@@ -88,6 +88,7 @@ FastForm.registerControl("custom", Control_Custom)
 FastForm.registerControl("hint", Control_Hint)
 FastForm.registerControl("divider", Control_Divider)
 FastForm.registerControl("hotkey", Control_Hotkey)
+FastForm.registerControl("path", Control_Path)
 FastForm.registerControl("textarea", Control_Textarea)
 FastForm.registerControl("code", Control_CodeEditor)
 FastForm.registerControl("object", Control_Object)

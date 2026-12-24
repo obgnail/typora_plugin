@@ -883,6 +883,12 @@ class utils {
     return JSBridge.invoke("dialog.showMessageBox", op)
   }
 
+  static pickPath = async ({ directory = false, title, defaultPath, filters } = {}) => {
+    const properties = [directory ? "openDirectory" : "openFile"]
+    const { canceled, filePaths } = await JSBridge.invoke("dialog.showOpenDialog", { title, defaultPath, filters, properties })
+    return (canceled || !filePaths?.length) ? undefined : filePaths[0]
+  }
+
   static createMarkdownIt = () => {
     const { footnote, mark, tasklist, alert, katex, frontMatter, sub, sup, ins } = require("../lib/markdown-it-plugins")
     return require("../lib/markdown-it")({ html: true })
