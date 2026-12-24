@@ -1486,6 +1486,7 @@
     "$option.THUMBNAIL_OBJECT_FIT.scale-down": "Scale Down",
     "$label.AUTO_PLAY_INTERVAL": "Carousel Interval",
     "$label.CLICK_MASK_TO_EXIT": "Click Background to Exit",
+    "$label.DOUBLE_CLICK_TO_OPEN": "Double-click Image to Open Viewer",
     "$label.MOUSEDOWN_FUNCTION.0": "LClick",
     "$label.MOUSEDOWN_FUNCTION.1": "MClick",
     "$label.MOUSEDOWN_FUNCTION.2": "RClick",

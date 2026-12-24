@@ -1470,6 +1470,9 @@ HOTKEY = ""
 # Click the dark background mask to exit the viewer
 CLICK_MASK_TO_EXIT = true
 
+# Double-click an image in the editor to open the viewer, starting from that image
+DOUBLE_CLICK_TO_OPEN = false
+
 # Exclude broken/unloaded images from the gallery
 SKIP_BROKEN_IMAGES = true
 

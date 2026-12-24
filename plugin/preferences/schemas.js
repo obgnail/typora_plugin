@@ -1506,6 +1506,7 @@ const schema_image_viewer = () => [
   ),
   Group("mouseEvent",
     Switch("CLICK_MASK_TO_EXIT"),
+    Switch("DOUBLE_CLICK_TO_OPEN"),
     Select("MOUSEDOWN_FUNCTION.0").Options(OPTS.imageViewerTools).OptionScope("operations"),
     Select("MOUSEDOWN_FUNCTION.1").Options(OPTS.imageViewerTools).OptionScope("operations"),
     Select("MOUSEDOWN_FUNCTION.2").Options(OPTS.imageViewerTools).OptionScope("operations"),

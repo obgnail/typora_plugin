@@ -1486,6 +1486,7 @@
     "$option.THUMBNAIL_OBJECT_FIT.scale-down": "等比例縮放，小於容器時不放大",
     "$label.AUTO_PLAY_INTERVAL": "輪播停留時間",
     "$label.CLICK_MASK_TO_EXIT": "點擊空白處退出",
+    "$label.DOUBLE_CLICK_TO_OPEN": "雙擊圖片打開檢視器",
     "$label.MOUSEDOWN_FUNCTION.0": "LClick",
     "$label.MOUSEDOWN_FUNCTION.1": "MClick",
     "$label.MOUSEDOWN_FUNCTION.2": "RClick",

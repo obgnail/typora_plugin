@@ -81,14 +81,14 @@ class GalleryManager {
     return this.config.SKIP_BROKEN_IMAGES ? images.filter(this.utils.isImgEmbed) : images
   }
 
-  initImageGetter = () => {
+  initImageGetter = (targetImg) => {
     if (this.imageGetter) return
 
     const images = this.getImages()
     this.imageGetter = this.createImageIterator(images)
     if (images.length === 0) return
 
-    const target = this.getTargetImage(images)
+    const target = (targetImg && images.includes(targetImg)) ? targetImg : this.getTargetImage(images)
     if (!target) return
 
     while (true) {
@@ -300,7 +300,6 @@ class ImageViewerPlugin extends BasePlugin {
       image: root.querySelector(".viewer-image"),
       msg: root.querySelector(".viewer-message"),
       ops: root.querySelector(".viewer-options"),
-      close: root.querySelector(".viewer-close"),
     }
     this.operations = new ImageOperations(this.entities.image, this.entities.mask, this.config)
     this.dispatcher = new CommandDispatcher(this, this.operations, this.gallery)
@@ -340,6 +339,12 @@ class ImageViewerPlugin extends BasePlugin {
       this.dispatcher.execute("waterfall")
       if (idx) this.dispatcher.execute("jumpToIndex", parseInt(idx, 10))
     })
+    if (this.config.DOUBLE_CLICK_TO_OPEN) {
+      this.utils.entities.eWrite.addEventListener("dblclick", ev => {
+        const img = ev.target.closest("img")
+        if (img && this.utils.isHidden(this.entities.viewer)) this.show(img)
+      })
+    }
   }
 
   _handleImageInteraction = () => {
@@ -565,11 +570,11 @@ class ImageViewerPlugin extends BasePlugin {
     })
   }
 
-  show = () => {
+  show = (targetImg) => {
     document.activeElement.blur()
     this.handleHotkey(false)
     this.utils.show(this.entities.viewer)
-    const currentInfo = this.gallery.initImageGetter()
+    const currentInfo = this.gallery.initImageGetter(targetImg)
     this.initThumbnailNav(currentInfo)
     this.dispatcher.execute("nextImage")
   }
