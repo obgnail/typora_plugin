@@ -1328,7 +1328,8 @@
     "$tooltip.downloadWaveDromSkins": "Download Custom Skins"
   },
   "function_plot": {
-    "pluginName": "Function Plot"
+    "pluginName": "Function Plot",
+    "$label.SHOW_LEGEND": "Show Legend"
   },
   "abc": {
     "pluginName": "ABC",

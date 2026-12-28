@@ -1328,7 +1328,8 @@
     "$tooltip.downloadWaveDromSkins": "下載皮膚檔案"
   },
   "function_plot": {
-    "pluginName": "Function Plot"
+    "pluginName": "Function Plot",
+    "$label.SHOW_LEGEND": "顯示圖例"
   },
   "abc": {
     "pluginName": "ABC",

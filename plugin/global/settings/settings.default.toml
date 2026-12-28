@@ -3291,6 +3291,16 @@ LANGUAGE = "function-plot"
 # Prevents accidental mouse touches on the rendered panel
 INTERACTIVE_MODE = true
 
+# ----------- [ Chart Display ] -----------
+# Whether to show the top-right legend by default; overridable per block via @legend
+SHOW_LEGEND = true
+
+# Default diagram alignment; overridable per block via @align
+#   left
+#   center
+#   right
+CHART_ALIGN = "center"
+
 # Default chart container height; overridable per block via @height
 DEFAULT_FENCE_HEIGHT = "100%"
 
@@ -3300,6 +3310,14 @@ DEFAULT_FENCE_BACKGROUND_COLOR = "transparent"
 # ----------- [ Template ] -----------
 # Content inserted when creating a function-plot block
 TEMPLATE = """
+// ==BlockCodeConfig==
+// @legend           false
+// @align            center
+// @width            auto
+// @height           auto
+// @backgroundColor  transparent
+// ==/BlockCodeConfig==
+
 // Examples: https://mauriciopoppe.github.io/function-plot/
 // NOTE:     Code within this block will be evaluated. Exercise caution
 
@@ -3525,6 +3543,12 @@ LANGUAGE = "plantuml"
 INTERACTIVE_MODE = true
 
 # ----------- [ Chart Display ] -----------
+# Default diagram alignment; overridable per block via @align
+#   left
+#   center
+#   right
+CHART_ALIGN = "center"
+
 # Default diagram container height; "auto" adapts to content
 DEFAULT_FENCE_HEIGHT = "auto"
 
@@ -3534,6 +3558,13 @@ DEFAULT_FENCE_BACKGROUND_COLOR = "transparent"
 # ----------- [ Template ] -----------
 # Content inserted when creating a PlantUML block
 TEMPLATE = """
+// ==BlockCodeConfig==
+// @align            center
+// @width            auto
+// @height           auto
+// @backgroundColor  transparent
+// ==/BlockCodeConfig==
+
 @startuml
 Alice -> Bob : start checking weather
 loop

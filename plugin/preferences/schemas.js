@@ -28,7 +28,7 @@ const OPTS = {
 let Group, When
 let Switch, Text, Password, Color, Integer, Float, Icon, Range, Action, Static,
   Hint, Divider, Hotkey, Path, ModifierKey, Textarea, Code, Select, Segment, Radio,
-  Checkbox, Transfer, ToggleSort, Dict, Palette, Table, Object_, Array_
+  Checkbox, Transfer, ToggleSort, Dict, Palette, Table, URL_, Object_, Array_
 
 let DEPS, FRAG
 
@@ -64,7 +64,7 @@ const initDSL = (dsl) => {
   ;({
     Switch, Text, Password, Color, Integer, Float, Icon, Range, Action, Static,
     Hint, Divider, Hotkey, Path, ModifierKey, Textarea, Code, Select, Segment, Radio,
-    Checkbox, Transfer, ToggleSort, Dict, Palette, Table, Object: Object_, Array: Array_,
+    Checkbox, Transfer, ToggleSort, Dict, Palette, Table, URL: URL_, Object: Object_, Array: Array_,
   } = enhancedControls)
 
   const { preset, presetFor } = dsl.Extend
@@ -98,9 +98,15 @@ const initDSL = (dsl) => {
       Text("LANGUAGE").Protect(),
       Switch("INTERACTIVE_MODE"),
     ),
-    ChartStyle: () => Group("diagramStyle",
+    ChartDisplay: () => Group("diagramStyle",
       Text("DEFAULT_FENCE_HEIGHT"),
       Text("DEFAULT_FENCE_BACKGROUND_COLOR"),
+    ),
+    AlignableChartDisplay: (...fields) => Group("diagramStyle",
+      Segment("CHART_ALIGN").Options(["left", "center", "right"]),
+      Text("DEFAULT_FENCE_HEIGHT"),
+      Text("DEFAULT_FENCE_BACKGROUND_COLOR"),
+      ...fields,
     ),
     Template: () => Code("TEMPLATE"),
   }
@@ -1207,7 +1213,7 @@ const schema_updater = () => [
   FRAG.Base(true),
   Group(
     Integer("NETWORK_REQUEST_TIMEOUT").Unit(UNITS.millisecond).Min(30000),
-    Text("PROXY"),
+    URL_("PROXY"),
   ),
   Group("autoUpdate",
     Switch("AUTO_UPDATE"),
@@ -1293,7 +1299,7 @@ const schema_timeline = () => [
 const schema_echarts = () => [
   FRAG.Base(true),
   FRAG.LangMode(),
-  FRAG.ChartStyle(),
+  FRAG.ChartDisplay(),
   Group("advanced",
     Segment("LOCALE").Options(["en", "zh"]),
     Segment("THEME").Options(["light", "dark"]),
@@ -1310,11 +1316,11 @@ const schema_echarts = () => [
 const schema_vega_lite = () => [
   FRAG.Base(true),
   FRAG.LangMode(),
-  FRAG.ChartStyle(),
+  FRAG.ChartDisplay(),
   Group("resourceUri",
-    Text("RESOURCE_URI.vega"),
-    Text("RESOURCE_URI.vega_lite"),
-    Text("RESOURCE_URI.vega_embed"),
+    URL_("RESOURCE_URI.vega"),
+    URL_("RESOURCE_URI.vega_lite"),
+    URL_("RESOURCE_URI.vega_embed"),
   ).Tooltip("resourceUri"),
   Group("advanced",
     Select("THEME").Options(["excel", "ggplot2", "quartz", "vox", "fivethirtyeight", "dark"]),
@@ -1327,11 +1333,7 @@ const schema_vega_lite = () => [
 const schema_chart = () => [
   FRAG.Base(true),
   FRAG.LangMode(),
-  Group("diagramStyle",
-    Segment("CHART_ALIGN").Options(["left", "center", "right"]),
-    Text("DEFAULT_FENCE_HEIGHT"),
-    Text("DEFAULT_FENCE_BACKGROUND_COLOR"),
-  ),
+  FRAG.AlignableChartDisplay(),
   FRAG.Template(),
   FRAG.SettingHandler(),
 ]
@@ -1339,13 +1341,9 @@ const schema_chart = () => [
 const schema_graphviz = () => [
   FRAG.Base(true),
   FRAG.LangMode(),
-  Group("diagramStyle",
-    Segment("CHART_ALIGN").Options(["left", "center", "right"]),
-    Text("DEFAULT_FENCE_HEIGHT"),
-    Text("DEFAULT_FENCE_BACKGROUND_COLOR"),
-  ),
+  FRAG.AlignableChartDisplay(),
   Group("advanced",
-    Text("RESOURCE_URI"),
+    URL_("RESOURCE_URI"),
   ),
   FRAG.Template(),
   FRAG.SettingHandler(),
@@ -1358,10 +1356,7 @@ const schema_wavedrom = () => [
     Switch("INTERACTIVE_MODE"),
     Switch("SAFE_MODE"),
   ),
-  Group("diagramStyle",
-    Segment("CHART_ALIGN").Options(["left", "center", "right"]),
-    Text("DEFAULT_FENCE_HEIGHT"),
-    Text("DEFAULT_FENCE_BACKGROUND_COLOR"),
+  FRAG.AlignableChartDisplay(
     Path("SKIN_FOLDER").RelativeTo("$pluginDir").Pick("directory").ActionTooltip("downloadWaveDromSkins", "fa fa-download"),
   ),
   FRAG.Template(),
@@ -1371,7 +1366,9 @@ const schema_wavedrom = () => [
 const schema_function_plot = () => [
   FRAG.Base(true),
   FRAG.LangMode(),
-  FRAG.ChartStyle(),
+  FRAG.AlignableChartDisplay(
+    Switch("SHOW_LEGEND"),
+  ),
   FRAG.Template(),
   FRAG.SettingHandler(),
 ]
@@ -1379,7 +1376,7 @@ const schema_function_plot = () => [
 const schema_abc = () => [
   FRAG.Base(true),
   FRAG.LangMode(),
-  FRAG.ChartStyle(),
+  FRAG.ChartDisplay(),
   Dict("RENDER_OPTIONS").ActionTooltip("viewAbcRenderOptionsDocs"),
   FRAG.Template(),
   FRAG.SettingHandler(),
@@ -1388,10 +1385,10 @@ const schema_abc = () => [
 const schema_drawIO = () => [
   FRAG.Base(true),
   FRAG.LangMode(),
-  FRAG.ChartStyle(),
+  FRAG.ChartDisplay(),
   Group("advanced",
-    Text("RESOURCE_URI"),
-    Text("PROXY"),
+    URL_("RESOURCE_URI"),
+    URL_("PROXY"),
     Integer("SERVER_TIMEOUT").Unit(UNITS.millisecond).Min(1000),
     Integer("CACHED_URL_COUNT").Min(1),
   ),
@@ -1402,9 +1399,9 @@ const schema_drawIO = () => [
 const schema_infographic = () => [
   FRAG.Base(true),
   FRAG.LangMode(),
-  FRAG.ChartStyle(),
+  FRAG.ChartDisplay(),
   Group("advanced",
-    Text("RESOURCE_URI"),
+    URL_("RESOURCE_URI"),
   ),
   FRAG.Template(),
   FRAG.SettingHandler(),
@@ -1413,14 +1410,14 @@ const schema_infographic = () => [
 const schema_plantUML = () => [
   FRAG.Base(true),
   Group(
-    Text("SERVER_URL").ActionTooltip("installPlantUMLServer", "fa fa-flask").ActionTooltip("testPlantUMLServer", "fa fa-check-square-o"),
+    URL_("SERVER_URL").ActionTooltip("installPlantUMLServer", "fa fa-flask").ActionTooltip("testPlantUMLServer", "fa fa-check-square-o"),
     Integer("SERVER_TIMEOUT").Unit(UNITS.millisecond).Min(1000),
-    Text("PROXY"),
+    URL_("PROXY"),
     Integer("CACHED_URL_COUNT").Min(1),
     Segment("OUTPUT_FORMAT").Options(["svg", "png", "txt"]),
   ),
   FRAG.LangMode(),
-  FRAG.ChartStyle(),
+  FRAG.AlignableChartDisplay(),
   FRAG.Template(),
   FRAG.SettingHandler(),
 ]
@@ -1445,7 +1442,7 @@ const schema_callouts = () => [
   Group("fontFamily",
     Text("FONT_FAMILY"),
     Switch("USE_NETWORK_ICON_WHEN_EXPORTING").Tooltip("missingFont"),
-    Text("NETWORK_ICON_URL").ShowIf(When.true("USE_NETWORK_ICON_WHEN_EXPORTING")),
+    URL_("NETWORK_ICON_URL").ShowIf(When.true("USE_NETWORK_ICON_WHEN_EXPORTING")),
   ),
   Group("defaultOptions",
     Color("DEFAULT_BACKGROUND_COLOR"),

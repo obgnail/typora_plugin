@@ -1328,7 +1328,8 @@
     "$tooltip.downloadWaveDromSkins": "下载皮肤文件"
   },
   "function_plot": {
-    "pluginName": "Function Plot"
+    "pluginName": "Function Plot",
+    "$label.SHOW_LEGEND": "显示图例"
   },
   "abc": {
     "pluginName": "ABC",

@@ -12,15 +12,19 @@ class FunctionPlotPlugin extends BasePlugin {
       mappingLang: "javascript",
       destroyWhenUpdate: false,
       interactiveMode: this.config.INTERACTIVE_MODE,
-      metaConfigSchema: parser.helpers.styleMetaConfigSchema.wrapDefaultStyle({
-        height: this.config.DEFAULT_FENCE_HEIGHT,
-        backgroundColor: this.config.DEFAULT_FENCE_BACKGROUND_COLOR,
-      }),
+      metaConfigSchema: {
+        ...parser.helpers.styleMetaConfigSchema.wrapDefaultStyle({
+          height: this.config.DEFAULT_FENCE_HEIGHT,
+          backgroundColor: this.config.DEFAULT_FENCE_BACKGROUND_COLOR,
+        }),
+        align: { type: "string", enum: ["left", "center", "right"], valueAliases: { l: "left", c: "center", r: "right" }, default: this.config.CHART_ALIGN },
+        legend: { type: "boolean", default: this.config.SHOW_LEGEND },
+      },
       checkSelector: ".plugin-function-plot-content",
       wrapElement: `<div class="plugin-function-plot-content"></div>`,
       lazyLoadFunc: this.lazyLoad,
       beforeRenderFunc: null,
-      renderStyleGetter: parser.helpers.renderStyle.base,
+      renderStyleGetter: parser.helpers.renderStyle.wrapMeta(meta => ({ display: "flex", justifyContent: meta.align })),
       createFunc: this.create,
       updateFunc: this.update,
       destroyFunc: this.destroy,
@@ -33,12 +37,15 @@ class FunctionPlotPlugin extends BasePlugin {
 
   create = ($wrap, content, meta) => {
     const options = this._toOptions(content)
-    return this.driver().create($wrap[0], options)
+    const instance = this.driver().create($wrap[0], options)
+    this._applyLegend($wrap, meta)
+    return instance
   }
 
-  update = ($wrap, content, instance) => {
+  update = ($wrap, content, instance, meta) => {
     const options = this._toOptions(content)
     instance.update(options)
+    this._applyLegend($wrap, meta)
   }
 
   _toOptions = (content) => {
@@ -46,6 +53,8 @@ class FunctionPlotPlugin extends BasePlugin {
     eval(content)
     return options
   }
+
+  _applyLegend = ($wrap, meta) => this.utils.toggleInvisible($wrap[0].querySelector(".top-right-legend"), meta.legend === false)
 
   destroy = instance => instance.destroy()
 

@@ -9,18 +9,21 @@ class PlantUMLPlugin extends BasePlugin {
     const parser = this.utils.thirdPartyDiagramParser
     parser.register({
       lang: this.config.LANGUAGE,
-      mappingLang: null,
+      mappingLang: "javascript",
       destroyWhenUpdate: false,
       interactiveMode: this.config.INTERACTIVE_MODE,
-      metaConfigSchema: null,
+      metaConfigSchema: {
+        ...parser.helpers.styleMetaConfigSchema.wrapDefaultStyle({
+          height: this.config.DEFAULT_FENCE_HEIGHT,
+          backgroundColor: this.config.DEFAULT_FENCE_BACKGROUND_COLOR,
+        }),
+        align: { type: "string", enum: ["left", "center", "right"], valueAliases: { l: "left", c: "center", r: "right" }, default: this.config.CHART_ALIGN },
+      },
       checkSelector: ".plugin-plantuml-content",
       wrapElement: `<div class="plugin-plantuml-content"></div>`,
       lazyLoadFunc: this.lazyLoad,
       beforeRenderFunc: null,
-      renderStyleGetter: parser.helpers.renderStyle.wrapDefault({
-        height: this.config.DEFAULT_FENCE_HEIGHT,
-        backgroundColor: this.config.DEFAULT_FENCE_BACKGROUND_COLOR,
-      }),
+      renderStyleGetter: parser.helpers.renderStyle.wrapMeta(meta => ({ display: "flex", justifyContent: meta.align })),
       createFunc: this.create,
       updateFunc: null,
       destroyFunc: null,

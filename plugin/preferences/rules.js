@@ -11,7 +11,6 @@ const maxItems = (max) => ({ name: "maxItems", args: max })
 const minLength = (min) => ({ name: "minLength", args: min })
 const maxLength = (max) => ({ name: "maxLength", args: max })
 
-const url = "url"
 const regex = "regex"
 const path = "path"
 const required = "required"
@@ -208,7 +207,6 @@ module.exports = {
   updater: {
     UPDATE_LOOP_INTERVAL: notZero,
     START_UPDATE_INTERVAL: notZero,
-    PROXY: url,
   },
   kanban: {
     KANBAN_TASK_DESC_MAX_HEIGHT: notZero,
@@ -236,9 +234,9 @@ module.exports = {
   chart: chartStyles,
   vega_lite: {
     ...chartStyles,
-    "RESOURCE_URI.vega": [required, url],
-    "RESOURCE_URI.vega_lite": [required, url],
-    "RESOURCE_URI.vega_embed": [required, url],
+    "RESOURCE_URI.vega": required,
+    "RESOURCE_URI.vega_lite": required,
+    "RESOURCE_URI.vega_embed": required,
   },
   wavedrom: {
     ...chartStyles,
@@ -248,28 +246,26 @@ module.exports = {
   abc: chartStyles,
   drawIO: {
     ...chartStyles,
-    RESOURCE_URI: [required, url],
-    PROXY: url,
+    RESOURCE_URI: required,
   },
   infographic: {
     ...chartStyles,
-    RESOURCE_URI: [required, url],
+    RESOURCE_URI: required,
   },
   graphviz: {
     ...chartStyles,
-    RESOURCE_URI: [required, url],
+    RESOURCE_URI: required,
   },
   plantUML: {
     ...chartStyles,
-    SERVER_URL: [required, url],
-    PROXY: url,
+    SERVER_URL: required,
   },
   marp: {
     TEMPLATE: required,
   },
   callouts: {
     FONT_FAMILY: required,
-    NETWORK_ICON_URL: [required, url],
+    NETWORK_ICON_URL: required,
     CALLOUTS: row({
       type: [required, variable],
       icon: required,
