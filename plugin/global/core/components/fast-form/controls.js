@@ -498,6 +498,45 @@ const Control_Hotkey = {
   },
 }
 
+const Control_URL = {
+  setup: ({ field, form }) => {
+    const url = form.constructor.validator.get("url")
+    registerRules({ field, form }, { $self: [url] })
+  },
+  create: ({ field }) => {
+    const { key, placeholder } = getCommonHTMLAttrs(field)
+    const input = `<input class="url-input" type="text" ${key} ${placeholder} spellcheck="false">`
+    const btn = `<div class="url-btn"><i class="fa fa-external-link"></i></div>`
+    return `<div class="url-wrap"><div class="url-box">${input}${btn}</div></div>`
+  },
+  update: ({ element, field, value }) => {
+    const input = element.querySelector(".url-input")
+    updateInputState(input, field, value || "")
+    const btn = element.querySelector(".url-btn")
+    const openable = Control_URL._isValid(value) && !field.disabled
+    btn.classList.toggle("disabled", !openable)
+  },
+  bindEvents: ({ form }) => {
+    form.onEvent("change", ".url-input", function () {
+      form.validateAndCommit(this.dataset.key, this.value)
+    }).onEvent("input", ".url-input", function () {
+      const valid = Control_URL._isValid(this.value) && !form.getField(this.dataset.key).disabled
+      this.nextElementSibling.classList.toggle("disabled", !valid)
+    }).onEvent("click", ".url-btn", function () {
+      if (this.classList.contains("disabled")) return
+      utils.openUrl(this.previousElementSibling.value)
+    })
+  },
+  _isValid: (val) => {
+    if (!val) return false
+    try {
+      return Boolean(new URL(val))
+    } catch {
+      return false
+    }
+  },
+}
+
 const Control_Path = {
   controlOptions: {
     pick: "file",  // file | directory
@@ -537,7 +576,9 @@ const Control_Path = {
       try {
         const picked = await op.browse({ directory: op.pick === "directory", defaultPath: sem.absolutize(form.getData(key)) ?? sem.base() })
         if (picked == null) return
-        form.reactiveCommit(key, sem.relativize(picked))
+        const value = sem.relativize(picked)
+        if (value == null) return
+        form.reactiveCommit(key, value)
       } catch (err) {
         utils.notification.show(err.message, "error")
       }
@@ -551,16 +592,19 @@ const Control_Path = {
     const hint = wrap?.querySelector(".path-resolved")
     if (!hint) return
     const abs = sem.absolutize(v)
-    const show = abs != null && sem.relativeTo != null && !utils.Package.Path.isAbsolute(v)
+    const show = abs != null && sem.isRelative && !utils.Package.Path.isAbsolute(v)
     hint.hidden = !show
     hint.textContent = show ? abs : ""
   },
-  _semantics: ({ relativeTo, baseDirs, mustExist }) => {
+  _semantics: ({ relativeTo, baseDirs, mustExist } = {}) => {
     const Path = utils.Package.Path
+    const isRelative = relativeTo != null
 
     const base = () => {
-      if (relativeTo == null) return
-      if (!relativeTo.startsWith("$")) return relativeTo
+      if (!isRelative) return
+      if (!relativeTo.startsWith("$")) {
+        return Path.isAbsolute(relativeTo) ? relativeTo : undefined
+      }
       try {
         const b = baseDirs?.[relativeTo]
         return typeof b === "function" ? b() : b
@@ -570,21 +614,21 @@ const Control_Path = {
 
     const absolutize = (v) => {
       if (typeof v !== "string" || v === "") return
-      if (relativeTo == null) return v
+      if (!isRelative) return v
       const b = base()
       return b == null ? undefined : Path.resolve(b, v)
     }
 
     const relativize = (abs) => {
-      if (relativeTo == null) return abs
+      if (!isRelative) return abs
       const b = base()
-      return b == null ? abs : Path.relative(b, abs)
+      return b == null ? undefined : Path.relative(b, abs)
     }
 
     const checkShape = (v) => {
       if (typeof v !== "string" || v === "") return
       const isAbs = Path.isAbsolute(v)
-      if (relativeTo == null) {
+      if (!isRelative) {
         return isAbs ? undefined : new Error(i18n.t("global", "error.pathNotAbsolute"))
       }
       if (isAbs) {
@@ -611,7 +655,7 @@ const Control_Path = {
       }
     }
 
-    return { relativeTo, base, absolutize, relativize, checkShape, checkExistence }
+    return { isRelative, base, absolutize, relativize, checkShape, checkExistence }
   },
 }
 
@@ -2086,9 +2130,9 @@ module.exports = {
   Control_Switch, Control_Text, Control_Password, Control_Color,
   Control_Number, Control_Unit, Control_Icon, Control_Range,
   Control_Action, Control_Static, Control_Custom, Control_Hint,
-  Control_Divider, Control_Hotkey, Control_Path, Control_Textarea,
-  Control_CodeEditor, Control_Object, Control_Array, Control_Select,
-  Control_Segment, Control_ModifierKey, Control_Radio, Control_Checkbox,
-  Control_ToggleSort, Control_Transfer, Control_Dict, Control_Palette,
-  Control_Table, Control_Composite, Control_Tabs,
+  Control_Divider, Control_Hotkey, Control_URL, Control_Path,
+  Control_Textarea, Control_CodeEditor, Control_Object, Control_Array,
+  Control_Select, Control_Segment, Control_ModifierKey, Control_Radio,
+  Control_Checkbox, Control_ToggleSort, Control_Transfer, Control_Dict,
+  Control_Palette, Control_Table, Control_Composite, Control_Tabs,
 }

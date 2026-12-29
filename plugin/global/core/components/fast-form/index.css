@@ -523,6 +523,7 @@ mark.feature-highlight {
 .control[data-type="password"] > .control-right,
 .control[data-type="number"] > .control-right,
 .control[data-type="hotkey"] > .control-right,
+.control[data-type="url"] > .control-right,
 .control[data-type="path"] > .control-right,
 .control[data-type="color"] > .control-right,
 .control[data-type="unit"] > .control-right,
@@ -542,6 +543,7 @@ textarea,
 .unit-wrap,
 .icon-wrap,
 .path-box,
+.url-box,
 .color-wrap,
 .code-editor-wrap,
 .dict-input,
@@ -604,6 +606,7 @@ textarea:focus,
 .unit-wrap:focus-within,
 .icon-wrap:focus-within,
 .path-box:focus-within,
+.url-box:focus-within,
 .color-wrap:focus-within,
 .code-editor-wrap:focus-within,
 .dict-input:focus,
@@ -626,6 +629,7 @@ textarea:hover,
 .unit-wrap .unit-input,
 .icon-wrap .icon-input,
 .path-box .path-input,
+.url-box .url-input,
 .color-text-input {
   border: none !important;
   box-shadow: none !important;
@@ -970,6 +974,34 @@ textarea:hover,
   border-bottom-right-radius: calc(var(--ff-radius-base) - 1px);
   background-color: var(--ff-bg-surface-sunken);
   border-left: var(--ff-border-width) var(--ff-border-style) var(--ff-border-base);
+}
+
+/* URL */
+.url-wrap {
+  display: flex;
+  width: 100%;
+}
+
+.url-box {
+  align-items: center;
+}
+
+.url-btn {
+  display: flex;
+  align-items: center;
+  padding-right: var(--ff-input-padding-x);
+  color: var(--ff-text-secondary);
+  cursor: pointer;
+}
+
+.url-btn:hover {
+  color: var(--ff-color-primary);
+}
+
+.url-btn.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 /* Path */
