@@ -295,7 +295,7 @@ const schema_md_padding = () => [
 const schema_read_only = () => [
   FRAG.Base(true),
   Group(
-    Switch("READ_ONLY_DEFAULT"),
+    Switch("ENABLE_BY_DEFAULT"),
     Switch("CLICK_HYPERLINK_TO_OPEN_WHEN_READ_ONLY"),
     Switch("DISABLE_EXPAND_WHEN_READ_ONLY"),
     Switch("AUTO_COLLAPSE_WHEN_READ_ONLY").ShowIf(When.false("DISABLE_EXPAND_WHEN_READ_ONLY")),
@@ -311,7 +311,7 @@ const schema_read_only = () => [
 const schema_blur = () => [
   FRAG.Base(true),
   Group(
-    Switch("BLUR_DEFAULT"),
+    Switch("ENABLE_BY_DEFAULT"),
     Switch("RESTORE_ON_HOVER"),
     Segment("BLUR_TYPE").Options(["blur", "hide"]),
     Integer("BLUR_LEVEL").Unit(UNITS.pixel).Min(1).ShowIf(When.eq("BLUR_TYPE", "blur")),
@@ -321,14 +321,14 @@ const schema_blur = () => [
 
 const schema_dark = () => [
   FRAG.Base(true),
-  Switch("DARK_DEFAULT"),
+  Switch("ENABLE_BY_DEFAULT"),
   FRAG.SettingHandler(),
 ]
 
 const schema_no_image = () => [
   FRAG.Base(true),
   Group(
-    Switch("NO_IMAGE_DEFAULT"),
+    Switch("ENABLE_BY_DEFAULT"),
     Switch("SHOW_ON_HOVER"),
     Integer("TRANSITION_DURATION").Unit(UNITS.millisecond).Min(0),
     Integer("TRANSITION_DELAY").Unit(UNITS.millisecond).Min(0),
@@ -340,7 +340,7 @@ const schema_myopic_defocus = () => [
   FRAG.Base(true),
   Action("myopicDefocusEffectDemo").Explain("enableMyopicDefocus"),
   Group(
-    Switch("DEFOCUS_DEFAULT"),
+    Switch("ENABLE_BY_DEFAULT"),
     Range("EFFECT_STRENGTH").Unit(UNITS.percent).Min(1).Max(35),
     Float("SCREEN_SIZE").Unit(UNITS.inch).Min(1),
     Integer("SCREEN_RESOLUTION_X").Unit(UNITS.pixel).Min(1),
@@ -1123,7 +1123,7 @@ const schema_ripgrep = () => [
 
 const schema_static_markers = () => [
   FRAG.Base(true),
-  Switch("STATIC_DEFAULT"),
+  Switch("ENABLE_BY_DEFAULT"),
   Checkbox("STATIC_MARKERS").Options(["strong", "em", "del", "underline", "superscript", "subscript", "code", "image", "link", "footnote", "highlight", "emoji", "inlineMath", "inlineHTML"]).Columns(4),
   FRAG.SettingHandler(),
 ]

@@ -2,7 +2,7 @@ const MyopicDefocus = require(`./myopic_defocus.js`)
 
 class MyopicDefocusPlugin extends BasePlugin {
   myopicDefocus = new MyopicDefocus()
-  inDefocusMode = this.config.DEFOCUS_DEFAULT
+  inMode = this.config.ENABLE_BY_DEFAULT
 
   hotkey = () => [{ hotkey: this.config.HOTKEY, callback: this.call }]
 
@@ -14,22 +14,22 @@ class MyopicDefocusPlugin extends BasePlugin {
       screenDistance: this.config.SCREEN_DISTANCE,
       effectStrength: this.config.EFFECT_STRENGTH,
     })
-    this.inDefocusMode = true
+    this.inMode = true
   }
 
   disableDefocusMode = () => {
     this.myopicDefocus.removeEffect()
-    this.inDefocusMode = false
+    this.inMode = false
   }
 
   toggleDefocusMode = () => {
-    const fn = this.inDefocusMode ? this.disableDefocusMode : this.enableDefocusMode
+    const fn = this.inMode ? this.disableDefocusMode : this.enableDefocusMode
     fn()
-    const msg = this.i18n.t(this.inDefocusMode ? "modeEnabled" : "modeDisabled")
+    const msg = this.i18n.t(this.inMode ? "modeEnabled" : "modeDisabled")
     this.utils.notification.show(msg)
   }
 
-  process = () => this.inDefocusMode && this.enableDefocusMode()
+  process = () => this.inMode && this.enableDefocusMode()
 
   call = (action, meta) => this.toggleDefocusMode()
 }

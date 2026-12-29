@@ -19,6 +19,7 @@
     "$label.ENABLE": "Enable",
     "$label.NAME": "Name",
     "$label.HOTKEY": "Hotkey",
+    "$label.ENABLE_BY_DEFAULT": "Enable by Default",
     "$label.LANGUAGE": "Language",
     "$label.INTERACTIVE_MODE": "Interactive Mode",
     "$label.DEFAULT_FENCE_HEIGHT": "Default Height",
@@ -423,7 +424,6 @@
     "pluginName": "Read-Only Mode",
     "modeEnabled": "Read-Only Mode Enabled",
     "modeDisabled": "Read-Only Mode Disabled",
-    "$label.READ_ONLY_DEFAULT": "Enable by Default",
     "$label.DISABLE_EXPAND_WHEN_READ_ONLY": "Disable Expanding Images/Formulas",
     "$label.AUTO_COLLAPSE_WHEN_READ_ONLY": "Auto-Collapse Images/Formulas",
     "$label.CLICK_HYPERLINK_TO_OPEN_WHEN_READ_ONLY": "Click Hyperlinks to Open",
@@ -435,7 +435,6 @@
     "pluginName": "Blur Mode",
     "modeEnabled": "Blur Mode Enabled",
     "modeDisabled": "Blur Mode Disabled",
-    "$label.BLUR_DEFAULT": "Enable by Default",
     "$label.RESTORE_ON_HOVER": "Reveal on Hover",
     "$label.BLUR_TYPE": "Effect Type",
     "$option.BLUR_TYPE.blur": "Blur",
@@ -445,14 +444,12 @@
   "dark": {
     "pluginName": "Dark Mode",
     "modeEnabled": "Dark Mode Enabled",
-    "modeDisabled": "Dark Mode Disabled",
-    "$label.DARK_DEFAULT": "Enable by Default"
+    "modeDisabled": "Dark Mode Disabled"
   },
   "no_image": {
     "pluginName": "No Image Mode",
     "modeEnabled": "No Image Mode Enabled",
     "modeDisabled": "No Image Mode Disabled",
-    "$label.NO_IMAGE_DEFAULT": "Enable by Default",
     "$label.SHOW_ON_HOVER": "Reveal on Hover",
     "$label.TRANSITION_DURATION": "Animation Duration",
     "$label.TRANSITION_DELAY": "Animation Delay"
@@ -463,7 +460,6 @@
     "modeDisabled": "Defocus Mode Disabled",
     "demoExplain": "Simulates 0.23D Myopic Defocus via Longitudinal Chromatic Aberration (LCA), guiding the focal plane to fall in front of the retina.\nMechanism: Eyes refract wavelengths differently — blue light focuses in front, green on the retina, and red behind. This plugin algorithmically shifts pixel colors to mimic this optical variance, creating a protective defocus signal that relieves accommodation stress.",
     "$label.myopicDefocusEffectDemo": "Defocus Effect Demo",
-    "$label.DEFOCUS_DEFAULT": "Enable by Default",
     "$label.SCREEN_SIZE": "Screen Size",
     "$label.SCREEN_RESOLUTION_X": "Horizontal Resolution",
     "$label.SCREEN_RESOLUTION_Y": "Vertical Resolution",
@@ -1154,7 +1150,6 @@
   "static_markers": {
     "pluginName": "Static Markers",
     "act.toggle_state": "Toggle Static Markers",
-    "$label.STATIC_DEFAULT": "Enable by Default",
     "$label.STATIC_MARKERS": "Static Markers",
     "$option.STATIC_MARKERS.strong": "Bold",
     "$option.STATIC_MARKERS.em": "Italic",

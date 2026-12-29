@@ -1,5 +1,5 @@
 class StaticMarkersPlugin extends BasePlugin {
-  enabled = this.config.STATIC_DEFAULT
+  inMode = this.config.ENABLE_BY_DEFAULT
   STATIC_EFFECT = `display: inline !important; opacity: inherit !important;`
   SELECTORS = {
     strong: `.md-pair-s[md-inline="strong"] .md-meta`,
@@ -20,7 +20,7 @@ class StaticMarkersPlugin extends BasePlugin {
   }
 
   style = () => {
-    if (!this.enabled) return ""
+    if (!this.inMode) return ""
     const sel = this.config.STATIC_MARKERS.map(marker => this.SELECTORS[marker]).filter(Boolean).join(", ")
     return sel ? `${sel} { ${this.STATIC_EFFECT} }` : ""
   }
@@ -28,20 +28,20 @@ class StaticMarkersPlugin extends BasePlugin {
   hotkey = () => [{ hotkey: this.config.HOTKEY, callback: this.call }]
 
   getDynamicActions = () => {
-    const general = { act_value: "toggle_state", act_state: this.enabled, act_name: this.i18n.t("act.toggle_state") }
+    const general = { act_value: "toggle_state", act_state: this.inMode, act_name: this.i18n.t("act.toggle_state") }
     const specific = Object.keys(this.SELECTORS).map(s => ({
       act_value: s,
       act_name: this.i18n.t(`$option.STATIC_MARKERS.${s}`),
       act_state: this.config.STATIC_MARKERS.includes(s),
     }))
-    return this.enabled ? [general, ...specific] : [general]
+    return this.inMode ? [general, ...specific] : [general]
   }
 
   call = async (action, meta) => {
     let toSave
     if (action === "toggle_state") {
-      this.enabled = !this.enabled
-      toSave = { STATIC_DEFAULT: this.enabled }
+      this.inMode = !this.inMode
+      toSave = { ENABLE_BY_DEFAULT: this.inMode }
     } else {
       const markers = new Set(this.config.STATIC_MARKERS)
       markers.has(action) ? markers.delete(action) : markers.add(action)

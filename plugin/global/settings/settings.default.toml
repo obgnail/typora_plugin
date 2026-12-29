@@ -552,7 +552,7 @@ HOTKEY = "ctrl+shift+r"
 
 # ----------- [ Mode Toggle ] -----------
 # Enter read-only mode automatically on Typora startup
-READ_ONLY_DEFAULT = false
+ENABLE_BY_DEFAULT = false
 
 # ----------- [ Interaction & Appearance ] -----------
 # Prevent images and inline formulas from expanding on click
@@ -584,7 +584,7 @@ HOTKEY = ""
 
 # ----------- [ Mode Toggle ] -----------
 # Enter blur mode automatically on Typora startup
-BLUR_DEFAULT = false
+ENABLE_BY_DEFAULT = false
 
 # ----------- [ Blur Effects ] -----------
 # Effect applied to unfocused blocks
@@ -607,7 +607,7 @@ HOTKEY = ""
 
 # ----------- [ Mode Toggle ] -----------
 # Enter dark mode automatically on Typora startup
-DARK_DEFAULT = false
+ENABLE_BY_DEFAULT = false
 
 
 [no_image]
@@ -618,7 +618,7 @@ HOTKEY = ""
 
 # ----------- [ Mode Toggle ] -----------
 # Enter no-image mode automatically on Typora startup
-NO_IMAGE_DEFAULT = false
+ENABLE_BY_DEFAULT = false
 
 # ----------- [ Animation & Display ] -----------
 # Temporarily reveal an image while the mouse hovers over it
@@ -639,7 +639,7 @@ HOTKEY = ""
 
 # ----------- [ Mode Toggle ] -----------
 # Enter static-markers mode automatically on Typora startup
-STATIC_DEFAULT = false
+ENABLE_BY_DEFAULT = false
 
 # ----------- [ Static Markers ] -----------
 # Static markers
@@ -668,7 +668,7 @@ HOTKEY = ""
 
 # ----------- [ Mode Toggle ] -----------
 # Enter myopic defocus mode automatically on Typora startup
-DEFOCUS_DEFAULT = false
+ENABLE_BY_DEFAULT = false
 
 # ----------- [ Defocus Parameters ] -----------
 # Physical diagonal screen size (inches)

@@ -1,12 +1,12 @@
 class BlurPlugin extends BasePlugin {
-  isBlurMode = this.config.BLUR_DEFAULT
+  inMode = this.config.ENABLE_BY_DEFAULT
 
   prepare = () => this.utils.supportHasSelector ? undefined : this.utils.PLUGIN_LOAD_ABORT
 
   hotkey = () => [{ hotkey: this.config.HOTKEY, callback: this.call }]
 
   style = () => {
-    if (!this.isBlurMode) return
+    if (!this.inMode) return
 
     const selector = "#write > [cid]:not(.md-focus):not(:has(.md-focus)):not(:has(.md-focus-container))"
     const [effect, restore] = (this.config.BLUR_TYPE === "hide")
@@ -21,15 +21,15 @@ class BlurPlugin extends BasePlugin {
   }
 
   call = () => {
-    this.isBlurMode = !this.isBlurMode
+    this.inMode = !this.inMode
 
-    if (this.isBlurMode) {
+    if (this.inMode) {
       this.utils.insertStyle(this.fixedName, this.style())
     } else {
       this.utils.removeStyle(this.fixedName)
     }
 
-    const msg = this.i18n.t(this.isBlurMode ? "modeEnabled" : "modeDisabled")
+    const msg = this.i18n.t(this.inMode ? "modeEnabled" : "modeDisabled")
     this.utils.notification.show(msg)
   }
 }

@@ -7,7 +7,7 @@
  * before the next render frame.
  */
 class ReadOnlyPlugin extends BasePlugin {
-  _isActive = false
+  inMode = false
   _teardowns = []
   _eventHandlers = (() => {
     const forbiddenKeys = ["Enter", "Backspace", "Delete", " "]
@@ -57,7 +57,7 @@ class ReadOnlyPlugin extends BasePlugin {
     this.utils.eventHub.on(this.utils.eventHub.eventType.allPluginsHadInjected, () => {
       this._injectReactiveLockObserver()
       this.utils.decorator.afterCall(() => File, "freshLock", this._syncDOMState)
-      if (this.config.READ_ONLY_DEFAULT) {
+      if (this.config.ENABLE_BY_DEFAULT) {
         this.utils.waitUntil(() => File?.lock).then(() => this._toggle(true))
       }
     })
@@ -79,9 +79,9 @@ class ReadOnlyPlugin extends BasePlugin {
         } else {
           hostValue = val
         }
-        if (!val && this._isActive) {
+        if (!val && this.inMode) {
           queueMicrotask(() => {
-            if (this._isActive && !targetObj[propKey]) {
+            if (this.inMode && !targetObj[propKey]) {
               targetObj.lock()
               this._syncDOMState()
             }
@@ -138,23 +138,23 @@ class ReadOnlyPlugin extends BasePlugin {
   }
 
   _toggle = (forceIntent) => {
-    this._isActive = forceIntent !== undefined ? forceIntent : !this._isActive
-    if (this._isActive) {
+    this.inMode = forceIntent !== undefined ? forceIntent : !this.inMode
+    if (this.inMode) {
       File.lock()
       document.activeElement?.blur()
     } else {
       File.unlock()
     }
     this._syncDOMState()
-    this._syncEventListeners(this._isActive)
+    this._syncEventListeners(this.inMode)
   }
 
-  isActive = () => Boolean(this._isActive)
+  isActive = () => Boolean(this.inMode)
   toggleLock = () => this._toggle()
   lock = () => this._toggle(true)
   unlock = () => this._toggle(false)
   destroy = () => {
-    if (this._isActive) {
+    if (this.inMode) {
       this._syncEventListeners(false)
     }
     this._teardowns.forEach(fn => fn())
@@ -163,7 +163,7 @@ class ReadOnlyPlugin extends BasePlugin {
 
   call = () => {
     this.toggleLock()
-    const msg = this.i18n.t(this._isActive ? "modeEnabled" : "modeDisabled")
+    const msg = this.i18n.t(this.inMode ? "modeEnabled" : "modeDisabled")
     this.utils.notification.show(msg)
   }
 }
