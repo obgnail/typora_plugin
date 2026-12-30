@@ -30,7 +30,7 @@
 }
 
 .plugin-callout > p:first-child > span:first-child::after {
-  content: attr(data-type);
+  content: attr(data-type) var(--callout-indicator, "");
   font-size: initial;
 }
 
@@ -46,10 +46,29 @@
   content: none;
 }
 
-.callout-folded > p:first-child :not(:first-child) { display: none; }
-.callout-folded > p:not(:first-child) { display: none; }
+.plugin-callout[data-callout-fold] > p:first-child {
+  cursor: pointer;
+  --callout-indicator: " ▾";
+}
 
-.callout-folded:has(.md-focus) :not(:first-child):not(.md-softbreak) { display: inherit !important; }
-${hover}
+.plugin-callout[data-callout-fold].callout-folded > p:first-child {
+  --callout-indicator: " ▸";
+}
+
+/* Hide whole blocks and the rest of a multiline opening paragraph. Keeping
+   inline descendants untouched preserves links and math when expanded. */
+.callout-folded${hover} > :not(:first-child):not(.md-focus),
+.callout-folded${hover} > p:first-child:not(.md-focus) > .md-softbreak,
+.callout-folded${hover} > p:first-child:not(.md-focus) > .md-softbreak ~ *,
+.callout-folded${hover} > p:first-child:not(.md-focus) > br,
+.callout-folded${hover} > p:first-child:not(.md-focus) > br ~ *,
+.callout-folded.callout-toggled > :not(:first-child),
+.callout-folded.callout-toggled > p:first-child > .md-softbreak,
+.callout-folded.callout-toggled > p:first-child > .md-softbreak ~ *,
+.callout-folded.callout-toggled > p:first-child > br,
+.callout-folded.callout-toggled > p:first-child > br ~ * {
+  display: none;
+}
+
 ${color}
 ${callouts}

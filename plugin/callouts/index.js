@@ -3,9 +3,8 @@ class CalloutsPlugin extends BasePlugin {
     const callouts = this.config.CALLOUTS
       .map(c => `.plugin-callout[callout-type="${c.type}"] { --callout-bg-color: ${c.background_color}; --callout-left-line-color: ${c.left_line_color}; --callout-icon: "${c.icon}"; }`)
       .join("\n")
-    const hoverCss = `.callout-folded:hover :not(:first-child):not(.md-softbreak) { display: inherit !important; }`
+    const hover = this.config.HOVER_TO_SHOW_FOLD_CALLOUT ? ":not(:hover)" : ""
     const colorCss = `.plugin-callout > p:first-child span:first-child { color: var(--callout-left-line-color); } .plugin-callout > p:first-child::before { color: var(--callout-left-line-color); }`
-    const hover = this.config.HOVER_TO_SHOW_FOLD_CALLOUT ? hoverCss : ""
     const color = this.config.SET_TITLE_COLOR ? colorCss : ""
     return { callouts, hover, color }
   }
@@ -13,9 +12,18 @@ class CalloutsPlugin extends BasePlugin {
   hotkey = () => [{ hotkey: this.config.HOTKEY, callback: this.call }]
 
   process = () => {
+    this.utils.entities.eWrite.addEventListener("click", this.toggleFold)
     this.utils.eventHub.on(this.utils.eventHub.eventType.allPluginsHadInjected, () => setTimeout(this.setCallouts, 100))
     this.utils.eventHub.on(this.utils.eventHub.eventType.fileEdited, this.setCallouts)
     this.utils.exportHelper.register(this.fixedName, this.beforeExport, this.afterExport)
+  }
+
+  toggleFold = ev => {
+    const title = ev.target.closest(".plugin-callout[data-callout-fold] > p:first-child")
+    if (!title || (ev.target !== title && ev.target !== title.querySelector(":scope > span:first-child"))) return
+    const quote = title.parentElement
+    quote.classList.toggle("callout-folded")
+    quote.classList.add("callout-toggled")
   }
 
   setCallouts = () => {
@@ -24,12 +32,22 @@ class CalloutsPlugin extends BasePlugin {
       const result = p.textContent.match(/^\[!(?<type>\w+)\](?<fold>[+-]?)/)
       const ok = !!(result?.groups)
       blockquote.classList.toggle("plugin-callout", ok)
-      if (ok) {
-        const { type, fold } = result.groups
-        // Add data-type attribute to spans containing [!type]
-        p.querySelector("span:first-child")?.setAttribute("data-type", type)
-        blockquote.setAttribute("callout-type", type.toLowerCase())
+      const fold = result?.groups.fold || null
+      // Editing another block must not reset a manually toggled callout.
+      if (fold !== blockquote.getAttribute("data-callout-fold")) {
         blockquote.classList.toggle("callout-folded", fold === "-")
+        blockquote.classList.remove("callout-toggled")
+        if (fold) blockquote.setAttribute("data-callout-fold", fold)
+        else blockquote.removeAttribute("data-callout-fold")
+      }
+      if (ok) {
+        const { type } = result.groups
+        // Add data-type attribute to spans containing [!type]
+        const span = p.querySelector(":scope > span:first-child")
+        if (span) span.setAttribute("data-type", span.textContent.replace(/^\[!(\w+)\][+-]?/, "$1"))
+        blockquote.setAttribute("callout-type", type.toLowerCase())
+      } else {
+        blockquote.removeAttribute("callout-type")
       }
     })
   }
