@@ -724,6 +724,9 @@ NAME = ""
 # Remove the minimum cell width so columns can be compressed to near zero
 REMOVE_MIN_CELL_WIDTH = true
 
+# Keep header cells visible while scrolling tall tables in the editor
+STICKY_HEADER = false
+
 # Minimum mouse drag distance (px) required to trigger table boundary adjustments
 DRAG_THRESHOLD = 20
 

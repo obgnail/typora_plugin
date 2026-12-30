@@ -1,5 +1,20 @@
 class ResizeTablePlugin extends BasePlugin {
-  style = () => this.config.REMOVE_MIN_CELL_WIDTH ? "table.md-table td { min-width: 1px !important; }" : undefined
+  style = () => {
+    const width = this.config.REMOVE_MIN_CELL_WIDTH ? "table.md-table td { min-width: 1px !important; }" : ""
+    if (!this.config.STICKY_HEADER) return width || undefined
+    // Chrome 84 supports sticky cells but not sticky thead elements.
+    return `${width}
+@media screen {
+  #write .table-figure { max-height: 75vh; overflow: auto; }
+  #write .table-figure table.md-table { overflow: visible; }
+  #write .table-figure table.md-table > thead > tr > th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: var(--bg-color, white);
+  }
+}`
+  }
 
   process = () => {
     this.utils.settings.autoSave(this)

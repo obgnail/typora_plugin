@@ -287,6 +287,8 @@ yay -S typora-free-with-plugin
 
 通过 `Ctrl + 鼠标拖拽` 的交互方式，动态调整当前表格的行高与列宽样式。
 
+开启 `resize_table.STICKY_HEADER` 后，长表格可在编辑器中单独滚动，表头始终可见。此选项默认关闭，不影响打印布局。
+
 ![resize_table](./assets/resize_table.gif)
 
 ### resize_image
