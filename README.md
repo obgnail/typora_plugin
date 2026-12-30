@@ -286,6 +286,8 @@ Injects advanced interaction features into standard Markdown tables, including d
 
 Dynamically adjust table row height and column width via `Ctrl + Mouse Drag` interaction.
 
+Enable `resize_table.STICKY_HEADER` to scroll tall tables inside the editor while keeping the header row visible. The option is off by default and does not affect print layout.
+
 ![resize_table](./assets/resize_table.gif)
 
 ### resize_image

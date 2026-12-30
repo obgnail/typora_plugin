@@ -505,6 +505,7 @@
     "pluginName": "Table Resizer",
     "$label.RECORD_RESIZE": "Remember Resize State",
     "$label.REMOVE_MIN_CELL_WIDTH": "Remove Minimum Cell Width Limit",
+    "$label.STICKY_HEADER": "Keep Headers Visible in Tall Tables",
     "$label.DRAG_THRESHOLD": "Drag Threshold"
   },
   "datatables": {

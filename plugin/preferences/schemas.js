@@ -385,6 +385,7 @@ const schema_resize_table = () => [
   Group(
     Switch("RECORD_RESIZE"),
     Switch("REMOVE_MIN_CELL_WIDTH"),
+    Switch("STICKY_HEADER"),
     Integer("DRAG_THRESHOLD").Unit(UNITS.pixel).Min(1),
   ),
   FRAG.SettingHandler(),

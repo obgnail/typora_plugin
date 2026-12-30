@@ -505,6 +505,7 @@
     "pluginName": "表格放缩",
     "$label.RECORD_RESIZE": "记忆放缩状态",
     "$label.REMOVE_MIN_CELL_WIDTH": "移除单元格最小宽度限制",
+    "$label.STICKY_HEADER": "长表格滚动时固定表头",
     "$label.DRAG_THRESHOLD": "可拖拽识别范围"
   },
   "datatables": {
