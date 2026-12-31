@@ -75,6 +75,9 @@ module.exports = ({ utils, i18n }) => {
     blur: {
       ENABLE: disableSwitchIf(() => !utils.supportHasSelector),
     },
+    resize_table: {
+      STICKY_HEADER: disableSwitchIf(() => utils.compareVersion(utils.chromeVersion, "91") < 0),
+    },
     export_enhance: {
       ENABLE: disableSwitchIf(() => !utils.exportHelper.isAsync),
     },
