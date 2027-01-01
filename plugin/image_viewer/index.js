@@ -128,6 +128,166 @@ const createGallery = (utils, { filter, strategies }) => {
   return { init, clear, step, jumpTo, infoAt }
 }
 
+const createView = (entities, utils, i18n, config, opMap) => {
+  const changeSize = (isOrigin = true) => {
+    const value = isOrigin ? "initial" : ""
+    const class_ = isOrigin ? "fa fa-search-minus" : "fa fa-search-plus"
+    entities.image.style.maxWidth = value
+    entities.image.style.maxHeight = value
+    const autoSizeIcon = entities.ops.querySelector(`[data-op="autoSize"]`)
+    if (autoSizeIcon) autoSizeIcon.className = class_
+  }
+
+  const isOriginSize = () => entities.image.style.maxWidth === "initial"
+
+  const restoreSize = () => {
+    entities.image.style.maxWidth = ""
+    entities.image.style.maxHeight = ""
+  }
+
+  const _updateMessageBar = ({ img, src, alt, showIdx, idx, total }) => {
+    entities.image.setAttribute("src", src)
+    entities.image.setAttribute("data-idx", idx)
+
+    const { msg } = entities
+    const indexEl = msg.querySelector(".viewer-index")
+    const titleEl = msg.querySelector(".viewer-title")
+    const sizeEl = msg.querySelector(".viewer-size")
+
+    if (indexEl) indexEl.textContent = `[ ${showIdx} / ${total} ]`
+    if (titleEl) titleEl.textContent = alt
+    if (sizeEl) sizeEl.textContent = `${img?.naturalWidth ?? 0} × ${img?.naturalHeight ?? 0}`
+  }
+
+  const _updateToolIcons = src => {
+    const autoSize = entities.ops.querySelector(`[data-op="autoSize"]`)
+    const download = entities.ops.querySelector(`[data-op="download"]`)
+    if (autoSize) autoSize.className = "fa fa-search-plus"
+    if (download) utils.toggleInvisible(download, !utils.isNetworkImage(src))
+  }
+
+  const _updateThumbnailActive = showIdx => {
+    entities.nav.querySelector(".select")?.classList.remove("select")
+    const active = entities.nav.querySelector(`.viewer-thumbnail[data-idx="${showIdx - 1}"]`)
+    if (active) {
+      active.classList.add("select")
+      active.scrollIntoView({ inline: "nearest", behavior: "smooth" })
+    }
+  }
+
+  const renderImage = imgInfo => {
+    _updateMessageBar(imgInfo)
+    _updateToolIcons(imgInfo.src)
+    _updateThumbnailActive(imgInfo.showIdx)
+  }
+
+  const initThumbnailNav = (images, idx) => {
+    entities.nav.innerHTML = images
+      .map((img, i) => `<img class="viewer-thumbnail ${i === idx ? "select" : ""}" src="${img.src}" alt="${img.alt}" data-idx="${i}">`)
+      .join("")
+  }
+
+  const waterfall = () => {
+    const { waterfall, nav, viewer } = entities
+    const columns = [...waterfall.querySelectorAll(".viewer-waterfall-col")]
+    const isHidden = utils.isHidden(waterfall)
+    const toggleSiblings = hide => {
+      [...viewer.children].forEach(el => {
+        if (el !== waterfall && !el.classList.contains("viewer-mask")) {
+          utils.toggleInvisible(el, hide)
+        }
+      })
+    }
+
+    utils.toggleInvisible(waterfall)
+
+    if (isHidden) {
+      columns.forEach(col => col.replaceChildren())
+      toggleSiblings(true)
+      const getMinHeightCol = () => columns.reduce((min, col) => col.offsetHeight < min.offsetHeight ? col : min, columns[0])
+      ;[...nav.children].forEach(img => {
+        img.classList.replace("viewer-thumbnail", "viewer-waterfall-item")
+        getMinHeightCol().appendChild(img)
+      })
+      waterfall.querySelector(".viewer-waterfall-item.select")?.scrollIntoView()
+    } else {
+      const items = [...waterfall.querySelectorAll(".viewer-waterfall-item")]
+        .sort((a, b) => parseInt(a.dataset.idx, 10) - parseInt(b.dataset.idx, 10))
+      items.forEach(img => img.classList.replace("viewer-waterfall-item", "viewer-thumbnail"))
+      nav.append(...items)
+      toggleSiblings(false)
+    }
+  }
+
+  const showInfo = async () => {
+    const dummy = i18n.t("$option.operations.dummy")
+    const TRANSLATES = { arrowup: "↑", arrowdown: "↓", arrowleft: "←", arrowright: "→", " ": "␣" }
+    const MOUSE_CONFIGS = [
+      { method: "MOUSEDOWN", labels: ["leftClick", "middleClick", "rightClick"] },
+      { method: "WHEEL", labels: ["wheelUp", "wheelDown"] },
+    ]
+    const getHint = op => {
+      const hint = opMap[op]?.hint
+      return hint && hint !== dummy ? hint : null
+    }
+    const details = MOUSE_CONFIGS.reduce((acc, { method, labels }) => {
+      const translatedLabels = i18n.array(labels, "mouse.")
+      ;["", ...MODIFIERS.map(m => m.key)].forEach(modifier => {
+        const configKey = buildConfigKey(modifier, method)
+        const cfg = config[configKey] || []
+        const prefix = modifier ? `${modifier}+` : ""
+        translatedLabels.forEach((evName, idx) => {
+          const hint = getHint(cfg[idx])
+          if (hint) acc[`${prefix}${evName}`] = hint
+        })
+      })
+      return acc
+    }, {})
+
+    config.HOTKEY_FUNCTION.forEach(({ hotkey, fn }) => {
+      const hint = getHint(fn)
+      if (hint) details[TRANSLATES[hotkey.toLowerCase()] || hotkey] = hint
+    })
+
+    await utils.formDialog.modal({
+      title: i18n.t("$option.operations.info"),
+      schema: ({ Controls }) => [Controls.Table("info").ThMap({ name: "Action", desc: "Desc" }).Readonly(true)],
+      data: { info: Object.entries(details).map(([name, desc]) => ({ name, desc })) },
+    })
+  }
+
+  const thumbnailNav = force => {
+    config.SHOW_THUMBNAIL_NAV = !config.SHOW_THUMBNAIL_NAV
+    utils.toggleInvisible(entities.nav, force)
+  }
+
+  const setPlayButtonState = isActive => entities.ops.querySelector(`[data-op="play"]`)?.classList.toggle("active", isActive)
+
+  const location = () => {
+    let src = entities.image.getAttribute("src")
+    if (utils.isNetworkImage(src)) {
+      utils.openUrl(src)
+    } else if (utils.isSpecialImage(src)) {
+      alert("This Image Cannot Locate")
+    } else {
+      src = decodeURI(window.removeLastModifyQuery(src))
+      if (src) utils.showInFinder(src)
+    }
+  }
+
+  const download = async () => {
+    const src = entities.image.getAttribute("src")
+    if (!utils.isNetworkImage(src)) return
+    const { ok, filepath } = await utils.downloadImage(src)
+    ok ? utils.showInFinder(filepath) : alert("Download Image Failed")
+  }
+
+  return {
+    changeSize, isOriginSize, restoreSize, renderImage, initThumbnailNav,
+    waterfall, showInfo, thumbnailNav, setPlayButtonState, location, download,
+  }
+}
+
 const createCommands = (view, transformer, gallery, config) => {
   let playTimer = null
   const withDefault = (explicit, fallback, sign = 1) => sign * (explicit ?? fallback)
@@ -194,11 +354,21 @@ const createCommands = (view, transformer, gallery, config) => {
   return commands
 }
 
+const MODIFIERS = [
+  { key: "CTRL", test: (utils, ev) => utils.metaKeyPressed(ev) },
+  { key: "SHIFT", test: (utils, ev) => ev.shiftKey },
+  { key: "ALT", test: (utils, ev) => ev.altKey },
+]
+
+const resolveModifier = (utils, ev) => MODIFIERS.find(({ test }) => test(utils, ev))?.key ?? ""
+const buildConfigKey = (modifier, method) => [modifier, method, "FUNCTION"].filter(Boolean).join("_")
+
 class ImageViewerPlugin extends BasePlugin {
   gallery = createGallery(this.utils, {
     filter: this.config.SKIP_BROKEN_IMAGES ? this.utils.isImgEmbed : () => true,
     strategies: [...this.config.FIRST_IMAGE_STRATEGIES, "closestViewBoxImage"],
   })
+  view = null
   transformer = null
   commands = null
   opMap = Object.fromEntries(Object.entries({
@@ -227,14 +397,13 @@ class ImageViewerPlugin extends BasePlugin {
   })
 
   html = () => {
+    const navClass = this.config.SHOW_THUMBNAIL_NAV ? "" : "plugin-common-hidden"
     const columns = `<div class="viewer-waterfall-col"></div>`.repeat(this.config.WATERFALL_COLUMNS)
     const messageList = this.config.SHOW_MESSAGE.map(m => `<div class="viewer-${m}"></div>`).join("")
     const operationList = this.config.TOOL_FUNCTION
       .filter(op => Object.hasOwn(this.opMap, op))
       .map(op => `<i class="${this.opMap[op].icon}" data-op="${op}" ty-hint="${this.opMap[op].hint}"></i>`)
       .join("")
-
-    const navClass = this.config.SHOW_THUMBNAIL_NAV ? "" : "plugin-common-hidden"
 
     return `
       <div id="plugin-image-viewer" class="plugin-viewer-cover plugin-common-hidden">
@@ -268,8 +437,14 @@ class ImageViewerPlugin extends BasePlugin {
       msg: root.querySelector(".viewer-message"),
       ops: root.querySelector(".viewer-options"),
     }
+    this.view = createView(this.entities, this.utils, this.i18n, this.config, this.opMap)
     this.transformer = createTransformer(this.entities.image, () => this.entities.mask.getBoundingClientRect())
-    this.commands = createCommands(this, this.transformer, this.gallery, this.config)
+    this.commands = createCommands(
+      { ...this.view, close: this.close, scrollToTarget: this.scrollToTarget },
+      this.transformer,
+      this.gallery,
+      this.config,
+    )
   }
 
   process = () => {
@@ -349,167 +524,8 @@ class ImageViewerPlugin extends BasePlugin {
   }
 
   resolveConfiguredHandlers = (ev, method) => {
-    const modifiers = []
-    if (this.utils.metaKeyPressed(ev)) modifiers.push("CTRL")
-    else if (ev.shiftKey) modifiers.push("SHIFT")
-    else if (ev.altKey) modifiers.push("ALT")
-    modifiers.push(method, "FUNCTION")
-    const configKey = modifiers.join("_")
-    return (this.config[configKey] || []).map(actionName => this.commands[actionName])
-  }
-
-  changeSize = (isOrigin = true) => {
-    const value = isOrigin ? "initial" : ""
-    const class_ = isOrigin ? "fa fa-search-minus" : "fa fa-search-plus"
-    this.entities.image.style.maxWidth = value
-    this.entities.image.style.maxHeight = value
-    const autoSizeIcon = this.entities.ops.querySelector(`[data-op="autoSize"]`)
-    if (autoSizeIcon) autoSizeIcon.className = class_
-  }
-
-  isOriginSize = () => this.entities.image.style.maxWidth === "initial"
-
-  restoreSize = () => {
-    this.entities.image.style.maxWidth = ""
-    this.entities.image.style.maxHeight = ""
-  }
-
-  renderImage = imgInfo => {
-    this._updateMessageBar(imgInfo)
-    this._updateToolIcons(imgInfo.src)
-    this._updateThumbnailActive(imgInfo.showIdx)
-  }
-
-  _updateMessageBar = ({ img, src, alt, showIdx, idx, total }) => {
-    this.entities.image.setAttribute("src", src)
-    this.entities.image.setAttribute("data-idx", idx)
-
-    const { msg } = this.entities
-    const indexEl = msg.querySelector(".viewer-index")
-    const titleEl = msg.querySelector(".viewer-title")
-    const sizeEl = msg.querySelector(".viewer-size")
-
-    if (indexEl) indexEl.textContent = `[ ${showIdx} / ${total} ]`
-    if (titleEl) titleEl.textContent = alt
-    if (sizeEl) sizeEl.textContent = `${img?.naturalWidth ?? 0} × ${img?.naturalHeight ?? 0}`
-  }
-
-  _updateToolIcons = src => {
-    const autoSize = this.entities.ops.querySelector(`[data-op="autoSize"]`)
-    const download = this.entities.ops.querySelector(`[data-op="download"]`)
-    if (autoSize) autoSize.className = "fa fa-search-plus"
-    if (download) this.utils.toggleInvisible(download, !this.utils.isNetworkImage(src))
-  }
-
-  _updateThumbnailActive = showIdx => {
-    this.entities.nav.querySelector(".select")?.classList.remove("select")
-    const active = this.entities.nav.querySelector(`.viewer-thumbnail[data-idx="${showIdx - 1}"]`)
-    if (active) {
-      active.classList.add("select")
-      active.scrollIntoView({ inline: "nearest", behavior: "smooth" })
-    }
-  }
-
-  initThumbnailNav = (images, idx) => {
-    this.entities.nav.innerHTML = images
-      .map((img, i) => `<img class="viewer-thumbnail ${i === idx ? "select" : ""}" src="${img.src}" alt="${img.alt}" data-idx="${i}">`)
-      .join("")
-  }
-
-  waterfall = () => {
-    const { waterfall, nav, viewer } = this.entities
-    const columns = [...waterfall.querySelectorAll(".viewer-waterfall-col")]
-    const isHidden = this.utils.isHidden(waterfall)
-    const toggleSiblings = hide => {
-      [...viewer.children].forEach(el => {
-        if (el !== waterfall && !el.classList.contains("viewer-mask")) {
-          this.utils.toggleInvisible(el, hide)
-        }
-      })
-    }
-
-    this.utils.toggleInvisible(waterfall)
-
-    if (isHidden) {
-      columns.forEach(col => col.replaceChildren())
-      toggleSiblings(true)
-      const getMinHeightCol = () => columns.reduce((min, col) => col.offsetHeight < min.offsetHeight ? col : min, columns[0])
-      ;[...nav.children].forEach(img => {
-        img.classList.replace("viewer-thumbnail", "viewer-waterfall-item")
-        getMinHeightCol().appendChild(img)
-      })
-      waterfall.querySelector(".viewer-waterfall-item.select")?.scrollIntoView()
-    } else {
-      const items = [...waterfall.querySelectorAll(".viewer-waterfall-item")]
-        .sort((a, b) => parseInt(a.dataset.idx, 10) - parseInt(b.dataset.idx, 10))
-      items.forEach(img => img.classList.replace("viewer-waterfall-item", "viewer-thumbnail"))
-      nav.append(...items)
-      toggleSiblings(false)
-    }
-  }
-
-  showInfo = async () => {
-    const dummy = this.i18n.t("$option.operations.dummy")
-    const TRANSLATES = { arrowup: "↑", arrowdown: "↓", arrowleft: "←", arrowright: "→", " ": "␣" }
-    const MODIFIERS = ["", "CTRL", "SHIFT", "ALT"]
-    const MOUSE_CONFIGS = [
-      { name: "MOUSEDOWN_FUNCTION", labels: ["leftClick", "middleClick", "rightClick"] },
-      { name: "WHEEL_FUNCTION", labels: ["wheelUp", "wheelDown"] },
-    ]
-    const getHint = op => {
-      const hint = this.opMap[op]?.hint
-      return hint && hint !== dummy ? hint : null
-    }
-    const details = MOUSE_CONFIGS.reduce((acc, { name, labels }) => {
-      const translatedLabels = this.i18n.array(labels, "mouse.")
-      MODIFIERS.forEach(modifier => {
-        const configKey = modifier ? `${modifier}_${name}` : name
-        const config = this.config[configKey] || []
-        const prefix = modifier ? `${modifier}+` : ""
-        translatedLabels.forEach((evName, idx) => {
-          const hint = getHint(config[idx])
-          if (hint) acc[`${prefix}${evName}`] = hint
-        })
-      })
-      return acc
-    }, {})
-
-    this.config.HOTKEY_FUNCTION.forEach(({ hotkey, fn }) => {
-      const hint = getHint(fn)
-      if (hint) details[TRANSLATES[hotkey.toLowerCase()] || hotkey] = hint
-    })
-
-    await this.utils.formDialog.modal({
-      title: this.i18n.t("$option.operations.info"),
-      schema: ({ Controls }) => [Controls.Table("info").ThMap({ name: "Action", desc: "Desc" }).Readonly(true)],
-      data: { info: Object.entries(details).map(([name, desc]) => ({ name, desc })) },
-    })
-  }
-
-  thumbnailNav = force => {
-    this.config.SHOW_THUMBNAIL_NAV = !this.config.SHOW_THUMBNAIL_NAV
-    this.utils.toggleInvisible(this.entities.nav, force)
-  }
-
-  setPlayButtonState = (isActive) => this.entities.ops.querySelector(`[data-op="play"]`)?.classList.toggle("active", isActive)
-
-  location = () => {
-    let src = this.entities.image.getAttribute("src")
-    if (this.utils.isNetworkImage(src)) {
-      this.utils.openUrl(src)
-    } else if (this.utils.isSpecialImage(src)) {
-      alert("This Image Cannot Locate")
-    } else {
-      src = decodeURI(window.removeLastModifyQuery(src))
-      if (src) this.utils.showInFinder(src)
-    }
-  }
-
-  download = async () => {
-    const src = this.entities.image.getAttribute("src")
-    if (!this.utils.isNetworkImage(src)) return
-    const { ok, filepath } = await this.utils.downloadImage(src)
-    ok ? this.utils.showInFinder(filepath) : alert("Download Image Failed")
+    const key = buildConfigKey(resolveModifier(this.utils, ev), method)
+    return (this.config[key] || []).map(actionName => this.commands[actionName])
   }
 
   scrollToTarget = () => {
@@ -534,7 +550,7 @@ class ImageViewerPlugin extends BasePlugin {
     this.handleHotkey(false)
     this.utils.show(this.entities.viewer)
     const { images, idx } = this.gallery.init(targetImg)
-    this.initThumbnailNav(images, idx)
+    this.view.initThumbnailNav(images, idx)
     this.commands.jumpTo(idx)
   }
 
