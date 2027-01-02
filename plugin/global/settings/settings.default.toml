@@ -3460,7 +3460,7 @@ HOTKEY = ""
 # ----------- [ Resources ] -----------
 # URL or local path of the draw.io viewer script (viewer-static.min.js)
 # To work offline: download https://viewer.diagrams.net/js/viewer-static.min.js and point this at the local file (e.g., D:\\tmp\\viewer-static.min.js)
-RESOURCE_URI = "https://viewer.diagrams.net/js/viewer-static.min.js"
+RESOURCE_URI = "https://fastly.jsdelivr.net/gh/jgraph/drawio@33.0.6/src/main/webapp/js/viewer-static.min.js"
 
 # Timeout for fetching remote .drawio files (ms)
 SERVER_TIMEOUT = 30000
@@ -3489,7 +3489,6 @@ DEFAULT_FENCE_BACKGROUND_COLOR = "transparent"
 # Content inserted when creating a drawio block
 TEMPLATE = """
 // ==BlockCodeConfig==
-// @interaction      showOnly
 // @width            auto
 // @height           auto
 // @backgroundColor  transparent

@@ -1,15 +1,5 @@
 const fixDiagramForExport = require("./fix_export.js")
 
-const INTERACTION = {
-  default: {},
-  showOnly: { highlight: "#0000ff", nav: false, resize: false, edit: null, editable: false, lightbox: false, zoom: "1", toolbar: null, "toolbar-nohide": true },
-  clickable: { highlight: "#0000ff", nav: false, resize: true, edit: null, editable: false, toolbar: null, "toolbar-nohide": true },
-  showToolbar: {
-    highlight: "#0000ff", nav: true, resize: true, edit: null, editable: true, lightbox: false,
-    zoom: "1", toolbar: "zoom lightbox layers", "toolbar-position": "inline", "toolbar-nohide": true,
-  },
-}
-
 class DrawIOPlugin extends BasePlugin {
   _memorizedFetch = this.utils.memoizeLimited(async url => {
     const resp = await this.utils.fetch(url, { timeout: this.config.SERVER_TIMEOUT, proxy: this.config.PROXY })
@@ -48,13 +38,10 @@ class DrawIOPlugin extends BasePlugin {
       mappingLang: "javascript",
       destroyWhenUpdate: false,
       interactiveMode: this.config.INTERACTIVE_MODE,
-      metaConfigSchema: {
-        ...parser.helpers.styleMetaConfigSchema.wrapDefaultStyle({
-          height: this.config.DEFAULT_FENCE_HEIGHT,
-          backgroundColor: this.config.DEFAULT_FENCE_BACKGROUND_COLOR,
-        }),
-        interaction: { type: "string", enum: Object.keys(INTERACTION), default: "showOnly" },
-      },
+      metaConfigSchema: parser.helpers.styleMetaConfigSchema.wrapDefaultStyle({
+        height: this.config.DEFAULT_FENCE_HEIGHT,
+        backgroundColor: this.config.DEFAULT_FENCE_BACKGROUND_COLOR,
+      }),
       checkSelector: ".plugin-drawio-content",
       wrapElement: `<div class="plugin-drawio-content"></div>`,
       lazyLoadFunc: this.lazyLoad,
@@ -87,7 +74,7 @@ class DrawIOPlugin extends BasePlugin {
       },
     )
 
-    return this._render($wrap[0], { ...INTERACTION[meta.interaction], ...graphConfig })
+    return this._render($wrap[0], graphConfig)
   }
 
   _getXML = async (source, onRemote, onLocal) => {
